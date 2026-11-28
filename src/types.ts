@@ -215,6 +215,9 @@ export type DecorationConfig = {
   // Stands on the floor, where it would stand at the height of its own
   // otherwise. Only read while it stands on nothing.
   floor?: boolean
+  // Never turns see-through when it stands between the camera and a
+  // device, as a door or a tall piece otherwise does.
+  solid?: boolean
   // Kind specific numbers, for example size or cord length, in meters.
   params?: Record<string, number>
   // Colors per material slot, as hex strings.

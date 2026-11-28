@@ -56,7 +56,7 @@ export function ghostCandidates(scene: Scene, config: CardConfig): Set<string> {
   scene.updateMatrixWorld()
   for (const item of items) {
     // A window is seen through already, and its frame fading would only look odd.
-    if (bound.has(item.id) || NEVER.has(item.kind) || item.kind.includes('window')) continue
+    if (bound.has(item.id) || item.solid || NEVER.has(item.kind) || item.kind.includes('window')) continue
     if (DOOR_KINDS.has(item.kind)) {
       ids.add(item.id)
       continue

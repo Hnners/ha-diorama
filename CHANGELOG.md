@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- A piece can be set to Always solid in its settings, so it never turns see-through when it stands in front of a device.
+
 ## [1.32.1] - 2026-11-28
 
 ### Fixed
