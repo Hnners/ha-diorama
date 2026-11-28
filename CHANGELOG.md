@@ -9,6 +9,8 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.33.0] - 2026-11-28
+
 ### Added
 
 - A piece can be set to Always solid in its settings, so it never turns see-through when it stands in front of a device.
@@ -991,7 +993,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.32.1...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.33.0...HEAD
+[1.33.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.32.1...v1.33.0
 [1.32.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.32.0...v1.32.1
 [1.32.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.31.1...v1.32.0
 [1.31.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.31.0...v1.31.1
