@@ -9,6 +9,8 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.32.1] - 2026-11-28
+
 ### Fixed
 
 - An imported model in the category of a desk, table or other piece with a top now has a top too, so things dragged onto it stand on it.
@@ -985,7 +987,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.32.0...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.32.1...HEAD
+[1.32.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.32.0...v1.32.1
 [1.32.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.31.1...v1.32.0
 [1.31.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.31.0...v1.31.1
 [1.31.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.30.0...v1.31.0
