@@ -948,6 +948,20 @@ export default function DecorationPanel({
               Pick an on and off entity, like a toggle helper, to show this item only while it is on.
             </p>
           )}
+          {/* A door or a tall piece fades while it hides a device behind it,
+              unless it is kept solid. */}
+          <label className={cn(row, 'grid-cols-[1fr_auto]')}>
+            Always solid
+            <Switch
+              checked={!!item.solid}
+              accent={accent}
+              label="Always solid"
+              onChange={on => onUpdate(item.id, { solid: on || undefined })}
+            />
+          </label>
+          <p className={note}>
+            {`On, this ${kind.label.toLowerCase()} never turns see-through when it stands in front of a device.`}
+          </p>
         </div>
 
         <button type="button" onClick={() => onRemove(item.id)} className={deleteButton}>
