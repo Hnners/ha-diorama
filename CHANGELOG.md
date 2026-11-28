@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- An imported model in the category of a desk, table or other piece with a top now has a top too, so things dragged onto it stand on it.
+
 ## [1.32.0] - 2026-11-28
 
 ### Changed
