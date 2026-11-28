@@ -3785,7 +3785,10 @@ const SURFACE_TOPS: Record<string, string | number | Record<string, number>> = {
 // fight over which one is drawn. The counter cuts the holes a sink needs.
 const BUILT_IN: Record<string, number> = { hob: 0, kitchen_sink: 0 }
 
-export const isSupport = (kind: DecorationKind) => kind.id in SURFACE_TOPS
+// A model put in the category of a piece with a top, a desk or a table, has
+// a top too, at its own height.
+const modelTop = (kind: DecorationKind) => kind.like !== undefined && kind.id !== kind.like && kind.like in SURFACE_TOPS
+export const isSupport = (kind: DecorationKind) => kind.id in SURFACE_TOPS || modelTop(kind)
 // Anything with a height of its own to stand at is meant to stand on something.
 export const canRide = (kind: DecorationKind) => kind.params.some(p => p.id === 'lift')
 export const isBuiltIn = (kind: DecorationKind) => kind.id in BUILT_IN
@@ -3794,6 +3797,7 @@ export const builtInDepth = (kind: DecorationKind) => BUILT_IN[kind.id] ?? 0
 
 // Height of an item's top surface above its own base.
 export function surfaceTop(kind: DecorationKind, params: Record<string, number> | undefined, variant?: string) {
+  if (!(kind.id in SURFACE_TOPS) && modelTop(kind)) return paramValue(kind, params, 'height', variant)
   const top = SURFACE_TOPS[kind.id]
   if (typeof top === 'number') return top
   if (typeof top === 'string') return paramValue(kind, params, top, variant)
