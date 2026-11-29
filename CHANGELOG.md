@@ -9,6 +9,8 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.33.1] - 2026-11-29
+
 ### Changed
 
 - The Import a model button now sits at the top of My models, above your imported models.
@@ -997,7 +999,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.33.0...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.33.1...HEAD
+[1.33.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.33.0...v1.33.1
 [1.33.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.32.1...v1.33.0
 [1.32.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.32.0...v1.32.1
 [1.32.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.31.1...v1.32.0
