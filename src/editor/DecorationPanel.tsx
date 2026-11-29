@@ -1045,7 +1045,7 @@ export default function DecorationPanel({
       </Sticky>
 
       {/* The models brought in from a file, first since they are the
-          viewer's own, with the way to bring in another under them. */}
+          viewer's own, with the way to bring in another above them. */}
       {(() => {
         const q = query.trim().toLowerCase()
         const familyMatch = !!q && 'my models'.includes(q)
@@ -1055,69 +1055,8 @@ export default function DecorationPanel({
           <div className="flex flex-col gap-1.5">
             <p className={cn(groupTitle, 'px-2')}>{FAMILY_LABELS[MODEL_FAMILY]}</p>
             <div className="bg-fill flex flex-col overflow-hidden rounded-xl p-1">
-              {shown.map(k => (
-                <div
-                  key={k.id}
-                  className={cn(
-                    'grid grid-cols-[minmax(0,1fr)_auto_auto] items-center rounded-lg transition-colors',
-                    hovered?.id === k.id && 'bg-fill-strong',
-                  )}
-                  onMouseEnter={() => setHovered(k)}
-                  onMouseLeave={() => setHovered(h => (h?.id === k.id ? null : h))}
-                >
-                  <button
-                    type="button"
-                    disabled={rooms.length === 0}
-                    aria-label={`Add ${k.label}`}
-                    onClick={() => onAdd(k)}
-                    className="active:bg-fill-stronger grid w-full grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors disabled:cursor-default"
-                  >
-                    <span className="bg-fill-strong flex size-7 items-center justify-center rounded-[7px]">
-                      <FontAwesomeIcon icon={decorationIcon(k.id, k.family)} className="text-label-2 size-3.5" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate text-[13px] text-(--primary-text-color)">{k.label}</p>
-                      <p className="text-label-2 truncate text-[11px] capitalize">{k.mount}</p>
-                    </div>
-                    {rooms.length > 0 ? (
-                      <span
-                        className={cn(
-                          'flex size-6 items-center justify-center rounded-[5px] transition-colors',
-                          hovered?.id === k.id ? 'bg-tint/22' : 'bg-tint/12',
-                        )}
-                        style={{ color: accent }}
-                      >
-                        <FontAwesomeIcon icon={faPlus} className="size-3" />
-                      </span>
-                    ) : (
-                      <span />
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Set up ${k.label}`}
-                    title="Set up this model"
-                    onClick={() => {
-                      const id = modelIdOf(k.id)
-                      if (id) setEditing(id)
-                    }}
-                    className="text-label-2 hover:bg-fill-strong flex size-7 items-center justify-center rounded-lg transition-colors"
-                  >
-                    <FontAwesomeIcon icon={faPen} className="size-3" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Remove ${k.label} from my models`}
-                    title="Remove from my models"
-                    onClick={() => setRemoving(k)}
-                    className="text-label-2 hover:bg-danger/10 hover:text-danger mr-1 flex size-7 items-center justify-center rounded-lg transition-colors"
-                  >
-                    <FontAwesomeIcon icon={faTrash} className="size-3" />
-                  </button>
-                </div>
-              ))}
               {!q && (
-                <div className={cn('flex flex-col gap-2 p-1', shown.length > 0 && 'pt-2')}>
+                <div className={cn('flex flex-col gap-2 p-1', shown.length > 0 && 'pb-2')}>
                   <div className="grid grid-cols-[1fr_auto] gap-1.5">
                     <button
                       type="button"
@@ -1183,6 +1122,67 @@ export default function DecorationPanel({
                   )}
                 </div>
               )}
+              {shown.map(k => (
+                <div
+                  key={k.id}
+                  className={cn(
+                    'grid grid-cols-[minmax(0,1fr)_auto_auto] items-center rounded-lg transition-colors',
+                    hovered?.id === k.id && 'bg-fill-strong',
+                  )}
+                  onMouseEnter={() => setHovered(k)}
+                  onMouseLeave={() => setHovered(h => (h?.id === k.id ? null : h))}
+                >
+                  <button
+                    type="button"
+                    disabled={rooms.length === 0}
+                    aria-label={`Add ${k.label}`}
+                    onClick={() => onAdd(k)}
+                    className="active:bg-fill-stronger grid w-full grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors disabled:cursor-default"
+                  >
+                    <span className="bg-fill-strong flex size-7 items-center justify-center rounded-[7px]">
+                      <FontAwesomeIcon icon={decorationIcon(k.id, k.family)} className="text-label-2 size-3.5" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-[13px] text-(--primary-text-color)">{k.label}</p>
+                      <p className="text-label-2 truncate text-[11px] capitalize">{k.mount}</p>
+                    </div>
+                    {rooms.length > 0 ? (
+                      <span
+                        className={cn(
+                          'flex size-6 items-center justify-center rounded-[5px] transition-colors',
+                          hovered?.id === k.id ? 'bg-tint/22' : 'bg-tint/12',
+                        )}
+                        style={{ color: accent }}
+                      >
+                        <FontAwesomeIcon icon={faPlus} className="size-3" />
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Set up ${k.label}`}
+                    title="Set up this model"
+                    onClick={() => {
+                      const id = modelIdOf(k.id)
+                      if (id) setEditing(id)
+                    }}
+                    className="text-label-2 hover:bg-fill-strong flex size-7 items-center justify-center rounded-lg transition-colors"
+                  >
+                    <FontAwesomeIcon icon={faPen} className="size-3" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Remove ${k.label} from my models`}
+                    title="Remove from my models"
+                    onClick={() => setRemoving(k)}
+                    className="text-label-2 hover:bg-danger/10 hover:text-danger mr-1 flex size-7 items-center justify-center rounded-lg transition-colors"
+                  >
+                    <FontAwesomeIcon icon={faTrash} className="size-3" />
+                  </button>
+                </div>
+              ))}
             </div>
           </div>
         )
