@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- The Import a model button now sits at the top of My models, above your imported models.
+
 ## [1.33.0] - 2026-11-28
 
 ### Added
