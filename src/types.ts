@@ -335,6 +335,10 @@ export type CardConfig = {
   // Where the sun comes from, in degrees clockwise from the top of the plan.
   // 0 puts it beyond the top edge, 90 to the right of it.
   sun_direction?: number
+  // How bright the soft fill is that lights every room before any lamp
+  // does, as a multiple of the usual. 1 when absent. Lamps and the sun are
+  // left as they are, so a room with a lamp on still stands out.
+  fill_light?: number
   // The view the card opens with. Without one the camera frames the plan.
   camera?: CameraView
   // The rooms the view of the whole home frames, as room ids, as if they

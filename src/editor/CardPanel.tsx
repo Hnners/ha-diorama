@@ -196,6 +196,14 @@ export default function CardPanel({ hass, config, onChange, opening, onOpen }: P
     onChange(degrees === SUN_DIRECTION_DEG ? rest : { ...rest, sun_direction: degrees })
   }
 
+  // How bright the fill is where no lamp reaches, as a percentage, left out
+  // of the YAML at its default.
+  const fill = Math.round((config.fill_light ?? 1) * 100)
+  const setFill = (percent: number) => {
+    const { fill_light: _, ...rest } = config
+    onChange(percent === 100 ? rest : { ...rest, fill_light: percent / 100 })
+  }
+
   // How tall the diorama is on a phone, in percent of its width. With
   // nothing said it is square, or the card's own shape when one is given,
   // so square is only left out of the YAML when nothing else is given.
@@ -676,6 +684,27 @@ export default function CardPanel({ hass, config, onChange, opening, onOpen }: P
               step={5}
               value={sun}
               onChange={e => setSun(Number(e.target.value))}
+            />
+          </div>
+          <div className="border-separator flex flex-col gap-2 border-t py-3">
+            <div className="flex items-center gap-2">
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-[13px]">Brightness without lamps</span>
+                <span className="text-label-2 text-xs">
+                  How light the rooms are where no lamp reaches. Lamps and sunlight stay as they are
+                </span>
+              </span>
+              <span className="text-label-2 text-xs tabular-nums">{fill}%</span>
+              <ResetButton label="Brightness without lamps" changed={fill !== 100} onReset={() => setFill(100)} />
+            </div>
+            <Slider
+              aria-label="Brightness without lamps"
+              className="w-full"
+              min={50}
+              max={400}
+              step={10}
+              value={fill}
+              onChange={e => setFill(Number(e.target.value))}
             />
           </div>
           <div className="border-separator flex flex-col gap-2 border-t py-3">

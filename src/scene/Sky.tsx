@@ -46,12 +46,15 @@ export default function Sky({
   rooms = [],
   mode = 'auto',
   direction = SUN_DIRECTION_DEG,
+  fill = 1,
 }: {
   hass: HomeAssistant | null
   rooms?: RoomConfig[]
   mode?: SkyMode
   // Compass bearing the sun comes from, clockwise from the top of the plan.
   direction?: number
+  // How bright the fill every room sits in is, as a multiple of the usual.
+  fill?: number
 }) {
   const lean = isLean(useDevSettings())
   const target = daylight(sunElevation(hass, mode === 'auto' ? undefined : mode))
@@ -116,6 +119,11 @@ export default function Sky({
   useEffect(() => {
     invalidate()
   }, [backdrop, invalidate])
+  // The fill as set, eased to like the rest so a slider drag glides.
+  const filled = useRef(fill)
+  useEffect(() => {
+    invalidate()
+  }, [fill, invalidate])
 
   const settled = useRef(false)
   useFrame((_, delta) => {
@@ -123,7 +131,8 @@ export default function Sky({
     const arrived =
       Math.abs(target.level - level.current) < 1e-4 &&
       Math.abs(target.height - height.current) < 1e-4 &&
-      Math.abs(backdrop - lift.current) < 1e-4
+      Math.abs(backdrop - lift.current) < 1e-4 &&
+      Math.abs(fill - filled.current) < 1e-4
     if (arrived && settled.current) return
     settled.current = arrived
     if (!arrived) invalidate()
@@ -131,6 +140,7 @@ export default function Sky({
     level.current += (target.level - level.current) * k
     height.current += (target.height - height.current) * k
     lift.current += (backdrop - lift.current) * k
+    filled.current += (fill - filled.current) * Math.min(1, k * 4)
     const day = level.current
     const up = height.current
     const between = (night: number, light: number) => night + (light - night) * day
@@ -140,12 +150,14 @@ export default function Sky({
     const tint = (set: Color[]) => colors.mix.lerpColors(set[0], colors.lit.lerpColors(set[1], set[2], up), day)
     if (ambient.current) {
       ambient.current.intensity =
-        between(NIGHT_AMBIENT_INTENSITY, DAY_AMBIENT_INTENSITY) * raised(LIGHT_BACKDROP_AMBIENT_BOOST)
+        between(NIGHT_AMBIENT_INTENSITY, DAY_AMBIENT_INTENSITY) * raised(LIGHT_BACKDROP_AMBIENT_BOOST) * filled.current
       ambient.current.color.copy(tint(colors.sky))
     }
     if (hemi.current) {
       hemi.current.intensity =
-        between(NIGHT_HEMISPHERE_INTENSITY, DAY_HEMISPHERE_INTENSITY) * raised(LIGHT_BACKDROP_HEMISPHERE_BOOST)
+        between(NIGHT_HEMISPHERE_INTENSITY, DAY_HEMISPHERE_INTENSITY) *
+        raised(LIGHT_BACKDROP_HEMISPHERE_BOOST) *
+        filled.current
       hemi.current.color.copy(tint(colors.sky))
       hemi.current.groundColor.copy(tint(colors.ground))
     }

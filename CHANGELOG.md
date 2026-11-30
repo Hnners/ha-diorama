@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- A Brightness without lamps slider in the card settings makes the rooms lighter or darker where no lamp reaches, leaving lamps and sunlight as they are.
+
 ## [1.35.0] - 2026-11-30
 
 ### Added

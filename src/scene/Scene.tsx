@@ -179,7 +179,7 @@ export default function Scene({
               tall={walls?.tall ? { low: walls.height, high: Math.max(walls.tall.height, walls.height) } : null}
             >
               <Warmup ready={warm} onReady={() => setWarm(true)} />
-              <Sky hass={hass} rooms={rooms} mode={sky} direction={config.sun_direction} />
+              <Sky hass={hass} rooms={rooms} mode={sky} direction={config.sun_direction} fill={config.fill_light} />
               {/* Everything solid casts and receives, so a lamp throws the things
           around it onto the floor. */}
               <Shadows />
