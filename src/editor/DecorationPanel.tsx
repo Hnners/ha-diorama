@@ -297,9 +297,14 @@ export default function DecorationPanel({
     const shared = (entityId: string) =>
       hass ? deviceSignals(hass, entityId).filter(x => kind.expresses.includes(x)).length : 0
     const own = preferredDomains(kind)
-    const ownKind = (entityId: string) => (own.includes(entityId.split('.')[0]) ? 1 : 0)
+    const ownKind = (entityId: string) =>
+      (own.includes(entityId.split('.')[0]) ? 1 : 0) +
+      // A home battery's own kind of sensor comes first, among all the rest.
+      (kind.id === 'home_battery' && hass?.states[entityId]?.attributes.device_class === 'battery' ? 1 : 0)
     const switches = hass ? onOffEntities(hass) : []
-    const fits = (hass ? placeableEntities(hass) : [])
+    // A home battery is made to show a battery sensor, which is otherwise
+    // left out as one of the many a home has.
+    const fits = (hass ? placeableEntities(hass, kind.id === 'home_battery' ? ['battery'] : []) : [])
       .filter(e => shared(e.entity_id) > 0)
       .sort(
         (a, b) =>

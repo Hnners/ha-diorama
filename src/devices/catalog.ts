@@ -107,7 +107,9 @@ export function deviceName(hass: HomeAssistant, entityId: string, deviceId: stri
 // Areas are not required: Home Assistant does not force one on anything.
 // Hidden entities are in too: Home Assistant hides the lights in a group,
 // and each spot of a ceiling may stand on the plan on its own.
-export function placeableEntities(hass: HomeAssistant): EntityInfo[] {
+// `classes` lets sensors of those classes through all the same, for a piece
+// made to show one: a home battery shows a battery's charge.
+export function placeableEntities(hass: HomeAssistant, classes: string[] = []): EntityInfo[] {
   const out: EntityInfo[] = []
   for (const entry of Object.values(hass.entities ?? {})) {
     const domain = domainOf(entry.entity_id)
@@ -115,7 +117,7 @@ export function placeableEntities(hass: HomeAssistant): EntityInfo[] {
     if (entry.entity_category && !READINGS.includes(domain)) continue
     if (domain === 'sensor') {
       const deviceClass = hass.states[entry.entity_id]?.attributes.device_class
-      if (typeof deviceClass === 'string' && NOISY_SENSORS.has(deviceClass)) continue
+      if (typeof deviceClass === 'string' && NOISY_SENSORS.has(deviceClass) && !classes.includes(deviceClass)) continue
     }
     const areaId = entityArea(hass, entry.entity_id)
     out.push({

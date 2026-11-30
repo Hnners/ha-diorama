@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- Home battery: stacked modules or a slim unit with a light bar up its front, filled as far as the battery's charge and glowing from red when empty to green when full.
+
 ## [1.36.0] - 2026-11-30
 
 ### Added

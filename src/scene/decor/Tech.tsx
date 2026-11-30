@@ -7,7 +7,7 @@ import { useLive } from '#/scene/live.ts'
 import type { DecorationConfig } from '#/types.ts'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef, type ReactNode } from 'react'
-import { CanvasTexture, LatheGeometry, SRGBColorSpace, Vector2, type Group } from 'three'
+import { CanvasTexture, Color, LatheGeometry, SRGBColorSpace, Vector2, type Group } from 'three'
 
 type Props = { kind: DecorationKind; item: DecorationConfig; state: ItemState | null }
 
@@ -39,6 +39,8 @@ export default function TechModel({ kind, item, state }: Props) {
   switch (kind.id) {
     case 'printer_3d':
       return <Printer {...look} />
+    case 'home_battery':
+      return <HomeBattery {...look} />
     case 'router':
       return look.style === 'mesh' ? <MeshPuck {...look} /> : <AntennaRouter {...look} />
     case 'wall_tablet':
@@ -51,6 +53,92 @@ export default function TechModel({ kind, item, state }: Props) {
 // A part that lights itself in `glow` by `strength`, over its own `color`.
 function Lit({ color, glow, strength }: { color: string; glow: string; strength: number }) {
   return <meshStandardMaterial color={color} emissive={glow} emissiveIntensity={strength} roughness={0.4} />
+}
+
+// How charged a battery shown with no sensor behind it looks, so the piece
+// reads as what it is in the catalog and on a plan not yet bound.
+const UNBOUND_CHARGE = 0.75
+
+// The light bar's color at a charge, 0 to 1: red near empty, through amber
+// at half, to green when full.
+const charged = new Color()
+function chargeColor(charge: number, light = 0.5) {
+  return '#' + charged.setHSL((charge * 120) / 360, 0.9, light).getHexString()
+}
+
+// A home battery: modules stacked on a base under a controller, or one
+// slim rounded unit, with a light bar up its front. Bound to the sensor that
+// gives its charge in percent, the bar is lit from the bottom as far up as
+// it is charged, in a color running from red when empty to green when full,
+// and gently lights the floor in front of it. Unavailable, it is dark.
+function HomeBattery({ p, M, style, state }: Look) {
+  const w = p('width')
+  const d = p('depth')
+  const h = p('height')
+  const value = state?.value
+  const known = value !== undefined && Number.isFinite(value)
+  const target = state === null ? UNBOUND_CHARGE : known ? Math.min(Math.max(value / 100, 0), 1) : 0
+  const charge = useEased(target, 2)
+  const color = chargeColor(charge)
+  // The surface under the glow is a deep shade of it, so a bright bar keeps
+  // its hue instead of washing out toward white.
+  const deep = chargeColor(charge, 0.18)
+  const slim = style === 'slim'
+  // The bar runs up the front from just over the base to just under the top.
+  const base = slim ? h * 0.06 : 0.08
+  const head = slim ? h * 0.06 : Math.min(0.14, h * 0.15)
+  const barW = Math.min(0.04, w * 0.07)
+  const barH = h - base - head - 0.03
+  const barX = slim ? 0 : w * 0.32
+  const lit = barH * charge
+  const front = d / 2
+  // Stacked modules, each about 20 cm tall, between the base and the head.
+  const count = Math.max(2, Math.round((h - base - head) / 0.2))
+  const module = (h - base - head) / count
+  return (
+    <group>
+      {slim ? (
+        <Slab size={[w, h, d]} radius={Math.min(w, d) * 0.45} bevel={0.01}>
+          {M('body')}
+        </Slab>
+      ) : (
+        <>
+          <Slab size={[w, base, d]} radius={0.01} bevel={0.004}>
+            {M('trim')}
+          </Slab>
+          {Array.from({ length: count }, (_, i) => (
+            <Slab
+              key={i}
+              size={[w, module - 0.006, d]}
+              radius={0.012}
+              bevel={0.004}
+              position={[0, base + i * module + 0.003, 0]}
+            >
+              {M('body')}
+            </Slab>
+          ))}
+          {/* The controller on top, with a dark panel across its front. */}
+          <Slab size={[w, head, d]} radius={0.014} bevel={0.004} position={[0, h - head, 0]}>
+            {M('body')}
+          </Slab>
+          <mesh position={[0, h - head / 2, front + 0.001]}>
+            <planeGeometry args={[w * 0.82, head * 0.55]} />
+            {M('trim')}
+          </mesh>
+        </>
+      )}
+      {/* The bar: lit from the bottom as far as the charge, dark above. */}
+      <mesh position={[barX, base + 0.015 + lit / 2, front + 0.003]} visible={lit > 0.001}>
+        <boxGeometry args={[barW, Math.max(lit, 0.001), 0.004]} />
+        <meshStandardMaterial color={deep} emissive={color} emissiveIntensity={1.5} roughness={0.35} />
+      </mesh>
+      <mesh position={[barX, base + 0.015 + lit + (barH - lit) / 2, front + 0.003]} visible={barH - lit > 0.001}>
+        <boxGeometry args={[barW, Math.max(barH - lit, 0.001), 0.004]} />
+        {M('bar')}
+      </mesh>
+      <Halo on={charge > 0.01} position={[barX, base + lit * 0.5, front + 0.12]} color={color} intensity={0.06} />
+    </group>
+  )
 }
 
 // What a printer's sensor says while it works. Each make words it its own

@@ -109,6 +109,7 @@ const KIND_MODELS: Record<string, FamilyModel> = {
   wireless_charger: GadgetModel,
   projector_ust: GadgetModel,
   printer_3d: TechModel,
+  home_battery: TechModel,
   router: TechModel,
   wall_tablet: TechModel,
   smart_plug: PlugModel,
