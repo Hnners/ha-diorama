@@ -12,6 +12,7 @@ import {
   faExpand,
   faImage,
   faCube,
+  faCropSimple,
   faMoon,
   faRuler,
   faLayerGroup,
@@ -57,6 +58,11 @@ type Props = {
   // of one floor, which has none to show.
   showOtherFloors?: boolean
   onShowOtherFloors?: (value: boolean) => void
+  // One room shown on its own, the selected one or the one the selected
+  // piece is in, and whether there is one to show.
+  isolated: boolean
+  canIsolate: boolean
+  onIsolate: () => void
   showPreview: boolean
   onShowPreview: () => void
   hour: number
@@ -75,6 +81,9 @@ export default function Toolbar({
   onShowLengths,
   showOtherFloors,
   onShowOtherFloors,
+  isolated,
+  canIsolate,
+  onIsolate,
   showPreview,
   onShowPreview,
   hour,
@@ -159,6 +168,24 @@ export default function Toolbar({
           onClick={() => onShowOtherFloors(!showOtherFloors)}
         />
       )}
+      <ToolButton
+        action={{
+          id: 'isolate',
+          icon: faCropSimple,
+          title: 'Isolate room',
+          description: isolated
+            ? 'Bring back the whole floor. Escape with nothing selected does too.'
+            : canIsolate
+              ? 'Show only the selected room, in the plan and the preview, to furnish it.'
+              : 'Select a room, or a piece in one, to show only that room.',
+          shortcut: 'I',
+        }}
+        active={isolated}
+        disabled={!canIsolate}
+        color={color}
+        toggle
+        onClick={onIsolate}
+      />
       <TracePanel color={color} trace={trace} onTrace={onTrace} onPick={onPickTrace} />
     </div>
   )
@@ -370,12 +397,14 @@ function ToolButton({
   active,
   color,
   toggle = false,
+  disabled = false,
   onClick,
 }: {
   action: Action
   active?: boolean
   color: string
   toggle?: boolean
+  disabled?: boolean
   onClick: () => void
 }) {
   return (
@@ -383,11 +412,13 @@ function ToolButton({
       <button
         type="button"
         aria-label={action.title}
-        onClick={onClick}
+        aria-disabled={disabled}
+        onClick={disabled ? undefined : onClick}
         style={active && toggle ? { color } : undefined}
         className={cn(
           iconButton,
           'size-8 rounded-[6px]',
+          disabled && 'cursor-default opacity-40 hover:bg-transparent',
           active && !toggle && 'bg-tint-fill text-on-tint hover:bg-tint-fill active:bg-tint-fill',
           active && toggle && 'bg-tint/12 hover:bg-tint/18',
         )}
