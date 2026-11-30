@@ -144,7 +144,16 @@ export default function Editor({ hass, config, onChange, onSave, startOpen, onCl
   // all work on its rooms alone, and the others show faintly under it.
   const [floorAsked, setFloorAsked] = useState<string | null>(null)
   const activeFloor = multi ? (levels.find(f => f.id === floorAsked)?.id ?? startFloor(levels)?.id ?? null) : null
-  const onActive = (room: RoomConfig) => !multi || floorOf(room, levels) === activeFloor
+  const onFloor = (room: RoomConfig) => !multi || floorOf(room, levels) === activeFloor
+  // One room shown on its own, to furnish it without the rest of the home in
+  // the way. The plan then holds that room alone, with the others of its
+  // floor faint around it, and the preview shows it the way the card does
+  // a room that is opened. It lets go when that room is gone or left.
+  const [isolatedAsked, setIsolated] = useState<string | null>(null)
+  const isolated = rooms.find(r => r.id === isolatedAsked && onFloor(r))?.id ?? null
+  const onActive = (room: RoomConfig) => onFloor(room) && (!isolated || room.id === isolated)
+  // A room being drawn belongs to the whole floor, so the floor comes back.
+  if (isolatedAsked && tool === 'draw') setIsolated(null)
   const floorRooms = rooms.filter(onActive)
   const floorRoomIds = new Set(floorRooms.map(r => r.id))
   const floorDecorations = decorations.filter(d => floorRoomIds.has(d.room))
@@ -895,6 +904,25 @@ export default function Editor({ hass, config, onChange, onSave, startOpen, onCl
     return floorRooms.length > 0 ? floorRooms[Math.floor(Math.random() * floorRooms.length)] : null
   }
 
+  // The room to show on its own: the selected one, or the one the selected
+  // piece stands in. Pressed again, the whole floor comes back.
+  const isolateRoom = () => {
+    if (isolated) {
+      setIsolated(null)
+      setView(null)
+      return
+    }
+    const item = decorations.find(d => d.id === selectedDecoration)
+    const room = selectedRoom ?? (item ? floorRooms.find(r => r.id === item.room) : undefined)
+    if (!room) return
+    setIsolated(room.id)
+    setView(null)
+  }
+  const canIsolate =
+    !!isolated ||
+    !!selectedRoom ||
+    floorRooms.some(r => r.id === decorations.find(d => d.id === selectedDecoration)?.room)
+
   // Which of a device's percentages drives which movement of the item.
   const setDeviceLevels = (entityId: string, levels: Record<string, string>) =>
     commit(
@@ -953,6 +981,7 @@ export default function Editor({ hass, config, onChange, onSave, startOpen, onCl
   // Another floor to edit lets go of whatever was picked on this one.
   const goToFloor = (id: string) => {
     setFloorAsked(id)
+    setIsolated(null)
     setSelection({ roomId: null, vertex: null })
     setSelectedDecoration(null)
     setTraceSelected(false)
@@ -1296,6 +1325,10 @@ export default function Editor({ hass, config, onChange, onSave, startOpen, onCl
       case 'O':
         if (multi) setShowOtherFloors(!showOtherFloors)
         break
+      case 'i':
+      case 'I':
+        isolateRoom()
+        break
       case 'n':
       case 'N':
         flipHour()
@@ -1304,6 +1337,11 @@ export default function Editor({ hass, config, onChange, onSave, startOpen, onCl
         closeDraft()
         break
       case 'Escape':
+        // With nothing left to let go of, the whole floor comes back.
+        if (isolated && !selection.roomId && !selectedDecoration && draft.length === 0) {
+          setIsolated(null)
+          setView(null)
+        }
         setTraceSelected(false)
         setDraft([])
         setSelection({ roomId: null, vertex: null })
@@ -1337,12 +1375,18 @@ export default function Editor({ hass, config, onChange, onSave, startOpen, onCl
     return () => document.removeEventListener('keydown', listener, true)
   }, [fullscreen])
 
-  const fit = useCallback((w: number, h: number) => fitView(rooms, w, h), [rooms])
+  const fit = useCallback(
+    (w: number, h: number) => fitView(isolated ? rooms.filter(r => r.id === isolated) : rooms, w, h),
+    [rooms, isolated],
+  )
 
   const canvas = (
     <Canvas
       rooms={floorRooms}
-      ghosts={showOtherFloors ? rooms.filter(r => !onActive(r)) : []}
+      ghosts={[
+        ...(showOtherFloors ? rooms.filter(r => !onFloor(r)) : []),
+        ...(isolated ? rooms.filter(r => onFloor(r) && r.id !== isolated) : []),
+      ]}
       arriving={arriving}
       ghostPieces={ghostPieces}
       devices={devices}
@@ -1407,6 +1451,9 @@ export default function Editor({ hass, config, onChange, onSave, startOpen, onCl
         onShowLengths={setShowLengths}
         showOtherFloors={showOtherFloors}
         onShowOtherFloors={multi ? setShowOtherFloors : undefined}
+        isolated={!!isolated}
+        canIsolate={canIsolate}
+        onIsolate={isolateRoom}
         showPreview={showPreview}
         onShowPreview={togglePreview}
         hour={hour}
@@ -1605,6 +1652,7 @@ export default function Editor({ hass, config, onChange, onSave, startOpen, onCl
                         hass={home ?? hass}
                         config={floorView({ ...config, rooms, devices, decorations, floors }, activeFloor)}
                         floor={activeFloor}
+                        focus={isolated}
                         sky={hour}
                         wheelZoom
                         onPickDecoration={pickDecoration}

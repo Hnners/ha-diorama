@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- An Isolate room button in the editor, or the I key, shows only the selected room, in the plan and the 3D preview, to furnish it without the rest of the home in the way.
+
 ## [1.33.1] - 2026-11-29
 
 ### Changed
