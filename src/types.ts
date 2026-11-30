@@ -193,6 +193,16 @@ export type DeviceConfig = {
   decorations?: string[]
 }
 
+// How a piece with no device stands: on or off, its levels by its own ids
+// (open, tilt), 0 to 1, a light's tint, and a reading for a piece that shows
+// one, such as a battery's charge in percent.
+export type RestState = {
+  on: boolean
+  levels: Record<string, number>
+  tint?: { mode: 'white'; kelvin: number } | { mode: 'color'; hex: string }
+  value?: number
+}
+
 // A decoration item placed in a room: furniture, lamps, plants and the like.
 export type DecorationConfig = {
   id: string
@@ -237,6 +247,10 @@ export type DecorationConfig = {
   // `state`, 'on' when absent, and is left out otherwise, with everything
   // standing on it. The editor always shows it, so it can still be moved.
   show_when?: { entity: string; state?: string }
+  // How the piece stands while no device is behind it, as set in the editor:
+  // a door left open, a lamp left on in a color, blinds half down, a
+  // battery's charge. Once a device is chosen, the device decides instead.
+  rest?: RestState
   // A picture on a piece of wall art: a small WebP or JPEG, 512 pixels on its
   // longest side at most, as a data URL, kept with the piece.
   image?: string

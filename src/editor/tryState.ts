@@ -22,6 +22,9 @@ export type TryState = {
   // How many times its button has been tried, for the pieces that do one
   // thing for a press.
   presses?: number
+  // The reading of a piece that shows one, such as a battery's charge, in
+  // its sensor's own units. Only set as the state of a piece with no device.
+  value?: number
 }
 
 export type TryStates = Record<string, TryState>

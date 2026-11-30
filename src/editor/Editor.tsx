@@ -243,7 +243,8 @@ export default function Editor({ hass, config, onChange, onSave, startOpen, onCl
   // switches the real one. Held here only: never saved, and dropped when the
   // editor opens again, so it starts from the home as it is.
   const [tries, setTries] = useState<TryStates>({})
-  // Where trying a piece starts: its device as the home had it, or off.
+  // Where trying a piece starts: its device as the home had it, the state it
+  // was set to stand in without one, or off.
   const startOf = (id: string, kind: DecorationKind) => {
     const device = devices.find(d => d.decorations?.includes(id))
     return device && home
@@ -253,7 +254,7 @@ export default function Editor({ hass, config, onChange, onSave, startOpen, onCl
           kind,
           decorations.find(d => d.id === id),
         )
-      : initialTry(kind)
+      : (decorations.find(d => d.id === id)?.rest ?? initialTry(kind))
   }
   // The pieces trying one also sets, the way a device moves every piece it
   // stands behind. Only those of the same kind, which share its controls.
