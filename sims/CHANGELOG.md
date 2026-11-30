@@ -9,6 +9,12 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.34.0] - 2026-11-30
+
+### Added
+
+- An Isolate room button in the editor, or the I key, shows only the selected room, in the plan and the 3D preview, to furnish it without the rest of the home in the way.
+
 ## [1.33.1] - 2026-11-29
 
 ### Changed
@@ -999,7 +1005,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.33.1...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.34.0...HEAD
+[1.34.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.33.1...v1.34.0
 [1.33.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.33.0...v1.33.1
 [1.33.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.32.1...v1.33.0
 [1.32.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.32.0...v1.32.1
