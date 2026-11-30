@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- An item with no device keeps a state you set in the editor, such as a door left open, a lamp on in a color or a battery's charge, and shows it on the dashboard until a device is chosen.
+
 ## [1.38.0] - 2026-11-30
 
 ### Added

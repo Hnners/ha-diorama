@@ -24,7 +24,7 @@ import { entityName, placeableEntities } from '#/devices/catalog.ts'
 import { onOffEntities } from '#/scene/shownWhen.ts'
 import ModelPreview from '#/editor/ModelPreview.tsx'
 import TrySection from '#/editor/TrySection.tsx'
-import { canTry, type TryState, type TryStates } from '#/editor/tryState.ts'
+import { canTry, initialTry, type TryState, type TryStates } from '#/editor/tryState.ts'
 import { PreviewHandle, ResetButton, SelectedHeader, Signals, Slider, Sticky, Switch } from '#/editor/panel.tsx'
 import { snapToWall } from '#/editor/walls.ts'
 import { Select } from '#/components/ui/select.tsx'
@@ -783,15 +783,32 @@ export default function DecorationPanel({
 
         {/* Every look the piece has, tried in the editor only. One with a
             device starts from the device and never changes the real one. */}
-        {canTry(kind) && (
-          <TrySection
-            kind={kind}
-            state={tries[item.id]}
-            start={tryStart(item.id, kind)}
-            accent={accent}
-            onChange={s => onTry(item.id, s)}
-          />
-        )}
+        {canTry(kind) &&
+          (boundDevice ? (
+            <TrySection
+              kind={kind}
+              state={tries[item.id]}
+              start={tryStart(item.id, kind)}
+              accent={accent}
+              onChange={s => onTry(item.id, s)}
+            />
+          ) : (
+            // With no device, the state set here is the one it keeps on the
+            // dashboard. A state tried by a click in 3D gives way to it.
+            <TrySection
+              kind={kind}
+              state={item.rest}
+              start={initialTry(kind)}
+              accent={accent}
+              saved
+              onChange={s => {
+                onTry(item.id, null)
+                if (!s) return onUpdate(item.id, { rest: undefined })
+                const { presses: _, ...rest } = s
+                onUpdate(item.id, { rest })
+              }}
+            />
+          ))}
 
         {/* What in Home Assistant this piece stands for. Only entities that
             can drive at least one thing the item does are on offer, each

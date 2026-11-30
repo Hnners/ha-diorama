@@ -23,6 +23,9 @@ type Props = {
   start: TryState
   accent: string
   onChange: (state: TryState | null) => void
+  // For a piece with no device: the state is the one it keeps, saved with
+  // it, rather than one tried for a moment.
+  saved?: boolean
 }
 
 // What the switch is called on each piece, where "on" would read oddly.
@@ -33,6 +36,13 @@ const SWITCH_LABELS: Record<string, string> = {
   sprinkler: 'Watering',
   desk: 'Standing',
   printer_3d: 'Printing',
+}
+
+// What the reading is called on the pieces that show one, set as the state
+// of one with no sensor behind it, and the most it goes to.
+const READINGS: Record<string, { label: string; max: number; unit: string }> = {
+  home_battery: { label: 'Charge', max: 100, unit: '%' },
+  printer_3d: { label: 'Progress', max: 100, unit: '%' },
 }
 
 // What a press does on each piece that takes one.
@@ -61,7 +71,7 @@ const TINTS: { mode: Tint['mode'] | 'default'; label: string }[] = [
 // switch for on and off, a slider for each level, and a light's color. Only
 // for the editor; nothing here is saved, and a device behind the piece is
 // never told.
-export default function TrySection({ kind, state, start, accent, onChange }: Props) {
+export default function TrySection({ kind, state, start, accent, onChange, saved = false }: Props) {
   const s = state ?? start
   const levels = itemLevels(kind)
   // A positioned piece's switch opens and shuts it, so it is named for that.
@@ -70,18 +80,19 @@ export default function TrySection({ kind, state, start, accent, onChange }: Pro
   const isLight = kind.expresses.includes('color') || kind.expresses.includes('warmth')
   const set = (patch: Partial<TryState>) => onChange({ ...s, ...patch })
   const tintMode = s.tint?.mode ?? 'default'
+  const reading = saved && kind.expresses.includes('value') ? READINGS[kind.id] : undefined
 
   return (
     <div className={group}>
       <div className="flex items-center justify-between gap-2">
-        <p className={groupTitle}>Try its states</p>
+        <p className={groupTitle}>{saved ? 'State without a device' : 'Try its states'}</p>
         {state && (
           <button
             type="button"
             onClick={() => onChange(null)}
             className="text-tint hover:bg-tint/10 -my-1 rounded-md px-1.5 py-0.5 text-xs font-medium transition-colors"
           >
-            Reset
+            {saved ? 'Clear' : 'Reset'}
           </button>
         )}
       </div>
@@ -91,7 +102,24 @@ export default function TrySection({ kind, state, start, accent, onChange }: Pro
         {switchLabel}
         <Switch checked={s.on} accent={accent} label={switchLabel} onChange={on => onChange(switchTry(kind, s, on))} />
       </label>
-      {kind.expresses.includes('press') && (
+      {reading && (
+        <label className={cn(row, 'grid-cols-[96px_1fr_56px]')}>
+          {reading.label}
+          <Slider
+            min={0}
+            max={reading.max}
+            step={1}
+            value={s.value ?? 0}
+            aria-label={reading.label}
+            onChange={e => set({ value: Number(e.target.value) })}
+          />
+          <span className="text-label-2 text-right text-xs tabular-nums">
+            {Math.round(s.value ?? 0)}
+            {reading.unit}
+          </span>
+        </label>
+      )}
+      {!saved && kind.expresses.includes('press') && (
         <div className={cn(row, 'grid-cols-[96px_1fr]')}>
           Press
           <button
@@ -177,8 +205,9 @@ export default function TrySection({ kind, state, start, accent, onChange }: Pro
         </>
       )}
       <p className={note}>
-        Clicking it in 3D switches it too. Only for the editor: the real device is never touched and none of this is
-        saved.
+        {saved
+          ? 'Saved with the item: on the dashboard it stays like this until you choose a device for it. Clicking it in 3D here tries other states without saving them.'
+          : 'Clicking it in 3D switches it too. Only for the editor: the real device is never touched and none of this is saved.'}
       </p>
     </div>
   )

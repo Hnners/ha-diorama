@@ -356,7 +356,15 @@ export default function Devices({
     // again every time the reading moves.
     const metered = read && item.kind === 'smart_plug' ? { ...read, power: powerOf(hass!, device!.entity_id) } : read
     const flip = !!item.invert && !!kind && invertible(kind)
-    const real = flip ? inverted(metered) : metered
+    // A piece with no device stands as it was set to, if it was.
+    const rested =
+      !device && kind && item.rest
+        ? {
+            ...tryItemState(kind, item.rest, item.light_color),
+            ...(item.rest.value !== undefined && { value: item.rest.value }),
+          }
+        : null
+    const real = device ? (flip ? inverted(metered) : metered) : rested
     // What the device says that trying has no control for, like a reading,
     // is kept.
     const state = kind && tryState ? { ...real, ...tryItemState(kind, tryState, item.light_color) } : real
