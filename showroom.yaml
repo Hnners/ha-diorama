@@ -744,139 +744,146 @@ rooms:
       - [67.1, 1.8]
       - [67.1, 3.2]
       - [65.7, 3.2]
+  - id: home_battery
+    name: "Home battery"
+    points:
+      - [65.7, 3.6]
+      - [68.55, 3.6]
+      - [68.55, 5]
+      - [65.7, 5]
   - id: router
     name: "Router"
     points:
-      - [65.7, 3.6]
-      - [67.55, 3.6]
-      - [67.55, 5]
-      - [65.7, 5]
+      - [65.7, 5.4]
+      - [67.55, 5.4]
+      - [67.55, 6.8]
+      - [65.7, 6.8]
   - id: smart_plug
     name: "Smart plug"
     points:
-      - [65.7, 5.4]
-      - [68, 5.4]
-      - [68, 6.8]
-      - [65.7, 6.8]
+      - [65.7, 7.2]
+      - [68, 7.2]
+      - [68, 8.6]
+      - [65.7, 8.6]
   - id: hot_tub
     name: "Hot tub"
     points:
-      - [65.7, 7.2]
-      - [71, 7.2]
-      - [71, 10.2]
-      - [65.7, 10.2]
+      - [65.7, 9]
+      - [71, 9]
+      - [71, 12]
+      - [65.7, 12]
   - id: louvred_pergola
     name: "Louvred pergola"
     points:
-      - [65.7, 10.6]
-      - [74.2, 10.6]
-      - [74.2, 14.6]
-      - [65.7, 14.6]
+      - [65.7, 12.4]
+      - [74.2, 12.4]
+      - [74.2, 16.4]
+      - [65.7, 16.4]
   - id: sauna
     name: "Sauna"
     points:
-      - [65.7, 15]
-      - [71.4, 15]
-      - [71.4, 18.2]
-      - [65.7, 18.2]
+      - [65.7, 16.8]
+      - [71.4, 16.8]
+      - [71.4, 20]
+      - [65.7, 20]
   - id: pool
     name: "Pool"
     points:
-      - [65.7, 18.6]
-      - [74.8, 18.6]
-      - [74.8, 22.1]
-      - [65.7, 22.1]
+      - [65.7, 20.4]
+      - [74.8, 20.4]
+      - [74.8, 23.9]
+      - [65.7, 23.9]
   - id: sprinkler
     name: "Sprinkler"
     points:
-      - [65.7, 22.5]
-      - [74.7, 22.5]
-      - [74.7, 26.5]
-      - [65.7, 26.5]
+      - [65.7, 24.3]
+      - [74.7, 24.3]
+      - [74.7, 28.3]
+      - [65.7, 28.3]
   - id: driveway_gate
     name: "Driveway gate"
     points:
-      - [65.7, 26.9]
-      - [74.8, 26.9]
-      - [74.8, 28.3]
-      - [65.7, 28.3]
+      - [75.8, 0]
+      - [84.9, 0]
+      - [84.9, 1.4]
+      - [75.8, 1.4]
   - id: crib
     name: "Crib"
     points:
-      - [75.8, 0]
-      - [81.55, 0]
-      - [81.55, 1.65]
-      - [75.8, 1.65]
+      - [75.8, 1.8]
+      - [81.55, 1.8]
+      - [81.55, 3.45]
+      - [75.8, 3.45]
   - id: bassinet
     name: "Bassinet"
     points:
-      - [75.8, 2.05]
-      - [80.35, 2.05]
-      - [80.35, 3.55]
-      - [75.8, 3.55]
+      - [75.8, 3.85]
+      - [80.35, 3.85]
+      - [80.35, 5.35]
+      - [75.8, 5.35]
   - id: loft_bed
     name: "Loft bed"
     points:
-      - [75.8, 3.95]
-      - [81.4, 3.95]
-      - [81.4, 5.9]
-      - [75.8, 5.9]
+      - [75.8, 5.75]
+      - [81.4, 5.75]
+      - [81.4, 7.7]
+      - [75.8, 7.7]
   - id: kids_sofa
     name: "Kids sofa"
     points:
-      - [75.8, 6.3]
-      - [80.9, 6.3]
-      - [80.9, 8]
-      - [75.8, 8]
+      - [75.8, 8.1]
+      - [80.9, 8.1]
+      - [80.9, 9.8]
+      - [75.8, 9.8]
   - id: rocking_chair
     name: "Rocking chair"
     points:
-      - [75.8, 8.4]
-      - [80.05, 8.4]
-      - [80.05, 10.3]
-      - [75.8, 10.3]
+      - [75.8, 10.2]
+      - [80.05, 10.2]
+      - [80.05, 12.1]
+      - [75.8, 12.1]
   - id: sound_machine
     name: "Sound machine"
     points:
-      - [75.8, 10.7]
-      - [78.15, 10.7]
-      - [78.15, 12.1]
-      - [75.8, 12.1]
+      - [75.8, 12.5]
+      - [78.15, 12.5]
+      - [78.15, 13.9]
+      - [75.8, 13.9]
   - id: light_string
     name: "String lights"
     points:
-      - [75.8, 12.5]
-      - [86.8, 12.5]
-      - [86.8, 13.9]
-      - [75.8, 13.9]
+      - [75.8, 14.3]
+      - [86.8, 14.3]
+      - [86.8, 15.7]
+      - [75.8, 15.7]
   - id: light_fan
     name: "Ceiling fan light"
     points:
-      - [75.8, 14.3]
-      - [81.3, 14.3]
-      - [81.3, 16.6]
-      - [75.8, 16.6]
+      - [75.8, 16.1]
+      - [81.3, 16.1]
+      - [81.3, 18.4]
+      - [75.8, 18.4]
   - id: bath_fan
     name: "Bathroom fan"
     points:
-      - [75.8, 17]
-      - [78.65, 17]
-      - [78.65, 18.4]
-      - [75.8, 18.4]
+      - [75.8, 18.8]
+      - [78.65, 18.8]
+      - [78.65, 20.2]
+      - [75.8, 20.2]
   - id: chest_freezer
     name: "Chest freezer"
     points:
-      - [75.8, 18.8]
-      - [78.75, 18.8]
-      - [78.75, 20.45]
-      - [75.8, 20.45]
+      - [75.8, 20.6]
+      - [78.75, 20.6]
+      - [78.75, 22.25]
+      - [75.8, 22.25]
   - id: dog_kennel
     name: "Dog kennel"
     points:
-      - [75.8, 20.85]
-      - [80, 20.85]
-      - [80, 22.75]
-      - [75.8, 22.75]
+      - [75.8, 22.65]
+      - [80, 22.65]
+      - [80, 24.55]
+      - [75.8, 24.55]
 decorations:
   - id: light_ceiling_focus
     kind: light_ceiling
@@ -2111,251 +2118,261 @@ decorations:
     kind: printer_3d
     room: printer_3d
     position: [66.4, 2.5]
+  - id: home_battery_stack
+    kind: home_battery
+    room: home_battery
+    position: [66.5, 4.3]
+    variant: stack
+  - id: home_battery_slim
+    kind: home_battery
+    room: home_battery
+    position: [67.68, 4.3]
+    variant: slim
   - id: router_antenna
     kind: router
     room: router
-    position: [66.33, 4.3]
+    position: [66.33, 6.1]
     variant: antenna
   - id: router_mesh
     kind: router
     room: router
-    position: [67, 4.3]
+    position: [67, 6.1]
     variant: mesh
   - id: smart_plug_round
     kind: smart_plug
     room: smart_plug
-    position: [66.25, 5.4]
+    position: [66.25, 7.2]
     rotation: 180
     variant: round
   - id: smart_plug_block
     kind: smart_plug
     room: smart_plug
-    position: [66.85, 5.4]
+    position: [66.85, 7.2]
     rotation: 180
     variant: block
   - id: smart_plug_meter
     kind: smart_plug
     room: smart_plug
-    position: [67.45, 5.4]
+    position: [67.45, 7.2]
     rotation: 180
     variant: meter
   - id: hot_tub_spa
     kind: hot_tub
     room: hot_tub
-    position: [67.2, 8.7]
+    position: [67.2, 10.5]
     variant: spa
   - id: hot_tub_barrel
     kind: hot_tub
     room: hot_tub
-    position: [69.6, 8.7]
+    position: [69.6, 10.5]
     variant: barrel
   - id: louvred_pergola_alu
     kind: louvred_pergola
     room: louvred_pergola
-    position: [67.95, 12.6]
+    position: [67.95, 14.4]
     variant: alu
   - id: louvred_pergola_timber
     kind: louvred_pergola
     room: louvred_pergola
-    position: [71.95, 12.6]
+    position: [71.95, 14.4]
     variant: timber
   - id: sauna_barrel
     kind: sauna
     room: sauna
-    position: [67.2, 16.6]
+    position: [67.2, 18.4]
     variant: barrel
   - id: sauna_cabin
     kind: sauna
     room: sauna
-    position: [69.8, 16.6]
+    position: [69.8, 18.4]
     variant: cabin
   - id: pool_deck
     kind: pool
     room: pool
-    position: [68.2, 20.35]
+    position: [68.2, 22.15]
     variant: deck
   - id: pool_frame
     kind: pool
     room: pool
-    position: [72.5, 20.35]
+    position: [72.5, 22.15]
     variant: frame
   - id: sprinkler_rotor
     kind: sprinkler
     room: sprinkler
-    position: [67.7, 24.5]
+    position: [67.7, 26.3]
     variant: rotor
   - id: sprinkler_oscillating
     kind: sprinkler
     room: sprinkler
-    position: [70.95, 24.5]
+    position: [70.95, 26.3]
     variant: oscillating
   - id: sprinkler_drip
     kind: sprinkler
     room: sprinkler
-    position: [73.45, 24.5]
+    position: [73.45, 26.3]
     variant: drip
   - id: driveway_gate_swing
     kind: driveway_gate
     room: driveway_gate
-    position: [68, 27.6]
+    position: [78.1, 0.7]
     variant: swing
   - id: driveway_gate_sliding
     kind: driveway_gate
     room: driveway_gate
-    position: [72.3, 27.6]
+    position: [82.4, 0.7]
     variant: sliding
   - id: crib_slatted
     kind: crib
     room: crib
-    position: [76.93, 0.83]
+    position: [76.93, 2.63]
     variant: slatted
   - id: crib_panel
     kind: crib
     room: crib
-    position: [78.68, 0.83]
+    position: [78.68, 2.63]
     variant: panel
   - id: crib_house
     kind: crib
     room: crib
-    position: [80.43, 0.83]
+    position: [80.43, 2.63]
     variant: house
   - id: bassinet_woven
     kind: bassinet
     room: bassinet
-    position: [76.72, 2.8]
+    position: [76.72, 4.6]
     variant: woven
   - id: bassinet_bedside
     kind: bassinet
     room: bassinet
-    position: [78.07, 2.8]
+    position: [78.07, 4.6]
     variant: bedside
   - id: bassinet_cradle
     kind: bassinet
     room: bassinet
-    position: [79.42, 2.8]
+    position: [79.42, 4.6]
     variant: cradle
   - id: loft_bed_pine
     kind: loft_bed
     room: loft_bed
-    position: [77.33, 4.93]
+    position: [77.33, 6.73]
     variant: pine
   - id: loft_bed_desk
     kind: loft_bed
     room: loft_bed
-    position: [79.88, 4.93]
+    position: [79.88, 6.73]
     variant: desk
   - id: kids_sofa_blocks
     kind: kids_sofa
     room: kids_sofa
-    position: [77.05, 7.15]
+    position: [77.05, 8.95]
     variant: blocks
   - id: kids_sofa_mini
     kind: kids_sofa
     room: kids_sofa
-    position: [78.75, 7.15]
+    position: [78.75, 8.95]
     variant: mini
   - id: kids_sofa_bean
     kind: kids_sofa
     room: kids_sofa
-    position: [80.05, 7.15]
+    position: [80.05, 8.95]
     variant: bean
   - id: rocking_chair_windsor
     kind: rocking_chair
     room: rocking_chair
-    position: [76.63, 9.35]
+    position: [76.63, 11.15]
     variant: windsor
   - id: rocking_chair_glider
     kind: rocking_chair
     room: rocking_chair
-    position: [77.83, 9.35]
+    position: [77.83, 11.15]
     variant: glider
   - id: rocking_chair_recliner
     kind: rocking_chair
     room: rocking_chair
-    position: [79.13, 9.35]
+    position: [79.13, 11.15]
     variant: recliner
   - id: sound_machine_nightlight
     kind: sound_machine
     room: sound_machine
-    position: [76.38, 11.4]
+    position: [76.38, 13.2]
     variant: nightlight
   - id: sound_machine_pixel
     kind: sound_machine
     room: sound_machine
-    position: [77, 11.4]
+    position: [77, 13.2]
     variant: pixel
   - id: sound_machine_cube
     kind: sound_machine
     room: sound_machine
-    position: [77.6, 11.4]
+    position: [77.6, 13.2]
     variant: cube
   - id: light_string_festoon
     kind: light_string
     room: light_string
-    position: [77.8, 13.2]
+    position: [77.8, 15]
     variant: festoon
   - id: light_string_fairy
     kind: light_string
     room: light_string
-    position: [81.3, 13.2]
+    position: [81.3, 15]
     variant: fairy
   - id: light_string_globes
     kind: light_string
     room: light_string
-    position: [84.8, 13.2]
+    position: [84.8, 15]
     variant: globes
   - id: light_fan_bowl
     kind: light_fan
     room: light_fan
-    position: [76.95, 15.45]
+    position: [76.95, 17.25]
     variant: bowl
   - id: light_fan_disc
     kind: light_fan
     room: light_fan
-    position: [78.65, 15.45]
+    position: [78.65, 17.25]
     variant: disc
   - id: light_fan_globe
     kind: light_fan
     room: light_fan
-    position: [80.25, 15.45]
+    position: [80.25, 17.25]
     variant: globe
   - id: bath_fan_grille
     kind: bath_fan
     room: bath_fan
-    position: [76.45, 17.7]
+    position: [76.45, 19.5]
     variant: grille
   - id: bath_fan_light
     kind: bath_fan
     room: bath_fan
-    position: [77.25, 17.7]
+    position: [77.25, 19.5]
     variant: light
   - id: bath_fan_round
     kind: bath_fan
     room: bath_fan
-    position: [78.02, 17.7]
+    position: [78.02, 19.5]
     variant: round
   - id: chest_freezer_white
     kind: chest_freezer
     room: chest_freezer
-    position: [76.75, 19.63]
+    position: [76.75, 21.43]
     variant: white
   - id: chest_freezer_compact
     kind: chest_freezer
     room: chest_freezer
-    position: [77.98, 19.63]
+    position: [77.98, 21.43]
     variant: compact
   - id: dog_kennel_house
     kind: dog_kennel
     room: dog_kennel
-    position: [76.65, 21.8]
+    position: [76.65, 23.6]
     variant: house
   - id: dog_kennel_crate
     kind: dog_kennel
     room: dog_kennel
-    position: [77.8, 21.8]
+    position: [77.8, 23.6]
     variant: crate
   - id: dog_kennel_table
     kind: dog_kennel
     room: dog_kennel
-    position: [79.05, 21.8]
+    position: [79.05, 23.6]
     variant: table

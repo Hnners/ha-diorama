@@ -3015,6 +3015,32 @@ export const DECORATION_KINDS: DecorationKind[] = [
     { frame: 'matte', glass: 'ceramic', bed: 'metal', toolhead: 'matte', print: 'matte' },
     PRINTER_SIGNALS,
   ),
+  // A home battery, bound to the sensor that gives its charge in percent.
+  // A light bar up its front fills as far as it is charged, red when it is
+  // near empty through amber to green when it is full.
+  kind(
+    'home_battery',
+    'utility',
+    'Home battery',
+    'floor',
+    // After a stack of 5 kWh modules on a base, as Solis and Pylontech
+    // batteries are sold: 60 by 22 cm, and as tall as the modules make it.
+    [width(0.6, 0.3, 1.2), depth(0.22, 0.1, 0.5), height(1.1, 0.4, 2.2)],
+    { body: '#e6e6e2', trim: '#2b2d30', bar: '#1b1d20' },
+    { body: 'matte', trim: 'matte', bar: 'matte' },
+    ['value'],
+    [
+      { id: 'stack', label: 'Stacked Modules' },
+      // After a Tesla Powerwall or a GivEnergy All in One: one tall, slim,
+      // rounded unit standing against the wall.
+      {
+        id: 'slim',
+        label: 'Slim Unit',
+        params: { width: 0.75, depth: 0.15, height: 1.15 },
+        colors: { body: '#f3f3f1', trim: '#c9cacc', bar: '#1b1d20' },
+      },
+    ],
+  ),
   kind(
     'router',
     'utility',
