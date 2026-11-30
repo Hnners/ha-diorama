@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- Rattan garden furniture: an armchair, a sofa, a woven cube table with a glass, woven or cushion top, and a hanging egg chair, in grey, natural or charcoal rattan.
+
 ## [1.37.0] - 2026-11-30
 
 ### Added

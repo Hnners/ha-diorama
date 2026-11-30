@@ -20,6 +20,7 @@ import GardenModel from '#/scene/decor/Garden.tsx'
 import LightModel from '#/scene/decor/LightModel.tsx'
 import OutdoorModel from '#/scene/decor/Outdoor.tsx'
 import PlugModel from '#/scene/decor/Plug.tsx'
+import RattanModel from '#/scene/decor/Rattan.tsx'
 import TechModel from '#/scene/decor/Tech.tsx'
 import { sameState, type ItemState } from '#/scene/decor/state.ts'
 import type { DecorationKind } from '#/decoration/catalog.ts'
@@ -109,6 +110,10 @@ const KIND_MODELS: Record<string, FamilyModel> = {
   wireless_charger: GadgetModel,
   projector_ust: GadgetModel,
   printer_3d: TechModel,
+  rattan_armchair: RattanModel,
+  rattan_sofa: RattanModel,
+  rattan_cube: RattanModel,
+  egg_chair: RattanModel,
   home_battery: TechModel,
   router: TechModel,
   wall_tablet: TechModel,

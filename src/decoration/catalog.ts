@@ -349,6 +349,20 @@ const kind = (
 // of land on a pale ground. Every frame style shows it the same.
 const ART_COLORS = { art: '#d9cbb3', accent: '#c8553d', land: '#5f6e5b' }
 
+// The colors of rattan garden furniture: the weave and its cushions. Grey
+// is how most sets are sold, with pale grey cushions.
+const RATTAN = {
+  grey: { wicker: '#a3a4a5', cushions: '#c3c4c4' },
+  natural: { wicker: '#9c7a52', cushions: '#ebe6dc' },
+  charcoal: { wicker: '#4b4c4e', cushions: '#a2a3a4' },
+}
+const RATTAN_SURFACES = { wicker: 'matte', cushions: 'fabric' } as const
+const RATTAN_STYLES = [
+  { id: 'grey', label: 'Grey Rattan' },
+  { id: 'natural', label: 'Natural Rattan', colors: { ...RATTAN.natural } },
+  { id: 'charcoal', label: 'Charcoal Rattan', colors: { ...RATTAN.charcoal } },
+]
+
 // The pendant's styles are real lamps, so they wear their real finishes:
 // natural wood, opal glass, white ceramic, and black canopies and cords.
 // Bathroom ceramics, and the tiled boxing and panels round them.
@@ -3101,6 +3115,68 @@ export const DECORATION_KINDS: DecorationKind[] = [
   ),
 
   // Garden and outdoor
+  // Rattan garden furniture, woven over a frame with deep cushions: grey,
+  // as most sets are sold, or natural or charcoal.
+  kind(
+    'rattan_armchair',
+    'outdoor',
+    'Rattan armchair',
+    'floor',
+    [width(0.82, 0.6, 1.1), depth(0.78, 0.6, 1), height(0.78, 0.6, 1)],
+    { ...RATTAN.grey },
+    RATTAN_SURFACES,
+    NONE,
+    RATTAN_STYLES,
+  ),
+  kind(
+    'rattan_sofa',
+    'outdoor',
+    'Rattan sofa',
+    'floor',
+    // A two-seater as it comes. Wider, it takes a cushion for every 70 cm.
+    [width(1.45, 1.1, 3), depth(0.78, 0.6, 1), height(0.78, 0.6, 1)],
+    { ...RATTAN.grey },
+    RATTAN_SURFACES,
+    NONE,
+    RATTAN_STYLES,
+  ),
+  kind(
+    'rattan_cube',
+    'outdoor',
+    'Rattan cube table',
+    'floor',
+    // After the cube footstools of a rattan dining set, 55 cm square.
+    [width(0.55, 0.3, 1.4), depth(0.55, 0.3, 1.4), height(0.42, 0.25, 0.75)],
+    { wicker: RATTAN.grey.wicker, top: '#7d8a90' },
+    { wicker: 'matte', top: 'ceramic' },
+    NONE,
+    [
+      { id: 'glass', label: 'Glass Top' },
+      { id: 'woven', label: 'Woven Top' },
+      {
+        id: 'cushion',
+        label: 'Cushion Top',
+        colors: { wicker: RATTAN.grey.wicker, top: RATTAN.grey.cushions },
+        materials: { wicker: 'matte', top: 'fabric' },
+      },
+    ],
+  ),
+  kind(
+    'egg_chair',
+    'outdoor',
+    'Hanging egg chair',
+    'floor',
+    // Width is across the pod, height the top of the stand.
+    [width(0.95, 0.7, 1.3), height(1.95, 1.6, 2.3)],
+    { ...RATTAN.grey, frame: '#2b2d30' },
+    { ...RATTAN_SURFACES, frame: 'metal' },
+    NONE,
+    [
+      { id: 'grey', label: 'Grey Rattan' },
+      { id: 'natural', label: 'Natural Rattan', colors: { ...RATTAN.natural, frame: '#2b2d30' } },
+      { id: 'charcoal', label: 'Charcoal Rattan', colors: { ...RATTAN.charcoal, frame: '#1f2022' } },
+    ],
+  ),
   kind(
     'hot_tub',
     'outdoor',
