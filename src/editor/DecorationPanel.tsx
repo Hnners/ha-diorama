@@ -40,6 +40,7 @@ import {
 import { cn } from '#/lib/utils.ts'
 import { deviceSignals, levelChannels } from '#/signals.ts'
 import { EDITOR_BOUND_COLOR, EDITOR_TINT_COLOR, LIGHT_GLOW_COLOR, ROOM_COLORS } from '#/theme.ts'
+import { artImage } from '#/editor/artImage.ts'
 import { deleteButton, field, group, groupTitle, iconButton, note, plainButton, row } from '#/editor/look.ts'
 import type { DecorationConfig, DeviceConfig, HomeAssistant, ModelConfig, RoomConfig } from '#/types.ts'
 import { decorationIcon, FAMILY_LABELS } from '#/decoration/icons.ts'
@@ -657,6 +658,47 @@ export default function DecorationPanel({
                   : 'Drag it onto a desk, table, shelf or counter on the plan to stand it on top, or raise it by hand.'}
               </p>
             )}
+          </div>
+        )}
+
+        {/* The photo on a piece of wall art, shrunk as it is chosen. The
+            frame takes the picture's shape, keeping its width. */}
+        {kind.id === 'wall_art' && (
+          <div className={group}>
+            <p className={groupTitle}>Picture</p>
+            {item.image && (
+              <img src={item.image} alt="" className="border-line max-h-40 w-full rounded-md border-2 object-contain" />
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              <label className={cn(plainButton, 'cursor-pointer', !item.image && 'col-span-2')}>
+                {item.image ? 'Change' : 'Choose picture'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={async e => {
+                    const file = e.currentTarget.files?.[0]
+                    e.currentTarget.value = ''
+                    if (!file) return
+                    const { image, aspect } = await artImage(file)
+                    const wide = paramValue(kind, item.params, 'width', item.variant)
+                    const tallParam = kind.params.find(x => x.id === 'tall')!
+                    const tall = Math.min(Math.max(wide / aspect, tallParam.min), tallParam.max)
+                    onUpdate(item.id, { image, params: { ...item.params, tall: Math.round(tall * 100) / 100 } })
+                  }}
+                />
+              </label>
+              {item.image && (
+                <button type="button" className={plainButton} onClick={() => onUpdate(item.id, { image: undefined })}>
+                  Remove
+                </button>
+              )}
+            </div>
+            <p className={note}>
+              {item.image
+                ? 'Kept small, about 512 pixels across, which is all a picture on a wall needs. If the frame is a different shape, the picture is cropped evenly to fit.'
+                : 'Take a photo of the piece or pick one. Without one it shows a simple abstract in the colors below.'}
+            </p>
           </div>
         )}
 

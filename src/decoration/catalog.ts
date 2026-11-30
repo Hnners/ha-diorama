@@ -345,6 +345,10 @@ const kind = (
   variants,
 })
 
+// The abstract a piece of wall art shows with no photo: a sun over a band
+// of land on a pale ground. Every frame style shows it the same.
+const ART_COLORS = { art: '#d9cbb3', accent: '#c8553d', land: '#5f6e5b' }
+
 // The pendant's styles are real lamps, so they wear their real finishes:
 // natural wood, opal glass, white ceramic, and black canopies and cords.
 // Bathroom ceramics, and the tiled boxing and panels round them.
@@ -2085,6 +2089,27 @@ export const DECORATION_KINDS: DecorationKind[] = [
         materials: { frame: 'metal', glass: 'metal' },
         params: { size: 0.5 },
       },
+    ],
+  ),
+  // A picture on the wall: a photo of the real piece, or a plain abstract
+  // when there is none. A frame and one flat panel, so a wall of them costs
+  // next to nothing. It hangs by its middle at its height.
+  kind(
+    'wall_art',
+    'decor',
+    'Wall art',
+    'wall',
+    [width(0.5, 0.15, 2), p('tall', 'Picture height', 0.7, 0.15, 2), height(1.5, 0.5, 2.4)],
+    { frame: '#232426', ...ART_COLORS },
+    { frame: 'matte', art: 'matte', accent: 'matte', land: 'matte' },
+    NONE,
+    [
+      { id: 'black', label: 'Slim Black' },
+      { id: 'oak', label: 'Oak', colors: { frame: SCANDI.oak, ...ART_COLORS }, materials: { frame: 'wood' } },
+      { id: 'white', label: 'White', colors: { frame: '#f2f1ec', ...ART_COLORS } },
+      { id: 'gold', label: 'Gilt Gold', colors: { frame: '#c9a24c', ...ART_COLORS }, materials: { frame: 'metal' } },
+      { id: 'canvas', label: 'Canvas', colors: { frame: '#ece8df', ...ART_COLORS }, materials: { frame: 'fabric' } },
+      { id: 'bare', label: 'Bare Print', colors: { frame: '#f4f2ed', ...ART_COLORS } },
     ],
   ),
   kind(

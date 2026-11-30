@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- Wall art: a picture frame in slim black, oak, white or gilt gold, a canvas or a bare print, showing a photo of your own artwork, kept small so a wall of them stays quick, or a simple abstract without one.
+
 ## [1.34.0] - 2026-11-30
 
 ### Added

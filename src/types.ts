@@ -237,6 +237,9 @@ export type DecorationConfig = {
   // `state`, 'on' when absent, and is left out otherwise, with everything
   // standing on it. The editor always shows it, so it can still be moved.
   show_when?: { entity: string; state?: string }
+  // A picture on a piece of wall art: a small WebP or JPEG, 512 pixels on its
+  // longest side at most, as a data URL, kept with the piece.
+  image?: string
   // Set by the card, never saved: a flight of stairs seen from the floor it
   // leads up to is drawn this far below that floor, so its top meets it.
   below?: number

@@ -5,6 +5,7 @@ import { Books, Clock, Curtain, Mirror, Rug } from '#/scene/decor/Furnishings.ts
 import Piano from '#/scene/decor/Piano.tsx'
 import Railing from '#/scene/decor/Railing.tsx'
 import Stairs from '#/scene/decor/Stairs.tsx'
+import WallArt from '#/scene/decor/WallArt.tsx'
 import { FloorPlant, ShelfPlant, WallPlant } from '#/scene/decor/Plants.tsx'
 import type { ItemState } from '#/scene/decor/state.ts'
 import type { DecorationConfig } from '#/types.ts'
@@ -176,6 +177,14 @@ export default function DecorModel({ kind, item, state }: Props) {
       return (
         <group position={[0, Math.max(0, tall / 2 + 0.02 - p('height')), 0]}>
           <Mirror style={style} s={s} tall={tall} paint={paint} />
+        </group>
+      )
+    }
+    case 'wall_art': {
+      const h = p('tall')
+      return (
+        <group position={[0, Math.max(0, h / 2 + 0.02 - p('height')), 0]}>
+          <WallArt style={style} w={p('width')} h={h} image={item.image} paint={paint} />
         </group>
       )
     }
