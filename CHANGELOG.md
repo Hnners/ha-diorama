@@ -9,6 +9,8 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.39.0] - 2026-11-30
+
 ### Added
 
 - An item with no device keeps a state you set in the editor, such as a door left open, a lamp on in a color or a battery's charge, and shows it on the dashboard until a device is chosen.
@@ -1033,7 +1035,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.38.0...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.39.0...HEAD
+[1.39.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.38.0...v1.39.0
 [1.38.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.37.0...v1.38.0
 [1.37.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.36.0...v1.37.0
 [1.36.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.35.0...v1.36.0
