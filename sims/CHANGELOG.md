@@ -9,6 +9,12 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.37.0] - 2026-11-30
+
+### Added
+
+- Home battery: stacked modules or a slim unit with a light bar up its front, filled as far as the battery's charge and glowing from red when empty to green when full.
+
 ## [1.36.0] - 2026-11-30
 
 ### Added
@@ -1017,7 +1023,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.36.0...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.37.0...HEAD
+[1.37.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.36.0...v1.37.0
 [1.36.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.35.0...v1.36.0
 [1.35.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.34.0...v1.35.0
 [1.34.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.33.1...v1.34.0
