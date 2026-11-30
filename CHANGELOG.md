@@ -9,6 +9,8 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.35.0] - 2026-11-30
+
 ### Added
 
 - Wall art: a picture frame in slim black, oak, white or gilt gold, a canvas or a bare print, showing a photo of your own artwork, kept small so a wall of them stays quick, or a simple abstract without one.
@@ -1009,7 +1011,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.34.0...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.35.0...HEAD
+[1.35.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.34.0...v1.35.0
 [1.34.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.33.1...v1.34.0
 [1.33.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.33.0...v1.33.1
 [1.33.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.32.1...v1.33.0
