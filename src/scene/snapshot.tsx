@@ -1,5 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
+import type { WebGLRenderer } from 'three'
 
 // A picture of the view once it has finished coming in, for a room card to
 // show the next time it opens while the 3D view is still being built. The
@@ -14,6 +15,14 @@ const SOONEST_MS = 1500
 // Taken by now whatever moves.
 const LATEST_MS = 12_000
 
+// How many frames each canvas has had drawn on it. The effects skip a tick
+// now and then to keep to their pace, and a tick they skip leaves nothing on
+// the canvas to take: only one they drew on is.
+const drawn = new WeakMap<WebGLRenderer, number>()
+export function markDrawn(gl: WebGLRenderer) {
+  drawn.set(gl, (drawn.get(gl) ?? 0) + 1)
+}
+
 function blobOf(dataUrl: string): Blob {
   const [head, body] = dataUrl.split(',')
   const type = /data:([^;]+)/.exec(head)?.[1] ?? 'image/png'
@@ -23,20 +32,35 @@ function blobOf(dataUrl: string): Blob {
   return new Blob([out], { type })
 }
 
-export default function Snapshot({ onShot }: { onShot: (picture: Blob) => void }) {
+// `onReady` is told once the view is in, whether or not a picture could be
+// taken: a canvas showing an image from another site, like a cover from a
+// music service, cannot be read back, and that must never keep the view
+// from showing.
+export default function Snapshot({ onShot, onReady }: { onShot: (picture: Blob) => void; onReady: () => void }) {
   const invalidate = useThree(state => state.invalidate)
   const first = useRef<number | null>(null)
   const last = useRef(0)
   const wanted = useRef(false)
   const taken = useRef(false)
   const shot = useRef(onShot)
+  const ready = useRef(onReady)
+  const seen = useRef(0)
   useEffect(() => {
     shot.current = onShot
-  }, [onShot])
+    ready.current = onReady
+  }, [onShot, onReady])
 
   // After the frame is drawn, in the same tick, while the picture is still
   // on the canvas: a priority above the effects', which draw at 1.
-  useFrame(({ gl }) => {
+  useFrame(({ gl, invalidate: again }) => {
+    const count = drawn.get(gl) ?? 0
+    const fresh = count !== seen.current
+    seen.current = count
+    // Only a tick that drew counts, for resting and for the picture.
+    if (!fresh) {
+      if (wanted.current) again()
+      return
+    }
     const now = performance.now()
     first.current ??= now
     last.current = now
@@ -48,6 +72,7 @@ export default function Snapshot({ onShot }: { onShot: (picture: Blob) => void }
     } catch {
       // A canvas the browser will not read back has no picture to give.
     }
+    ready.current()
   }, 2)
 
   useEffect(() => {
