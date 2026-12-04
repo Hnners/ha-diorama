@@ -125,7 +125,7 @@ export default function Effects({ selected, focus = null, drawing = false }: Pro
     // Half float, so the scene keeps its range until it is tone mapped.
     const composer = new EffectComposer(gl, { frameBufferType: HalfFloatType })
     composer.addPass(new RenderPass(scene, camera))
-    if (drawing) composer.addPass(new EffectPass(camera, new LineArtEffect()))
+    if (drawing) composer.addPass(new EffectPass(camera, new LineArtEffect(camera)))
     // A drawing has no shading for occlusion to darken.
     if (!drawing) {
       // A phone or a tablet, or a device set to lower quality, gets the

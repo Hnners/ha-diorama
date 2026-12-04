@@ -9,6 +9,14 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- A room card fetches only its own room and the imported models in it, not the whole house, so it opens much faster in a house with many models.
+
+### Fixed
+
+- A room card's line drawing now has a line wherever a surface turns, such as where a wall meets the floor or another wall, and round the outside of the walls, which were often missing.
+
 ## [1.42.0] - 2026-12-04
 
 ### Added

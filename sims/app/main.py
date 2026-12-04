@@ -85,11 +85,39 @@ def write_house(config):
     os.replace(tmp, HOUSE)
 
 
+MODEL_PREFIX = "model:"
+
+
+def one_room(house: dict, asked: str) -> dict:
+    """The house as a room card needs it for one room, by its id or name: every room,
+    for the walls they share, the room's own pieces, the other rooms' built-in pieces,
+    which are small and cut the doors and windows into the walls they share, and only
+    the imported models the room's pieces use, which are most of a house's size.
+    With "*" for the room, the rooms alone, for a card's settings to list them."""
+    rooms = house.get("rooms") or []
+    if asked == "*":
+        return {k: v for k, v in house.items() if k not in ("models", "decorations", "devices")}
+    lower = asked.strip().lower()
+    room = next((r for r in rooms if r.get("id") == asked), None) or next(
+        (r for r in rooms if str(r.get("name", "")).strip().lower() == lower), None
+    )
+    if room is None:
+        return house
+    pieces = [
+        d
+        for d in house.get("decorations") or []
+        if d.get("room") == room["id"] or not str(d.get("kind", "")).startswith(MODEL_PREFIX)
+    ]
+    used = {str(d.get("kind", ""))[len(MODEL_PREFIX):] for d in pieces if d.get("room") == room["id"]}
+    models = {k: v for k, v in (house.get("models") or {}).items() if k in used}
+    return {**house, "decorations": pieces, "models": models}
+
+
 @app.get("/api/house")
-async def get_house():
+async def get_house(room: str | None = None):
     house = read_house()
     if house is not None:
-        return {"config": house}
+        return {"config": one_room(house, room) if room else house}
     # A new house starts empty, with the widgets beside it.
     return {"config": {"type": "custom:diorama-card", "rooms": [], "side_panel": True}}
 

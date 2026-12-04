@@ -99,28 +99,48 @@ async function fromApp<T>(hass: HomeAssistant, path: string): Promise<T> {
 
 export type HouseState = { house: CardConfig | null; error: string | null }
 
-let state: HouseState = { house: null, error: null }
-let stamp: number | null = null
+// The house as each room card needs it, by the room the card names: only
+// that room's imported models come with it, which are most of a house's
+// size. Cards naming the same room share one copy.
+type Watched = { state: HouseState; stamp: number | null; listeners: Set<(state: HouseState) => void> }
+const watched = new Map<string, Watched>()
 let loading: Promise<void> | null = null
 let latest: HomeAssistant | null = null
-const listeners = new Set<(state: HouseState) => void>()
 let timer: ReturnType<typeof setInterval> | undefined
 
-function tell(next: HouseState) {
-  state = next
-  for (const listener of listeners) listener(state)
+function entry(room: string): Watched {
+  let w = watched.get(room)
+  if (!w) {
+    w = { state: { house: null, error: null }, stamp: null, listeners: new Set() }
+    watched.set(room, w)
+  }
+  return w
+}
+
+function tell(w: Watched, next: HouseState) {
+  w.state = next
+  for (const listener of w.listeners) listener(next)
 }
 
 async function load(hass: HomeAssistant) {
+  let now: number
   try {
-    const { stamp: now } = await fromApp<{ stamp: number }>(hass, 'api/house/stamp')
-    if (state.house && now === stamp) return
-    const { config } = await fromApp<{ config: CardConfig }>(hass, 'api/house')
-    stamp = now
-    tell({ house: config, error: null })
+    ;({ stamp: now } = await fromApp<{ stamp: number }>(hass, 'api/house/stamp'))
   } catch (error) {
-    // A house already in hand stays on screen through a passing failure.
-    if (!state.house) tell({ house: null, error: error instanceof Error ? error.message : String(error) })
+    for (const w of watched.values())
+      if (!w.state.house) tell(w, { house: null, error: error instanceof Error ? error.message : String(error) })
+    return
+  }
+  for (const [room, w] of watched) {
+    if (w.listeners.size === 0 || (w.state.house && w.stamp === now)) continue
+    try {
+      const { config } = await fromApp<{ config: CardConfig }>(hass, `api/house?room=${encodeURIComponent(room)}`)
+      w.stamp = now
+      tell(w, { house: config, error: null })
+    } catch (error) {
+      // A house already in hand stays on screen through a passing failure.
+      if (!w.state.house) tell(w, { house: null, error: error instanceof Error ? error.message : String(error) })
+    }
   }
 }
 
@@ -132,12 +152,13 @@ function refresh() {
   return loading
 }
 
-// The house, loaded once for every room card and fetched again when the app
-// says it has changed. Returns the way to stop listening.
-export function watchHouse(hass: HomeAssistant, listener: (state: HouseState) => void): () => void {
+// The house for one room, loaded once for every card showing it and fetched
+// again when the app says it has changed. Returns the way to stop listening.
+export function watchHouse(hass: HomeAssistant, room: string, listener: (state: HouseState) => void): () => void {
   latest = hass
-  listeners.add(listener)
-  listener(state)
+  const w = entry(room)
+  w.listeners.add(listener)
+  listener(w.state)
   void refresh()
   if (!timer) {
     timer = setInterval(() => {
@@ -145,8 +166,8 @@ export function watchHouse(hass: HomeAssistant, listener: (state: HouseState) =>
     }, CHECK_MS)
   }
   return () => {
-    listeners.delete(listener)
-    if (listeners.size === 0) {
+    w.listeners.delete(listener)
+    if ([...watched.values()].every(x => x.listeners.size === 0)) {
       clearInterval(timer)
       timer = undefined
     }
@@ -159,10 +180,17 @@ export function keepHass(hass: HomeAssistant) {
   latest = hass
 }
 
-// The house once, for the card picker and the card's settings.
-export async function houseOnce(hass: HomeAssistant): Promise<CardConfig> {
+// The house's rooms, without any pieces or models, for the card picker and
+// the card's settings to list them.
+let rooms: Promise<CardConfig> | null = null
+export function houseOnce(hass: HomeAssistant): Promise<CardConfig> {
   latest = hass
-  if (!state.house) await refresh()
-  if (!state.house) throw new Error(state.error ?? 'The S.I.M.S. app has no house yet')
-  return state.house
+  rooms ??= fromApp<{ config: CardConfig }>(hass, 'api/house?room=*').then(
+    ({ config }) => config,
+    error => {
+      rooms = null
+      throw error
+    },
+  )
+  return rooms
 }

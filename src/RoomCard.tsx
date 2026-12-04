@@ -97,10 +97,11 @@ export default function RoomCard({
   const ready = !!hass
   useEffect(() => {
     if (!ready || !hass) return
-    return watchHouse(hass, setState)
-    // Started once a connection is there; newer ones are kept below.
+    return watchHouse(hass, config.room ?? '', setState)
+    // Started once a connection is there, and again for another room;
+    // newer connections are kept below.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready])
+  }, [ready, config.room])
   if (hass) keepHass(hass)
 
   const shown = useMemo(() => {
