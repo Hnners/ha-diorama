@@ -67,7 +67,9 @@ jobs:
           # The room card for dashboards, which the app copies into Home
           # Assistant's www folder and adds to the dashboards' resources.
           pnpm build
-          cp dist/card.js sims/app/www/sims-card.js
+          pnpm build:loader
+          cp dist/card.js sims/app/www/sims-card-full.js
+          cp dist/loader/sims-card.js sims/app/www/sims-card.js
           sed -i "s/^version: .*/version: \"${{ steps.bump.outputs.version }}\"/" sims/config.yaml
           cp CHANGELOG.md sims/CHANGELOG.md
 

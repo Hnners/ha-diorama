@@ -14,7 +14,8 @@
     "demoflat": "node scripts/demoflat.ts",
     "release": "node scripts/release.ts",
     "build:app": "vite build --config vite.app.config.ts",
-    "dev:app": "vite --config vite.app.config.ts"
+    "dev:app": "vite --config vite.app.config.ts",
+    "build:loader": "vite build -c vite.loader.config.ts"
   },
   "imports": {
     "#/*": "./src/*"
