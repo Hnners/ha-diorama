@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- A room card shows a picture of its room from the last time the moment it opens, and fades over to the live view once that is fully in, so it never shows the room half built.
+
 ## [1.40.0] - 2026-12-04
 
 ### Added

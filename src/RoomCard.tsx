@@ -1,7 +1,9 @@
 import Card from '#/Card.tsx'
 import { keepHass, watchHouse, type HouseState } from '#/lib/appHouse.ts'
+import { keepPoster, readPoster } from '#/lib/posters.ts'
+import { EDGE_FADE_MASK } from '#/theme.ts'
 import type { CardConfig, HomeAssistant, RoomConfig } from '#/types.ts'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
 
 // What a room card is written as on a dashboard: the room, by its id or its
 // name, and optionally the card's shape.
@@ -17,6 +19,48 @@ export function roomNamed(house: CardConfig, asked: string | undefined): RoomCon
   const rooms = house.rooms ?? []
   const lower = asked.trim().toLowerCase()
   return rooms.find(r => r.id === asked) ?? rooms.find(r => (r.name ?? '').trim().toLowerCase() === lower)
+}
+
+// How long the picture takes to give way to the live view, in milliseconds.
+const POSTER_FADE_MS = 500
+// The picture is masked at its edges as the live view is, so the two match.
+const masked: CSSProperties = { mask: EDGE_FADE_MASK, WebkitMask: EDGE_FADE_MASK }
+
+// The picture of the room as it last came in, shown the moment the card
+// opens and while the 3D view is built behind it, then faded out once that
+// is in. A fresh picture is kept every time the view comes in. Returns the
+// picture's address, whether the view is in, and what to tell when it is.
+function usePoster(key: string) {
+  const [poster, setPoster] = useState<string | null>(null)
+  const [live, setLive] = useState(false)
+  const [gone, setGone] = useState(false)
+  useEffect(() => {
+    let url: string | null = null
+    let left = false
+    void readPoster(key).then(picture => {
+      if (left || !picture) return
+      url = URL.createObjectURL(picture)
+      setPoster(url)
+    })
+    return () => {
+      left = true
+      if (url) URL.revokeObjectURL(url)
+    }
+  }, [key])
+  // Once faded, the picture leaves the page.
+  useEffect(() => {
+    if (!live) return
+    const timer = setTimeout(() => setGone(true), POSTER_FADE_MS + 100)
+    return () => clearTimeout(timer)
+  }, [live])
+  const onSnapshot = useCallback(
+    (picture: Blob) => {
+      void keepPoster(key, picture)
+      setLive(true)
+    },
+    [key],
+  )
+  return { poster: gone ? null : poster, live, onSnapshot }
 }
 
 function Message({ title, text }: { title: string; text: string }) {
@@ -44,6 +88,7 @@ export default function RoomCard({
   prepare: (house: CardConfig) => CardConfig
 }) {
   const [{ house, error }, setState] = useState<HouseState>({ house: null, error: null })
+  const { poster, live, onSnapshot } = usePoster(`${config.room ?? ''}|${config.aspect_ratio ?? ''}`)
   const ready = !!hass
   useEffect(() => {
     if (!ready || !hass) return
@@ -74,7 +119,9 @@ export default function RoomCard({
     } as CardConfig
   }, [shown, room, config.aspect_ratio])
 
-  if (!hass || (!house && !error)) return <Message title="S.I.M.S." text="Loading the house…" />
+  // Before anything else is ready, the picture from last time stands in.
+  const still = poster && <img src={poster} alt="" className="block w-full" style={masked} />
+  if (!hass || (!house && !error)) return still || <Message title="S.I.M.S." text="Loading the house…" />
   if (error && !house) return <Message title="Could not reach the S.I.M.S. app" text={`Is it running? ${error}`} />
   if (!shown) return <Message title="The house could not be read" text="Open the S.I.M.S. app to check it." />
   if (!room || !drawn)
@@ -84,5 +131,31 @@ export default function RoomCard({
         text={config.room ? `The house has no room called “${config.room}”.` : 'Choose a room in the card’s settings.'}
       />
     )
-  return <Card hass={hass} config={drawn} />
+  // The live view stays hidden until it has fully come in, so the room is
+  // never seen half built, then takes over from the picture, or from a note
+  // the first time, when there is no picture yet.
+  return (
+    <div className="relative">
+      <div
+        className="transition-opacity ease-out"
+        style={{ opacity: live ? 1 : 0, transitionDuration: `${POSTER_FADE_MS}ms` }}
+      >
+        <Card hass={hass} config={drawn} onSnapshot={onSnapshot} />
+      </div>
+      {!live && !poster && (
+        <p className="font-sims pointer-events-none absolute inset-0 m-0 grid place-items-center text-xs opacity-70">
+          Loading the room…
+        </p>
+      )}
+      {poster && (
+        <img
+          src={poster}
+          alt=""
+          aria-hidden
+          className="pointer-events-none absolute inset-0 size-full object-cover transition-opacity ease-out"
+          style={{ ...masked, opacity: live ? 0 : 1, transitionDuration: `${POSTER_FADE_MS}ms` }}
+        />
+      )}
+    </div>
+  )
 }
