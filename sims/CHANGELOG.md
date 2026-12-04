@@ -9,6 +9,12 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.41.0] - 2026-12-04
+
+### Changed
+
+- A room card shows a picture of its room from the last time the moment it opens, and fades over to the live view once that is fully in, so it never shows the room half built.
+
 ## [1.40.0] - 2026-12-04
 
 ### Added
@@ -1041,7 +1047,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.40.0...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.41.0...HEAD
+[1.41.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.40.0...v1.41.0
 [1.40.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.39.0...v1.40.0
 [1.39.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.38.0...v1.39.0
 [1.38.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.37.0...v1.38.0
