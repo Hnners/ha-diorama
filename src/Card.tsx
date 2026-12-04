@@ -73,8 +73,11 @@ export default function Card({ hass, config, panel = false, preview = false }: P
   // A card built again, as when the app comes back from the background,
   // opens on the room it was showing. The edit dialog's copy follows the
   // settings instead.
-  const card = preview ? null : cardKey(config)
-  const [focus, setFocus] = useState<string | null>(() => (card ? lastRoom(card) : null))
+  // A room card shows one room, always, from that room's view, and the
+  // camera stays there: the room and its devices, and nothing to fly to.
+  const fixed = config.fixed_room && config.rooms?.some(r => r.id === config.fixed_room) ? config.fixed_room : null
+  const card = preview || fixed ? null : cardKey(config)
+  const [focus, setFocus] = useState<string | null>(() => fixed ?? (card ? lastRoom(card) : null))
   // A home of more than one floor shows one at a time, the ground floor to
   // start with, or the floor of the room it was showing. Everything below
   // works on the floor in view as if it were the whole home.
@@ -104,8 +107,9 @@ export default function Card({ hass, config, panel = false, preview = false }: P
     const room = roomOf(id)
     return room && camera.current?.show(room)
   }
-  // A room that has left the plan holds no focus.
-  const focused = focus !== null && roomOf(focus) ? focus : null
+  // A room that has left the plan holds no focus. A room card's room always
+  // has it.
+  const focused = fixed ?? (focus !== null && roomOf(focus) ? focus : null)
   // The side panel follows the room in view, and the Diorama tiles on the
   // dashboard too when the card says so.
   // The tiles are told the floor too, so what is on the others steps aside.
@@ -142,7 +146,7 @@ export default function Card({ hass, config, panel = false, preview = false }: P
   // On a screen set to follow someone, the camera flies to the room they
   // walk into, unless the card was touched in the last while. Never in the
   // edit dialog, nor under the fullscreen editor.
-  const follow = preview ? undefined : thisScreen(config)?.follow
+  const follow = preview || fixed ? undefined : thisScreen(config)?.follow
   const lastDetected = useLastDetected(hass, config, follow?.who === FOLLOW_ANYONE)
   const target = follow?.who === FOLLOW_ANYONE ? lastDetected : followedRoom(hass, config, follow)
   const touched = useFollow(target, !!follow && !paused, id => {
@@ -163,7 +167,7 @@ export default function Card({ hass, config, panel = false, preview = false }: P
   // The back button, a phone's own too, takes a room in view back to the
   // whole home. Not in the edit dialog, whose back closes it.
   useBackToHome(
-    focused !== null,
+    focused !== null && !fixed,
     () => {
       touched()
       goHome()
@@ -172,7 +176,7 @@ export default function Card({ hass, config, panel = false, preview = false }: P
   )
   // So does a click on empty space anywhere on the dashboard, like the side
   // panel around its tiles or the gaps between cards.
-  useEmptyClick(focused !== null && !preview, () => {
+  useEmptyClick(focused !== null && !preview && !fixed, () => {
     touched()
     goHome()
   })
@@ -306,8 +310,9 @@ export default function Card({ hass, config, panel = false, preview = false }: P
                   onStairs={climb}
                   paused={paused}
                   cameraRef={camera}
-                  onPickRoom={showRoom}
-                  onPickNothing={showHome}
+                  onPickRoom={fixed ? undefined : showRoom}
+                  onPickNothing={fixed ? undefined : showHome}
+                  locked={!!fixed}
                   onCameraAway={value => {
                     setAway(value)
                     if (!value) setFocus(null)
@@ -319,13 +324,13 @@ export default function Card({ hass, config, panel = false, preview = false }: P
                 />
               </div>
               {fps && <FpsBadge ticks={fpsTicks} />}
-              {floors.length > 1 && config.floor_switch !== false && (
+              {floors.length > 1 && config.floor_switch !== false && !fixed && (
                 <FloorSwitch floors={floors} current={floor} all={config.all_floors === true} onPick={pickFloor} />
               )}
               {/* With a room in view, an arrow in the corner takes it back to
                 the whole home, for a phone with no back button of its own. Just
                 the arrow, faint, over a target big enough for a finger. */}
-              {!preview && (
+              {!preview && !fixed && (
                 <button
                   type="button"
                   aria-label="Back to the whole home"

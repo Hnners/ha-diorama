@@ -45,6 +45,9 @@ type Props = {
   // it. Off in a card on a dashboard that scrolls, where both scroll past
   // it. On in a panel view and in the editor's preview.
   wheelZoom?: boolean
+  // A camera that stays where it was put: no turning, panning or zooming,
+  // while everything in view can still be pressed.
+  locked?: boolean
   // In the editor, a press in 3D also picks what it landed on, so the plan
   // and the sidebar follow the view.
   onPickDecoration?: (id: string) => void
@@ -89,6 +92,7 @@ export default function Scene({
   config,
   sky = 'auto',
   wheelZoom = false,
+  locked = false,
   onPickDecoration,
   onPickRoom,
   onPickNothing,
@@ -242,6 +246,7 @@ export default function Scene({
               {frame && (
                 <OrbitControls
                   makeDefault
+                  enabled={!locked}
                   domElement={frame}
                   enablePan
                   screenSpacePanning={false}

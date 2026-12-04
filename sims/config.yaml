@@ -15,3 +15,8 @@ panel_icon: mdi:floor-plan
 panel_title: S.I.M.S.
 panel_admin: false
 homeassistant_api: true
+# Its own slug and ingress address, put at the head of the room card.
+hassio_api: true
+# Home Assistant's config folder, to put the room card in its www folder.
+map:
+  - homeassistant_config:rw

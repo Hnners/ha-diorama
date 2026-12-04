@@ -1,5 +1,7 @@
 import { warmSurfaces } from '#/materials/textures.ts'
 import Card from '#/Card.tsx'
+import RoomCard, { type RoomCardConfig } from '#/RoomCard.tsx'
+import { houseOnce } from '#/lib/appHouse.ts'
 import { decorationKind } from '#/decoration/catalog.ts'
 import { modelIdOf, registerModels, validModel } from '#/decoration/models.ts'
 import Editor from '#/editor/Editor.tsx'
@@ -11,9 +13,11 @@ import { cardKey } from '#/lib/lastRoom.ts'
 import { closest, closestClass, inPanelView } from '#/lib/panelView.ts'
 import WithSidePanel from '#/tiles/WithSidePanel.tsx'
 import pickerPicture from '#/assets/picker.jpg?inline'
-import type { BackgroundConfig, CardConfig, TileChoice, TileChoices } from '#/types.ts'
+import type { BackgroundConfig, CardConfig, HomeAssistant, TileChoice, TileChoices } from '#/types.ts'
 
 const CARD_TYPE = 'diorama-card'
+// One room of the house the S.I.M.S. app keeps, on a dashboard of its own.
+const ROOM_CARD_TYPE = 'sims-room-card'
 const EDITOR_TYPE = `${CARD_TYPE}-editor`
 // The name the card had before it was renamed.
 const OLD_TYPE = 'floorplan-3d'
@@ -340,6 +344,84 @@ class DioramaCard extends ReactHost<CardConfig> {
   }
 }
 
+// A saved house in the shape the card draws, as the house card takes it.
+function prepared(house: CardConfig): CardConfig {
+  const next = migrate(house)
+  validate(next)
+  return next
+}
+
+// The connection Home Assistant's own page holds, for the card's settings,
+// which are built before any card is handed one.
+function pageHass(): HomeAssistant | null {
+  return (document.querySelector('home-assistant') as (HTMLElement & { hass?: HomeAssistant }) | null)?.hass ?? null
+}
+
+// One room of the house on a dashboard, from the view saved for it, with a
+// camera that stays put. The house comes from the S.I.M.S. app, so the card
+// itself only says which room.
+class SimsRoomCard extends ReactHost<RoomCardConfig> {
+  setConfig(config: RoomCardConfig) {
+    if (!config || typeof config !== 'object') throw new Error('The room card needs a room')
+    this._config = config
+    this.render()
+  }
+
+  // Offered in the card picker with the first room of the house.
+  static async getStubConfig(hass?: HomeAssistant): Promise<Omit<RoomCardConfig, 'type'>> {
+    const connection = hass ?? pageHass()
+    try {
+      const house = connection ? await houseOnce(connection) : null
+      return { room: house?.rooms?.[0]?.id ?? '' }
+    } catch {
+      return { room: '' }
+    }
+  }
+
+  // Its settings, in Home Assistant's own form: the room, picked from the
+  // house's rooms by name, and the shape.
+  static async getConfigForm() {
+    const hass = pageHass()
+    let rooms: { value: string; label: string }[] = []
+    try {
+      const house = hass ? await houseOnce(hass) : null
+      rooms = (house?.rooms ?? []).map(r => ({ value: r.id, label: r.name || r.id }))
+    } catch {
+      // Without the house, the room is typed in by its name.
+    }
+    return {
+      schema: [
+        {
+          name: 'room',
+          required: true,
+          selector: rooms.length ? { select: { mode: 'dropdown', options: rooms } } : { text: {} },
+        },
+        { name: 'aspect_ratio', selector: { text: {} } },
+      ],
+      computeLabel: (field: { name: string }) =>
+        ({ room: 'Room', aspect_ratio: 'Shape' })[field.name as 'room' | 'aspect_ratio'],
+      computeHelper: (field: { name: string }) =>
+        field.name === 'room'
+          ? 'Shown from the view saved for it in the editor, with Use current view.'
+          : field.name === 'aspect_ratio'
+            ? 'Width to height, like 16:9 or 4:3. Leave empty for the usual shape.'
+            : undefined,
+    }
+  }
+
+  getCardSize() {
+    return 6
+  }
+
+  getGridOptions() {
+    return { columns: 12, rows: 'auto' }
+  }
+
+  protected view() {
+    return <RoomCard hass={this._hass} config={this._config!} prepare={prepared} />
+  }
+}
+
 // How long the editor waits for a slider or a color to settle before telling
 // Home Assistant. Every change it is told of rebuilds the dialog's own copy
 // of the card, a second 3D view, so a drag that told it on every step drew
@@ -423,6 +505,7 @@ console.info(
 warmSurfaces()
 if (!customElements.get(CARD_TYPE)) customElements.define(CARD_TYPE, DioramaCard)
 if (!customElements.get(EDITOR_TYPE)) customElements.define(EDITOR_TYPE, DioramaEditor)
+if (!customElements.get(ROOM_CARD_TYPE)) customElements.define(ROOM_CARD_TYPE, SimsRoomCard)
 // The names the card had before it was renamed, so a dashboard written then
 // still finds it. They are left out of the card picker.
 if (!customElements.get(OLD_TYPE)) customElements.define(OLD_TYPE, class extends DioramaCard {})
@@ -439,6 +522,14 @@ if (!window.customCards.some(card => card.type === CARD_TYPE))
     name: 'S.I.M.S.',
     description: 'Smart-home In Miniature Scale: your home as a 3D model, with your devices in it',
     preview: true,
+  })
+
+if (!window.customCards.some(card => card.type === ROOM_CARD_TYPE))
+  window.customCards.push({
+    type: ROOM_CARD_TYPE,
+    name: 'S.I.M.S. room',
+    description: 'One room of your S.I.M.S. house, from the view saved for it, with its devices live',
+    preview: false,
   })
 
 registerTiles()
