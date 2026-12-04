@@ -26,6 +26,25 @@ Everything is built inside the app, in its full-screen editor. The plan sits on 
 
 ![The editor with the sofa selected](docs/images/editor.png)
 
+## Room cards
+
+Each room can also go on a dashboard of its own, as a card that shows just that room. The app adds the card to Home Assistant's dashboards when it starts, so there is nothing to install.
+
+1. In the editor, select the room, turn the 3D view to the angle you want and press **Use current view**.
+2. On any dashboard, add the **S.I.M.S. room** card and pick the room.
+
+The card shows the room from that angle and stays there: it does not turn, pan or zoom, which keeps it quick. Everything in the room still shows what it is doing and can be pressed, as in the app. Changes made in the editor reach the card within half a minute.
+
+In YAML:
+
+```yaml
+type: custom:sims-room-card
+room: Kitchen
+aspect_ratio: '16:9'
+```
+
+`room` is the room's name or its id, and `aspect_ratio` is optional.
+
 ## Install
 
 1. In Home Assistant go to **Settings → Apps → App store**, open the **⋮** menu and choose **Repositories**.

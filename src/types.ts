@@ -355,6 +355,9 @@ export type CardConfig = {
   fill_light?: number
   // The view the card opens with. Without one the camera frames the plan.
   camera?: CameraView
+  // Set by the room card, never saved: the one room it shows, alone, from
+  // the view saved for it, with a camera that stays put.
+  fixed_room?: string
   // The rooms the view of the whole home frames, as room ids, as if they
   // were the only ones. The others still show where they fall in it and
   // still take clicks. Every room when empty or not set.

@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- A S.I.M.S. room card for dashboards, added by the app on its own, that shows one room from the view saved for it in the editor, with a camera that stays put and every device in the room live.
+
 ## [1.39.0] - 2026-11-30
 
 ### Added

@@ -115,6 +115,15 @@ async def put_house(request: Request):
     return {"ok": True}
 
 
+@app.get("/api/house/stamp")
+async def house_stamp():
+    """When the house was last saved, for the room cards to tell whether to fetch it again."""
+    try:
+        return {"stamp": HOUSE.stat().st_mtime_ns}
+    except OSError:
+        return {"stamp": 0}
+
+
 @app.get("/api/me")
 async def me(request: Request):
     """Who is looking, from the headers ingress adds."""
@@ -187,6 +196,98 @@ async def websocket_proxy(client: WebSocket):
             await client.close()
         except RuntimeError:
             pass
+
+
+# --------------------------------------------------------------- the room card
+
+# The room card, built with the page, is copied into Home Assistant's www
+# folder, where dashboards can load it as /local/sims/sims-card.js, and added
+# to the dashboards' resources, so it is in the card picker with nothing to
+# install. The app's own address goes at its head, for the card to fetch the
+# house through ingress as the signed-in user.
+CARD = WWW / "sims-card.js"
+HA_CONFIG = Path("/homeassistant")
+CARD_DIR = HA_CONFIG / "www" / "sims"
+CARD_URL = "/local/sims/sims-card.js"
+SUPERVISOR = "http://supervisor"
+
+
+async def app_info():
+    """The app's own slug, ingress address and version, from the Supervisor."""
+    async with httpx.AsyncClient(timeout=15) as client:
+        r = await client.get(f"{SUPERVISOR}/addons/self/info", headers={"Authorization": f"Bearer {TOKEN}"})
+        r.raise_for_status()
+        return r.json().get("data", {})
+
+
+def place_card(head: str):
+    """Writes the card where Home Assistant serves it, only when it has changed."""
+    text = head + CARD.read_text(encoding="utf-8")
+    target = CARD_DIR / "sims-card.js"
+    try:
+        if target.read_text(encoding="utf-8") == text:
+            return
+    except OSError:
+        pass
+    CARD_DIR.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=CARD_DIR, prefix=".sims-card.")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(tmp, target)
+
+
+async def register_resource(url: str):
+    """Adds the card to the dashboards' resources, or points the one there at this version."""
+    ws, _ = await ha_ws_session()
+    try:
+        await ws.send(json.dumps({"id": 1, "type": "lovelace/resources"}))
+        reply = json.loads(await ws.recv())
+        if not reply.get("success"):
+            log.warning("Could not read the dashboard resources: %s", reply.get("error"))
+            return
+        ours = [r for r in reply.get("result", []) if str(r.get("url", "")).split("?")[0] == CARD_URL]
+        if ours and ours[0].get("url") == url:
+            return
+        if ours:
+            message = {"id": 2, "type": "lovelace/resources/update", "resource_id": ours[0]["id"],
+                       "res_type": "module", "url": url}
+        else:
+            message = {"id": 2, "type": "lovelace/resources/create", "res_type": "module", "url": url}
+        await ws.send(json.dumps(message))
+        done = json.loads(await ws.recv())
+        if done.get("success"):
+            log.info("Room card resource set to %s", url)
+        else:
+            # A dashboard kept in YAML takes its resources from there.
+            log.warning("Could not add the room card to the dashboard resources (%s). Add %s as a JavaScript module "
+                        "resource by hand.", done.get("error"), url)
+    finally:
+        await ws.close()
+
+
+async def install_card():
+    if not CARD.exists():
+        log.info("No room card was built with this version")
+        return
+    if not HA_CONFIG.is_dir():
+        log.info("Home Assistant's config folder is not mapped, so the room card is not installed")
+        return
+    try:
+        info = await app_info() if os.environ.get("SUPERVISOR_TOKEN") else {}
+        head = "globalThis.__SIMS_APP=" + json.dumps({
+            "slug": info.get("slug", ""),
+            "ingress": info.get("ingress_url", ""),
+        }) + ";\n"
+        await asyncio.to_thread(place_card, head)
+        version = info.get("version") or str(CARD.stat().st_mtime_ns)
+        await register_resource(f"{CARD_URL}?v={version}")
+    except Exception:  # the app runs on without the card
+        log.exception("Could not install the room card")
+
+
+@app.on_event("startup")
+async def startup():
+    asyncio.create_task(install_card())
 
 
 # --------------------------------------------------------------- the page
