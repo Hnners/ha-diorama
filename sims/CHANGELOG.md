@@ -9,6 +9,12 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.41.1] - 2026-12-04
+
+### Fixed
+
+- A room card no longer stays stuck on its picture instead of the live view, which could happen when the picture could not be taken, as with a cover image from a music service in the room.
+
 ## [1.41.0] - 2026-12-04
 
 ### Changed
@@ -1047,7 +1053,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.41.0...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.41.1...HEAD
+[1.41.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.41.0...v1.41.1
 [1.41.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.40.0...v1.41.0
 [1.40.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.39.0...v1.40.0
 [1.39.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.38.0...v1.39.0
