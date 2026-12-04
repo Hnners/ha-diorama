@@ -9,6 +9,13 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.42.0] - 2026-12-04
+
+### Added
+
+- Room cards label each device in the room, joined to it by a line, with how it stands, such as a light's power and brightness, and a label opens the device's dialog.
+- Room cards can show the room as a line drawing, dark lines on paper white, set with Style in the card's settings.
+
 ## [1.41.2] - 2026-12-04
 
 ### Changed
@@ -1059,7 +1066,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.41.2...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.42.0...HEAD
+[1.42.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.41.2...v1.42.0
 [1.41.2]: https://github.com/CarlesRojas/ha-diorama/compare/v1.41.1...v1.41.2
 [1.41.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.41.0...v1.41.1
 [1.41.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.40.0...v1.41.0

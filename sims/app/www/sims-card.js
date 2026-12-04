@@ -58,7 +58,7 @@ var h = class extends HTMLElement {
 	async showPicture() {
 		let e = this.config;
 		if (!e || this.picture) return;
-		let t = await r(`${e.room ?? ""}|${e.aspect_ratio ?? ""}`);
+		let t = await r(`${e.room ?? ""}|${e.aspect_ratio ?? ""}${e.style === "drawing" ? "|drawing" : ""}`);
 		if (!t || this.inner || this.picture) return;
 		this.pictureUrl = URL.createObjectURL(t);
 		let n = document.createElement("img");
