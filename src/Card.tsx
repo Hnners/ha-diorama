@@ -37,6 +37,9 @@ type Props = {
   // The copy of the card in Home Assistant's edit dialog, which follows the
   // room the card's settings are working on.
   preview?: boolean
+  // Handed a picture of the view once it has finished coming in, for a
+  // room card to show the next time while it builds the view again.
+  onSnapshot?: (picture: Blob) => void
 }
 
 // Whether the camera stands in a view, give or take the rounding a view is
@@ -50,7 +53,7 @@ const sameView = (a: CameraView, b: CameraView) =>
 // and to fade in again after, in milliseconds.
 const FLOOR_FADE_MS = 180
 
-export default function Card({ hass, config, panel = false, preview = false }: Props) {
+export default function Card({ hass, config, panel = false, preview = false, onSnapshot }: Props) {
   const hasRooms = (config.rooms?.length ?? 0) > 0
   // Hidden under the fullscreen editor, so it holds its last frame.
   const paused = useEditorOpen()
@@ -321,6 +324,7 @@ export default function Card({ hass, config, panel = false, preview = false }: P
                   roomFirst={roomFirst}
                   wheelZoom={panel}
                   fpsTicks={fps ? fpsTicks : undefined}
+                  onSnapshot={onSnapshot}
                 />
               </div>
               {fps && <FpsBadge ticks={fpsTicks} />}

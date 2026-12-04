@@ -31,6 +31,8 @@ Each room can also go on a dashboard of its own, as a card that shows just that 
 
 The card shows the room from that angle and stays there: it does not turn, pan or zoom, which keeps it quick. Everything in the room still shows what it is doing and can be pressed, as in the app. Changes made in the editor reach the card within half a minute.
 
+Each card keeps a picture of its room in the browser and shows it the moment it opens, while the live view is built behind it, then fades over to the live view once that is ready. The picture is taken again every time, so it keeps up with the room.
+
 In YAML:
 
 ```yaml

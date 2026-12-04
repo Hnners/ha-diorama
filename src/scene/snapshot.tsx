@@ -1,0 +1,66 @@
+import { useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useRef } from 'react'
+
+// A picture of the view once it has finished coming in, for a room card to
+// show the next time it opens while the 3D view is still being built. The
+// view counts as in once it has rested: no frame drawn for a moment, which in
+// a view drawn on demand means nothing is left to load or settle. One that
+// never rests, with something always moving, is taken after a while anyway.
+
+// How long the view goes without a frame before it counts as rested, and the
+// least time after its first frame before that can be, in milliseconds.
+const REST_MS = 700
+const SOONEST_MS = 1500
+// Taken by now whatever moves.
+const LATEST_MS = 12_000
+
+function blobOf(dataUrl: string): Blob {
+  const [head, body] = dataUrl.split(',')
+  const type = /data:([^;]+)/.exec(head)?.[1] ?? 'image/png'
+  const bytes = atob(body)
+  const out = new Uint8Array(bytes.length)
+  for (let i = 0; i < bytes.length; i++) out[i] = bytes.charCodeAt(i)
+  return new Blob([out], { type })
+}
+
+export default function Snapshot({ onShot }: { onShot: (picture: Blob) => void }) {
+  const invalidate = useThree(state => state.invalidate)
+  const first = useRef<number | null>(null)
+  const last = useRef(0)
+  const wanted = useRef(false)
+  const taken = useRef(false)
+  const shot = useRef(onShot)
+  useEffect(() => {
+    shot.current = onShot
+  }, [onShot])
+
+  // After the frame is drawn, in the same tick, while the picture is still
+  // on the canvas: a priority above the effects', which draw at 1.
+  useFrame(({ gl }) => {
+    const now = performance.now()
+    first.current ??= now
+    last.current = now
+    if (!wanted.current) return
+    wanted.current = false
+    taken.current = true
+    try {
+      shot.current(blobOf(gl.domElement.toDataURL('image/webp', 0.85)))
+    } catch {
+      // A canvas the browser will not read back has no picture to give.
+    }
+  }, 2)
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (taken.current || first.current === null) return
+      const now = performance.now()
+      const rested = now - last.current > REST_MS && now - first.current > SOONEST_MS
+      if (rested || now - first.current > LATEST_MS) {
+        wanted.current = true
+        invalidate()
+      }
+    }, 250)
+    return () => clearInterval(timer)
+  }, [invalidate])
+  return null
+}

@@ -21,6 +21,7 @@ import Passages from '#/scene/Passages.tsx'
 import PickFallback from '#/scene/pick.tsx'
 import Room from '#/scene/Room.tsx'
 import Shadows from '#/scene/shadows.tsx'
+import Snapshot from '#/scene/snapshot.tsx'
 import Warmup from '#/scene/warmup.tsx'
 import WallHeightsProvider from '#/scene/viewFacing.tsx'
 import { clearOfWalls, floorKey, openingsByFloor, WallClearance, WallInset, wallsOf } from '#/scene/walls.ts'
@@ -81,6 +82,8 @@ type Props = {
   roomFirst?: (room: string, ask?: boolean) => boolean
   // Filled with when each frame is drawn, for counting them.
   fpsTicks?: FpsTicks
+  // Handed a picture of the view once it has finished coming in.
+  onSnapshot?: (picture: Blob) => void
   // The flights of stairs that lead to another floor, and what a click on
   // one does in the card.
   stairs?: ReadonlySet<string>
@@ -105,6 +108,7 @@ export default function Scene({
   focus,
   roomFirst,
   fpsTicks,
+  onSnapshot,
   stairs,
   onStairs,
   floor = null,
@@ -183,6 +187,7 @@ export default function Scene({
               tall={walls?.tall ? { low: walls.height, high: Math.max(walls.tall.height, walls.height) } : null}
             >
               <Warmup ready={warm} onReady={() => setWarm(true)} />
+              {onSnapshot && <Snapshot onShot={onSnapshot} />}
               <Sky hass={hass} rooms={rooms} mode={sky} direction={config.sun_direction} fill={config.fill_light} />
               {/* Everything solid casts and receives, so a lamp throws the things
           around it onto the floor. */}
