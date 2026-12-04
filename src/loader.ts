@@ -14,7 +14,7 @@ const FULL = 'sims-room-card-full'
 // while the full card puts up its own copy of it, in milliseconds.
 const HANDOVER_MS = 1500
 
-type Config = { type: string; room?: string; aspect_ratio?: string }
+type Config = { type: string; room?: string; aspect_ratio?: string; style?: string }
 type Hass = Record<string, unknown>
 type FullCard = HTMLElement & { setConfig(config: Config): void; hass: Hass }
 type FullClass = CustomElementConstructor & {
@@ -67,7 +67,9 @@ class RoomCardShell extends HTMLElement {
   private async showPicture() {
     const config = this.config
     if (!config || this.picture) return
-    const blob = await readPoster(`${config.room ?? ''}|${config.aspect_ratio ?? ''}`)
+    const blob = await readPoster(
+      `${config.room ?? ''}|${config.aspect_ratio ?? ''}${config.style === 'drawing' ? '|drawing' : ''}`,
+    )
     if (!blob || this.inner || this.picture) return
     this.pictureUrl = URL.createObjectURL(blob)
     const img = document.createElement('img')

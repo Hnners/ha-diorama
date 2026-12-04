@@ -21,6 +21,7 @@ import Passages from '#/scene/Passages.tsx'
 import PickFallback from '#/scene/pick.tsx'
 import Room from '#/scene/Room.tsx'
 import Shadows from '#/scene/shadows.tsx'
+import DeviceAnchors, { type Anchors } from '#/scene/anchors.tsx'
 import Snapshot from '#/scene/snapshot.tsx'
 import Warmup from '#/scene/warmup.tsx'
 import WallHeightsProvider from '#/scene/viewFacing.tsx'
@@ -86,6 +87,10 @@ type Props = {
   // when it has, picture or not.
   onSnapshot?: (picture: Blob) => void
   onReady?: () => void
+  // Devices to say where on the card they show, by their entity, with the
+  // pieces that stand for them.
+  anchorDevices?: { entity: string; pieces: string[] }[]
+  onAnchors?: (anchors: Anchors) => void
   // The flights of stairs that lead to another floor, and what a click on
   // one does in the card.
   stairs?: ReadonlySet<string>
@@ -112,6 +117,8 @@ export default function Scene({
   fpsTicks,
   onSnapshot,
   onReady,
+  anchorDevices,
+  onAnchors,
   stairs,
   onStairs,
   floor = null,
@@ -190,6 +197,7 @@ export default function Scene({
               tall={walls?.tall ? { low: walls.height, high: Math.max(walls.tall.height, walls.height) } : null}
             >
               <Warmup ready={warm} onReady={() => setWarm(true)} />
+              {anchorDevices && onAnchors && <DeviceAnchors devices={anchorDevices} onAnchors={onAnchors} />}
               {onSnapshot && <Snapshot onShot={onSnapshot} onReady={onReady ?? (() => {})} />}
               <Sky hass={hass} rooms={rooms} mode={sky} direction={config.sun_direction} fill={config.fill_light} />
               {/* Everything solid casts and receives, so a lamp throws the things
@@ -237,7 +245,7 @@ export default function Scene({
               {/* The frame is finished from a buffer: shaded where things meet,
           tone mapped, softly darkened at the corners, and in the editor with
           the picked thing outlined. */}
-              <Effects selected={selected} focus={focus} />
+              <Effects selected={selected} focus={focus} drawing={config.drawing === true} />
               {rooms.map((room, i) => (
                 <Room
                   key={room.id}

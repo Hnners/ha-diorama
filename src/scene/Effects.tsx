@@ -6,6 +6,7 @@ import { EDITOR_SELECTED_COLOR } from '#/theme.ts'
 import { FOCUS_FADE_S } from '#/constants.ts'
 import { redrawShadows, showOnly } from '#/scene/focus.ts'
 import { markDrawn } from '#/scene/snapshot.tsx'
+import { LineArtEffect } from '#/scene/lineArt.ts'
 import { setComposed } from '#/scene/warm.ts'
 import { useFrame, useThree } from '@react-three/fiber'
 import { N8AOPostPass } from 'n8ao'
@@ -89,6 +90,9 @@ type Props = {
   // The room that stands alone, the rest of the home faded away. The editor
   // never passes one.
   focus?: string | null
+  // The view as a line drawing, see lineArt.ts: no occlusion, outline or
+  // tone mapping, only the lines and the paper, smoothed.
+  drawing?: boolean
 }
 
 type Pipeline = {
@@ -100,7 +104,7 @@ type Pipeline = {
   paint: Material
 }
 
-export default function Effects({ selected, focus = null }: Props) {
+export default function Effects({ selected, focus = null, drawing = false }: Props) {
   const gl = useThree(state => state.gl)
   const scene = useThree(state => state.scene)
   const camera = useThree(state => state.camera)
@@ -121,16 +125,20 @@ export default function Effects({ selected, focus = null }: Props) {
     // Half float, so the scene keeps its range until it is tone mapped.
     const composer = new EffectComposer(gl, { frameBufferType: HalfFloatType })
     composer.addPass(new RenderPass(scene, camera))
-    // A phone or a tablet, or a device set to lower quality, gets the
-    // occlusion at half resolution and with fewer samples.
-    const ao = new N8AOPostPass(scene, camera)
-    const low = light || coarseOnly()
-    ao.setQualityMode(low ? 'Low' : 'Medium')
-    ao.configuration.halfRes = low
-    ao.configuration.aoRadius = AO_RADIUS_M
-    ao.configuration.distanceFalloff = AO_FALLOFF
-    ao.configuration.intensity = AO_INTENSITY
-    composer.addPass(ao)
+    if (drawing) composer.addPass(new EffectPass(camera, new LineArtEffect()))
+    // A drawing has no shading for occlusion to darken.
+    if (!drawing) {
+      // A phone or a tablet, or a device set to lower quality, gets the
+      // occlusion at half resolution and with fewer samples.
+      const ao = new N8AOPostPass(scene, camera)
+      const low = light || coarseOnly()
+      ao.setQualityMode(low ? 'Low' : 'Medium')
+      ao.configuration.halfRes = low
+      ao.configuration.aoRadius = AO_RADIUS_M
+      ao.configuration.distanceFalloff = AO_FALLOFF
+      ao.configuration.intensity = AO_INTENSITY
+      composer.addPass(ao)
+    }
     let outline: OutlineEffect | null = null
     if (outlined) {
       const blue = new Color(EDITOR_SELECTED_COLOR)
@@ -148,7 +156,8 @@ export default function Effects({ selected, focus = null }: Props) {
       camera,
       ...(outline ? [outline] : []),
       new SMAAEffect({ preset: light ? SMAAPreset.LOW : SMAAPreset.HIGH }),
-      new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }),
+      // A drawing's paper is the color it is meant to be already.
+      ...(drawing ? [] : [new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC })]),
     )
     // The picture replaces a share of what the screen holds. The share is
     // all of it but during a fade, and it is set up this way from the start
@@ -179,13 +188,13 @@ export default function Effects({ selected, focus = null }: Props) {
       // The composer disposes of its passes, and they of their effects.
       composer.dispose()
     }
-  }, [gl, scene, camera, outlined, light])
+  }, [gl, scene, camera, outlined, light, drawing])
 
   useEffect(() => {
     // The composer sizes its buffers from the canvas, which follows the
     // pixel ratio, and this only tells it the canvas has changed.
     pipeline.current?.composer.setSize(size.width, size.height, false)
-  }, [gl, scene, camera, outlined, light, size.width, size.height, dpr])
+  }, [gl, scene, camera, outlined, light, drawing, size.width, size.height, dpr])
 
   // Frames are drawn on request, and a new pick or a new size is one.
   useEffect(() => {

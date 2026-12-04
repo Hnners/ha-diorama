@@ -358,6 +358,12 @@ export type CardConfig = {
   // Set by the room card, never saved: the one room it shows, alone, from
   // the view saved for it, with a camera that stays put.
   fixed_room?: string
+  // With a fixed room: a label for each device in it, joined to the device
+  // by a line, saying what it is and how it stands. On unless false.
+  callouts?: boolean
+  // Set by a room card in the drawing style: the view as a line drawing,
+  // dark lines on paper white.
+  drawing?: boolean
   // The rooms the view of the whole home frames, as room ids, as if they
   // were the only ones. The others still show where they fall in it and
   // still take clicks. Every room when empty or not set.

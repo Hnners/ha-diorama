@@ -9,6 +9,11 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- Room cards label each device in the room, joined to it by a line, with how it stands, such as a light's power and brightness, and a label opens the device's dialog.
+- Room cards can show the room as a line drawing, dark lines on paper white, set with Style in the card's settings.
+
 ## [1.41.2] - 2026-12-04
 
 ### Changed
