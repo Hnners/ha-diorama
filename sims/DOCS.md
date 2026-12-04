@@ -29,7 +29,7 @@ Each room can also go on a dashboard of its own, as a card that shows just that 
 1. In the editor, select the room, turn the 3D view to the angle you want and press **Use current view**.
 2. On any dashboard, add the **S.I.M.S. room** card and pick the room.
 
-The card shows the room from that angle and stays there: it does not turn, pan or zoom, which keeps it quick. Everything in the room still shows what it is doing and can be pressed, as in the app. Changes made in the editor reach the card within half a minute.
+The card shows the room from that angle and stays there: it does not turn, pan or zoom, which keeps it quick. Everything in the room still shows what it is doing and can be pressed, as in the app. Round the edge, a label for each device in the room is joined to it by a line and says how it stands, such as a light's power and brightness; press a label for the device's own dialog. In the card's settings, **Style** can also make the room a line drawing, dark lines on paper white. Changes made in the editor reach the card within half a minute.
 
 Each card keeps a picture of its room in the browser and shows it the moment it opens, while the live view is built behind it, then fades over to the live view once that is ready. The picture is taken again every time, so it keeps up with the room.
 
@@ -39,9 +39,11 @@ In YAML:
 type: custom:sims-room-card
 room: Kitchen
 aspect_ratio: '16:9'
+style: drawing
+callouts: true
 ```
 
-`room` is the room's name or its id, and `aspect_ratio` is optional.
+`room` is the room's name or its id. `aspect_ratio`, `style` (`shaded` or `drawing`) and `callouts` (on unless `false`) are optional.
 
 ## Install
 

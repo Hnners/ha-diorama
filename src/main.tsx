@@ -398,15 +398,33 @@ class SimsRoomCard extends ReactHost<RoomCardConfig> {
           selector: rooms.length ? { select: { mode: 'dropdown', options: rooms } } : { text: {} },
         },
         { name: 'aspect_ratio', selector: { text: {} } },
+        {
+          name: 'style',
+          default: 'shaded',
+          selector: {
+            select: {
+              mode: 'list',
+              options: [
+                { value: 'shaded', label: 'Shaded, as in the app' },
+                { value: 'drawing', label: 'Line drawing' },
+              ],
+            },
+          },
+        },
+        { name: 'callouts', default: true, selector: { boolean: {} } },
       ],
       computeLabel: (field: { name: string }) =>
-        ({ room: 'Room', aspect_ratio: 'Shape' })[field.name as 'room' | 'aspect_ratio'],
+        ({ room: 'Room', aspect_ratio: 'Shape', callouts: 'Device labels', style: 'Style' })[
+          field.name as 'room' | 'aspect_ratio' | 'callouts' | 'style'
+        ],
       computeHelper: (field: { name: string }) =>
         field.name === 'room'
           ? 'Shown from the view saved for it in the editor, with Use current view.'
           : field.name === 'aspect_ratio'
             ? 'Width to height, like 16:9 or 4:3. Leave empty for the usual shape.'
-            : undefined,
+            : field.name === 'callouts'
+              ? 'A label for each device in the room, joined to it by a line, with how it stands.'
+              : undefined,
     }
   }
 

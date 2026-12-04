@@ -1,3 +1,6 @@
+import Callouts from '#/Callouts.tsx'
+import type { Anchors } from '#/scene/anchors.tsx'
+import { entityName } from '#/devices/catalog.ts'
 import { DEFAULT_ASPECT_RATIO_MOBILE } from '#/constants.ts'
 import { aspectRatioCss } from '#/lib/aspect.ts'
 import { useBackToHome } from '#/lib/backButton.ts'
@@ -269,6 +272,31 @@ export default function Card({ hass, config, panel = false, preview = false, onS
     return true
   }
 
+  // A room card's devices, each with a label joined to it: every device in
+  // the room that a piece stands for.
+  const frame = useRef<HTMLDivElement>(null)
+  const [anchors, setAnchors] = useState<Anchors>({})
+  const calloutDevices = useMemo(() => {
+    if (!fixed || config.callouts === false) return undefined
+    const roomOfPiece = new Map((config.decorations ?? []).map(d => [d.id, d.room]))
+    return (config.devices ?? [])
+      .map(d => ({ entity: d.entity_id, pieces: (d.decorations ?? []).filter(id => roomOfPiece.get(id) === fixed) }))
+      .filter(d => d.pieces.length > 0)
+  }, [fixed, config.callouts, config.devices, config.decorations])
+  const calloutNames = useMemo(() => {
+    const out: Record<string, string> = {}
+    // The card is the room already, so a name that starts with it goes
+    // without: "Ceiling Light", not "Lounge Ceiling Light".
+    const roomName = (config.rooms?.find(r => r.id === fixed)?.name ?? '').trim()
+    if (hass)
+      for (const d of calloutDevices ?? []) {
+        const name = entityName(hass, d.entity)
+        const short = roomName && name.toLowerCase().startsWith(`${roomName.toLowerCase()} `)
+        out[d.entity] = short ? name.slice(roomName.length + 1) : name
+      }
+    return out
+  }, [hass, calloutDevices, config.rooms, fixed])
+
   // A card set to fill takes the shape of whatever holds it, as the split
   // card's main column does.
   const fill = config.aspect_ratio === 'fill'
@@ -284,6 +312,7 @@ export default function Card({ hass, config, panel = false, preview = false, onS
       {/* The card's shape follows its own width, not the window's: a card
         in a narrow column on a wide screen is as narrow as one on a phone. */}
       <div
+        ref={frame}
         className={cn('@container w-full', fill && 'h-full')}
         onPointerDownCapture={touched}
         onWheelCapture={touched}
@@ -328,8 +357,15 @@ export default function Card({ hass, config, panel = false, preview = false, onS
                   fpsTicks={fps ? fpsTicks : undefined}
                   onSnapshot={onSnapshot}
                   onReady={onReady}
+                  anchorDevices={calloutDevices}
+                  onAnchors={calloutDevices ? setAnchors : undefined}
                 />
               </div>
+              {/* Over the view, not under its faded edges, so a label by the
+                  edge reads as clearly as one in the middle. */}
+              {calloutDevices && hass && (
+                <Callouts hass={hass} anchors={anchors} names={calloutNames} host={() => frame.current} />
+              )}
               {fps && <FpsBadge ticks={fpsTicks} />}
               {floors.length > 1 && config.floor_switch !== false && !fixed && (
                 <FloorSwitch floors={floors} current={floor} all={config.all_floors === true} onPick={pickFloor} />

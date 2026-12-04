@@ -11,6 +11,11 @@ export type RoomCardConfig = {
   type: string
   room?: string
   aspect_ratio?: string
+  // A label for each device in the room, joined to it by a line. On unless
+  // false.
+  callouts?: boolean
+  // How the room is drawn: shaded as in the app, or as a line drawing.
+  style?: 'shaded' | 'drawing'
 }
 
 // The room a card names: by its id, or by its name in any case.
@@ -86,7 +91,9 @@ export default function RoomCard({
   prepare: (house: CardConfig) => CardConfig
 }) {
   const [{ house, error }, setState] = useState<HouseState>({ house: null, error: null })
-  const { poster, live, onSnapshot, onReady } = usePoster(`${config.room ?? ''}|${config.aspect_ratio ?? ''}`)
+  const { poster, live, onSnapshot, onReady } = usePoster(
+    `${config.room ?? ''}|${config.aspect_ratio ?? ''}${config.style === 'drawing' ? '|drawing' : ''}`,
+  )
   const ready = !!hass
   useEffect(() => {
     if (!ready || !hass) return
@@ -113,9 +120,11 @@ export default function RoomCard({
     return {
       ...rest,
       fixed_room: room.id,
+      callouts: config.callouts !== false,
+      drawing: config.style === 'drawing',
       ...(config.aspect_ratio && { aspect_ratio: config.aspect_ratio, aspect_ratio_mobile: config.aspect_ratio }),
     } as CardConfig
-  }, [shown, room, config.aspect_ratio])
+  }, [shown, room, config.aspect_ratio, config.callouts, config.style])
 
   // Once the live view has started, it shows by a deadline whatever else
   // happens.
