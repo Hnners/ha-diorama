@@ -9,6 +9,12 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.41.2] - 2026-12-04
+
+### Changed
+
+- Dashboards open faster: the room card loads only a few kilobytes up front to show its picture, and fetches the full card compressed and only on pages that have one.
+
 ## [1.41.1] - 2026-12-04
 
 ### Fixed
@@ -1053,7 +1059,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.41.1...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.41.2...HEAD
+[1.41.2]: https://github.com/CarlesRojas/ha-diorama/compare/v1.41.1...v1.41.2
 [1.41.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.41.0...v1.41.1
 [1.41.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.40.0...v1.41.0
 [1.40.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.39.0...v1.40.0
