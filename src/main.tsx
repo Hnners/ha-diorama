@@ -18,6 +18,7 @@ import type { BackgroundConfig, CardConfig, HomeAssistant, TileChoice, TileChoic
 const CARD_TYPE = 'diorama-card'
 // One room of the house the S.I.M.S. app keeps, on a dashboard of its own.
 const ROOM_CARD_TYPE = 'sims-room-card'
+const ROOM_CARD_FULL = 'sims-room-card-full'
 const EDITOR_TYPE = `${CARD_TYPE}-editor`
 // The name the card had before it was renamed.
 const OLD_TYPE = 'floorplan-3d'
@@ -505,6 +506,10 @@ console.info(
 warmSurfaces()
 if (!customElements.get(CARD_TYPE)) customElements.define(CARD_TYPE, DioramaCard)
 if (!customElements.get(EDITOR_TYPE)) customElements.define(EDITOR_TYPE, DioramaEditor)
+// The room card's loader holds the full card under a name of its own, see
+// src/loader.ts. Loaded by itself, the full card takes the room card's name
+// too.
+if (!customElements.get(ROOM_CARD_FULL)) customElements.define(ROOM_CARD_FULL, class extends SimsRoomCard {})
 if (!customElements.get(ROOM_CARD_TYPE)) customElements.define(ROOM_CARD_TYPE, SimsRoomCard)
 // The names the card had before it was renamed, so a dashboard written then
 // still finds it. They are left out of the card picker.

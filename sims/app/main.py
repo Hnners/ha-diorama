@@ -206,6 +206,7 @@ async def websocket_proxy(client: WebSocket):
 # install. The app's own address goes at its head, for the card to fetch the
 # house through ingress as the signed-in user.
 CARD = WWW / "sims-card.js"
+CARD_FULL = WWW / "sims-card-full.js"
 HA_CONFIG = Path("/homeassistant")
 CARD_DIR = HA_CONFIG / "www" / "sims"
 CARD_URL = "/local/sims/sims-card.js"
@@ -220,20 +221,30 @@ async def app_info():
         return r.json().get("data", {})
 
 
-def place_card(head: str):
-    """Writes the card where Home Assistant serves it, only when it has changed."""
-    text = head + CARD.read_text(encoding="utf-8")
-    target = CARD_DIR / "sims-card.js"
+def write_if_changed(target: Path, data: bytes) -> bool:
+    """Writes a file whole, in one step, only when it differs from what is there."""
     try:
-        if target.read_text(encoding="utf-8") == text:
-            return
+        if target.read_bytes() == data:
+            return False
     except OSError:
         pass
-    CARD_DIR.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=CARD_DIR, prefix=".sims-card.")
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
-        f.write(text)
+    fd, tmp = tempfile.mkstemp(dir=target.parent, prefix=f".{target.name}.")
+    with os.fdopen(fd, "wb") as f:
+        f.write(data)
     os.replace(tmp, target)
+    return True
+
+
+def place_card(head: str):
+    """Writes the room card where Home Assistant serves it: the small loader every page
+    takes, with the app's address at its head, and the full card it fetches, with a
+    compressed copy beside it, which Home Assistant sends to any browser that takes it."""
+    CARD_DIR.mkdir(parents=True, exist_ok=True)
+    write_if_changed(CARD_DIR / "sims-card.js", (head + CARD.read_text(encoding="utf-8")).encode("utf-8"))
+    if CARD_FULL.exists():
+        full = CARD_FULL.read_bytes()
+        if write_if_changed(CARD_DIR / "sims-card-full.js", full) or not (CARD_DIR / "sims-card-full.js.gz").exists():
+            write_if_changed(CARD_DIR / "sims-card-full.js.gz", gzip.compress(full, compresslevel=9, mtime=0))
 
 
 async def register_resource(url: str):

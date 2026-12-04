@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- Dashboards open faster: the room card loads only a few kilobytes up front to show its picture, and fetches the full card compressed and only on pages that have one.
+
 ## [1.41.1] - 2026-12-04
 
 ### Fixed
