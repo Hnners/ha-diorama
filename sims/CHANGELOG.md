@@ -9,6 +9,12 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.40.0] - 2026-12-04
+
+### Added
+
+- A S.I.M.S. room card for dashboards, added by the app on its own, that shows one room from the view saved for it in the editor, with a camera that stays put and every device in the room live.
+
 ## [1.39.0] - 2026-11-30
 
 ### Added
@@ -1035,7 +1041,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.39.0...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.40.0...HEAD
+[1.40.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.39.0...v1.40.0
 [1.39.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.38.0...v1.39.0
 [1.38.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.37.0...v1.38.0
 [1.37.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.36.0...v1.37.0
