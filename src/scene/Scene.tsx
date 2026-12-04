@@ -82,8 +82,10 @@ type Props = {
   roomFirst?: (room: string, ask?: boolean) => boolean
   // Filled with when each frame is drawn, for counting them.
   fpsTicks?: FpsTicks
-  // Handed a picture of the view once it has finished coming in.
+  // Handed a picture of the view once it has finished coming in, and told
+  // when it has, picture or not.
   onSnapshot?: (picture: Blob) => void
+  onReady?: () => void
   // The flights of stairs that lead to another floor, and what a click on
   // one does in the card.
   stairs?: ReadonlySet<string>
@@ -109,6 +111,7 @@ export default function Scene({
   roomFirst,
   fpsTicks,
   onSnapshot,
+  onReady,
   stairs,
   onStairs,
   floor = null,
@@ -187,7 +190,7 @@ export default function Scene({
               tall={walls?.tall ? { low: walls.height, high: Math.max(walls.tall.height, walls.height) } : null}
             >
               <Warmup ready={warm} onReady={() => setWarm(true)} />
-              {onSnapshot && <Snapshot onShot={onSnapshot} />}
+              {onSnapshot && <Snapshot onShot={onSnapshot} onReady={onReady ?? (() => {})} />}
               <Sky hass={hass} rooms={rooms} mode={sky} direction={config.sun_direction} fill={config.fill_light} />
               {/* Everything solid casts and receives, so a lamp throws the things
           around it onto the floor. */}

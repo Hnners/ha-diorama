@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- A room card no longer stays stuck on its picture instead of the live view, which could happen when the picture could not be taken, as with a cover image from a music service in the room.
+
 ## [1.41.0] - 2026-12-04
 
 ### Changed

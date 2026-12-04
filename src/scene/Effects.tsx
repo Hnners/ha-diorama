@@ -5,6 +5,7 @@ import { coarseOnly } from '#/scene/device.ts'
 import { EDITOR_SELECTED_COLOR } from '#/theme.ts'
 import { FOCUS_FADE_S } from '#/constants.ts'
 import { redrawShadows, showOnly } from '#/scene/focus.ts'
+import { markDrawn } from '#/scene/snapshot.tsx'
 import { setComposed } from '#/scene/warm.ts'
 import { useFrame, useThree } from '@react-three/fiber'
 import { N8AOPostPass } from 'n8ao'
@@ -241,6 +242,7 @@ export default function Effects({ selected, focus = null }: Props) {
       shaded.current = room
       run.paint.blendAlpha = share
       run.composer.render(delta)
+      markDrawn(state.gl)
     }
     if (focus !== to.current) {
       from.current = to.current

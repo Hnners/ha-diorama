@@ -23,6 +23,9 @@ export function roomNamed(house: CardConfig, asked: string | undefined): RoomCon
 
 // How long the picture takes to give way to the live view, in milliseconds.
 const POSTER_FADE_MS = 500
+// The live view shows by now whatever happens, in milliseconds after it
+// starts: a picture must never stand in for it for good.
+const SHOW_BY_MS = 15_000
 // The picture is masked at its edges as the live view is, so the two match.
 const masked: CSSProperties = { mask: EDGE_FADE_MASK, WebkitMask: EDGE_FADE_MASK }
 
@@ -53,14 +56,9 @@ function usePoster(key: string) {
     const timer = setTimeout(() => setGone(true), POSTER_FADE_MS + 100)
     return () => clearTimeout(timer)
   }, [live])
-  const onSnapshot = useCallback(
-    (picture: Blob) => {
-      void keepPoster(key, picture)
-      setLive(true)
-    },
-    [key],
-  )
-  return { poster: gone ? null : poster, live, onSnapshot }
+  const onSnapshot = useCallback((picture: Blob) => void keepPoster(key, picture), [key])
+  const onReady = useCallback(() => setLive(true), [])
+  return { poster: gone ? null : poster, live, onSnapshot, onReady }
 }
 
 function Message({ title, text }: { title: string; text: string }) {
@@ -88,7 +86,7 @@ export default function RoomCard({
   prepare: (house: CardConfig) => CardConfig
 }) {
   const [{ house, error }, setState] = useState<HouseState>({ house: null, error: null })
-  const { poster, live, onSnapshot } = usePoster(`${config.room ?? ''}|${config.aspect_ratio ?? ''}`)
+  const { poster, live, onSnapshot, onReady } = usePoster(`${config.room ?? ''}|${config.aspect_ratio ?? ''}`)
   const ready = !!hass
   useEffect(() => {
     if (!ready || !hass) return
@@ -119,6 +117,15 @@ export default function RoomCard({
     } as CardConfig
   }, [shown, room, config.aspect_ratio])
 
+  // Once the live view has started, it shows by a deadline whatever else
+  // happens.
+  const started = !!drawn
+  useEffect(() => {
+    if (!started || live) return
+    const timer = setTimeout(onReady, SHOW_BY_MS)
+    return () => clearTimeout(timer)
+  }, [started, live, onReady])
+
   // Before anything else is ready, the picture from last time stands in.
   const still = poster && <img src={poster} alt="" className="block w-full" style={masked} />
   if (!hass || (!house && !error)) return still || <Message title="S.I.M.S." text="Loading the house…" />
@@ -140,7 +147,7 @@ export default function RoomCard({
         className="transition-opacity ease-out"
         style={{ opacity: live ? 1 : 0, transitionDuration: `${POSTER_FADE_MS}ms` }}
       >
-        <Card hass={hass} config={drawn} onSnapshot={onSnapshot} />
+        <Card hass={hass} config={drawn} onSnapshot={onSnapshot} onReady={onReady} />
       </div>
       {!live && !poster && (
         <p className="font-sims pointer-events-none absolute inset-0 m-0 grid place-items-center text-xs opacity-70">

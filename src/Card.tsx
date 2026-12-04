@@ -40,6 +40,8 @@ type Props = {
   // Handed a picture of the view once it has finished coming in, for a
   // room card to show the next time while it builds the view again.
   onSnapshot?: (picture: Blob) => void
+  // Told once the view has finished coming in, picture or not.
+  onReady?: () => void
 }
 
 // Whether the camera stands in a view, give or take the rounding a view is
@@ -53,7 +55,7 @@ const sameView = (a: CameraView, b: CameraView) =>
 // and to fade in again after, in milliseconds.
 const FLOOR_FADE_MS = 180
 
-export default function Card({ hass, config, panel = false, preview = false, onSnapshot }: Props) {
+export default function Card({ hass, config, panel = false, preview = false, onSnapshot, onReady }: Props) {
   const hasRooms = (config.rooms?.length ?? 0) > 0
   // Hidden under the fullscreen editor, so it holds its last frame.
   const paused = useEditorOpen()
@@ -325,6 +327,7 @@ export default function Card({ hass, config, panel = false, preview = false, onS
                   wheelZoom={panel}
                   fpsTicks={fps ? fpsTicks : undefined}
                   onSnapshot={onSnapshot}
+                  onReady={onReady}
                 />
               </div>
               {fps && <FpsBadge ticks={fpsTicks} />}
