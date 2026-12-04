@@ -1,71 +1,90 @@
 import { BlendFunction, Effect, EffectAttribute } from 'postprocessing'
-import { Color, Uniform } from 'three'
+import { Color, Uniform, Vector2, type Camera, type WebGLRenderer } from 'three'
 
-// The room as a line drawing: dark lines where one surface meets another or
-// stands in front of what is behind it, on a plain paper white, as in an
-// architect's or an instruction sheet's drawing. Lines come from the depth
-// of what was drawn, so they follow whatever the walls do in their own
-// shaders. On a flat surface the reciprocal of its depth changes evenly
-// across the screen, so where it bends, at a fold or an edge, is a line.
-// Light still shows: a lamp that glows tints the paper round it, and the
-// paper is a touch darker where little light falls, so the room keeps its
-// shape. Where nothing was drawn the picture stays clear, with an outline
-// round what was.
+// The room as a line drawing: dark lines on a plain paper white, as in an
+// architect's or an instruction sheet's drawing. A line goes wherever a
+// surface turns, as where a wall meets the floor or the top of a low wall
+// meets its face, and wherever one thing stands in front of another, and
+// round everything against the empty background. Which way each surface
+// faces is worked out from the depth of what was drawn, so the lines follow
+// whatever the walls do in their own shaders.
+//
+// Light still shows a little: a lamp that glows tints the paper round it,
+// and the paper is a touch darker where little light falls, so the room
+// keeps its shape.
 
 const fragment = /* glsl */ `
 uniform vec3 ink;
 uniform vec3 paper;
 uniform float thickness;
-uniform float sharpness;
-uniform float contrast;
-
-float shade(const in vec2 at) {
-  return dot(texture2D(inputBuffer, at).rgb, vec3(0.2126, 0.7152, 0.0722));
-}
+// The camera's projection across and up, to turn a depth into a place.
+uniform vec2 projection;
+// How far apart two surfaces' facings must be for a line, as one less the
+// cosine between them, and how far apart their depths, as a share of how
+// far away they are.
+uniform float turn;
+uniform float gap;
 
 // The ground that only catches shadows is drawn see-through but still has a
 // depth. What is mostly see-through counts as nothing, like the empty sky.
 const float SOLID = 0.6;
 
-float inverseDepth(const in vec2 at) {
+// Where the surface at a point of the screen is, from the camera, or zero
+// where there is none.
+vec3 placeAt(const in vec2 at) {
   float d = readDepth(at);
-  if (d >= 1.0 || texture2D(inputBuffer, at).a < SOLID) return 0.0;
-  return 1.0 / getViewZ(d);
+  if (d >= 1.0 || texture2D(inputBuffer, at).a < SOLID) return vec3(0.0);
+  float z = getViewZ(d);
+  return vec3((at * 2.0 - 1.0) / projection * -z, z);
+}
+
+// Which way the surface at a point faces, from the places either side of
+// it, taking on each axis the side nearer in depth, so the facing of a
+// surface is never mixed up with the one behind its edge.
+vec3 facingAt(const in vec2 at, const in vec3 here, const in vec2 o) {
+  vec3 l = placeAt(at - vec2(o.x, 0.0));
+  vec3 r = placeAt(at + vec2(o.x, 0.0));
+  vec3 b = placeAt(at - vec2(0.0, o.y));
+  vec3 t = placeAt(at + vec2(0.0, o.y));
+  bool useLeft = r.z == 0.0 || (l.z != 0.0 && abs(l.z - here.z) < abs(r.z - here.z));
+  bool useBelow = t.z == 0.0 || (b.z != 0.0 && abs(b.z - here.z) < abs(t.z - here.z));
+  vec3 dx = useLeft ? here - l : r - here;
+  vec3 dy = useBelow ? here - b : t - here;
+  vec3 n = cross(dx, dy);
+  float len = length(n);
+  return len > 0.0 ? n / len : vec3(0.0, 0.0, 1.0);
+}
+
+// How much of a line the neighbour at an offset makes with this point: one
+// for empty against something, else by how differently they face and how
+// far apart they lie.
+float edgeWith(const in vec2 uv, const in vec2 offset, const in vec3 here, const in vec3 facing, const in vec2 o) {
+  vec2 at = uv + offset;
+  vec3 there = placeAt(at);
+  if (there.z == 0.0) return 1.0;
+  float apart = abs(there.z - here.z) / abs(here.z);
+  // A plane seen at a slant changes depth steadily, so only a jump well
+  // beyond the step to the next pixel counts.
+  float jump = smoothstep(gap, gap * 2.5, apart);
+  float bent = smoothstep(turn, turn * 2.5, 1.0 - dot(facing, facingAt(at, there, o)));
+  return max(jump, bent);
 }
 
 void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth, out vec4 outputColor) {
   vec2 o = texelSize * thickness;
-  float c = depth >= 1.0 || inputColor.a < SOLID ? 0.0 : 1.0 / getViewZ(depth);
-  float l = inverseDepth(uv - vec2(o.x, 0.0));
-  float r = inverseDepth(uv + vec2(o.x, 0.0));
-  float b = inverseDepth(uv - vec2(0.0, o.y));
-  float t = inverseDepth(uv + vec2(0.0, o.y));
-  float lb = inverseDepth(uv - o);
-  float rt = inverseDepth(uv + o);
-  float lt = inverseDepth(uv + vec2(-o.x, o.y));
-  float rb = inverseDepth(uv + vec2(o.x, -o.y));
-  bool empty = c == 0.0;
-  bool edgeOfSomething = l == 0.0 || r == 0.0 || b == 0.0 || t == 0.0;
-  if (empty) {
+  vec3 here = placeAt(uv);
+  if (here.z == 0.0) {
     // Clear, but for the outline round what was drawn.
-    outputColor = edgeOfSomething && !(l == 0.0 && r == 0.0 && b == 0.0 && t == 0.0) ? vec4(ink, 1.0) : vec4(0.0);
+    bool beside =
+      placeAt(uv + vec2(o.x, 0.0)).z != 0.0 || placeAt(uv - vec2(o.x, 0.0)).z != 0.0 ||
+      placeAt(uv + vec2(0.0, o.y)).z != 0.0 || placeAt(uv - vec2(0.0, o.y)).z != 0.0;
+    outputColor = beside ? vec4(ink, 1.0) : vec4(0.0);
     return;
   }
-  // How far the depth bends here, against how far away it is.
-  float bend = max(
-    max(abs(l + r - 2.0 * c), abs(b + t - 2.0 * c)),
-    max(abs(lb + rt - 2.0 * c), abs(lt + rb - 2.0 * c))
-  ) / abs(c);
-  // And where the light changes sharply from one side to the other, as
-  // between two faces of a wall turned different ways to the light, which
-  // a fold seen almost edge on hardly shows in its depth.
-  float here = dot(inputColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-  float across = abs(shade(uv - vec2(o.x, 0.0)) - shade(uv + vec2(o.x, 0.0)));
-  float upDown = abs(shade(uv - vec2(0.0, o.y)) - shade(uv + vec2(0.0, o.y)));
-  float step = max(across, upDown) / (here + 0.06);
-  float line = edgeOfSomething
-    ? 1.0
-    : max(smoothstep(sharpness, sharpness * 2.5, bend), smoothstep(contrast, contrast * 1.8, step));
+  vec3 facing = facingAt(uv, here, o);
+  // Only one side of each pair, so a line is one pixel wide, not two.
+  float line = max(edgeWith(uv, vec2(o.x, 0.0), here, facing, o), edgeWith(uv, vec2(0.0, o.y), here, facing, o));
+
   // The paper, a little darker where little light reaches, and tinted where
   // something glows, which only lit things are bright enough to do.
   float light = dot(inputColor.rgb, vec3(0.2126, 0.7152, 0.0722));
@@ -79,7 +98,9 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
 `
 
 export class LineArtEffect extends Effect {
-  constructor({ ink = '#1d1d1f', paper = '#f6f4ef', thickness = 1, sharpness = 0.02, contrast = 0.45 } = {}) {
+  private readonly camera: Camera
+
+  constructor(camera: Camera, { ink = '#1d1d1f', paper = '#f6f4ef', thickness = 1, turn = 0.06, gap = 0.015 } = {}) {
     super('LineArtEffect', fragment, {
       blendFunction: BlendFunction.SET,
       attributes: EffectAttribute.DEPTH,
@@ -87,9 +108,17 @@ export class LineArtEffect extends Effect {
         ['ink', new Uniform(new Color(ink))],
         ['paper', new Uniform(new Color(paper))],
         ['thickness', new Uniform(thickness)],
-        ['sharpness', new Uniform(sharpness)],
-        ['contrast', new Uniform(contrast)],
+        ['projection', new Uniform(new Vector2(1, 1))],
+        ['turn', new Uniform(turn)],
+        ['gap', new Uniform(gap)],
       ]),
     })
+    this.camera = camera
+  }
+
+  // The camera's projection, kept up to date, for a card that changes shape.
+  update(_renderer: WebGLRenderer) {
+    const e = this.camera.projectionMatrix.elements
+    ;(this.uniforms.get('projection')!.value as Vector2).set(e[0], e[5])
   }
 }
