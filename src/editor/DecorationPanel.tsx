@@ -17,7 +17,7 @@ import {
 } from '#/decoration/catalog.ts'
 import ColorWell from '#/editor/ColorWell.tsx'
 import { fillSetting } from '#/scene/fill.ts'
-import { WIDEST_SPACING } from '#/scene/hatch.ts'
+import HatchingControl from '#/editor/HatchingControl.tsx'
 import { levelsAt, topsFor } from '#/decoration/surfaces.ts'
 import { isModelKind, MODEL_FAMILY, modelIdOf, modelKind, modelKindId, modelKinds } from '#/decoration/models.ts'
 import { importFiles, importLink } from '#/editor/importModel.ts'
@@ -93,9 +93,6 @@ type Props = {
 
 const accent = EDITOR_TINT_COLOR
 
-// The hatchings to pick from, by how many directions of line they have.
-const HATCH_LINES = ['None', 'Upright', 'Upright and diagonal', 'Crosshatch', 'Crosshatch and upright']
-const DEFAULT_SPACING = 5
 // The fill a piece is given when a color of its own is first chosen.
 const DEFAULT_FILL = '#ffd27a'
 
@@ -742,52 +739,18 @@ export default function DecorationPanel({
             Auto, the drawing picks the lines by how dark the color is. */}
         <div className={group}>
           <p className={groupTitle}>Hatching</p>
-          {Object.keys(kindColors(kind, item.variant)).map(slot => {
-            const set = item.hatching?.[slot]
-            const apart = set?.spacing ?? DEFAULT_SPACING
-            const choose = (next: Hatching | undefined) =>
-              onUpdate(item.id, {
-                hatching: next ? { ...item.hatching, [slot]: next } : without(item.hatching ?? {}, slot),
-              })
-            return (
-              <div key={slot} className="flex flex-col gap-1.5">
-                <label className={cn(row, 'grid-cols-[96px_1fr_24px] capitalize')}>
-                  {slot}
-                  <select
-                    aria-label={`${slot} hatching lines`}
-                    className={cn(field, 'normal-case')}
-                    value={set ? String(set.lines) : 'auto'}
-                    onChange={e =>
-                      choose(e.target.value === 'auto' ? undefined : { lines: Number(e.target.value), spacing: apart })
-                    }
-                  >
-                    <option value="auto">Auto, by how dark</option>
-                    {HATCH_LINES.map((name, lines) => (
-                      <option key={name} value={lines}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                  <ResetButton label={`${slot} hatching`} changed={!!set} onReset={() => choose(undefined)} />
-                </label>
-                {set && set.lines > 0 && (
-                  <label className={cn(row, 'grid-cols-[96px_1fr_56px_24px]')}>
-                    <span className="text-label-2 pl-3">Spacing</span>
-                    <Slider
-                      min={2}
-                      max={WIDEST_SPACING}
-                      step={0.5}
-                      aria-label={`${slot} hatching spacing`}
-                      value={apart}
-                      onChange={e => choose({ ...set, spacing: Number(e.target.value) })}
-                    />
-                    <span className="text-label-2 text-right text-xs tabular-nums">{apart} px</span>
-                    <span />
-                  </label>
-                )}
-              </div>
-            )
-          })}
+          {Object.keys(kindColors(kind, item.variant)).map(slot => (
+            <HatchingControl
+              key={slot}
+              label={slot}
+              value={item.hatching?.[slot]}
+              onChange={next =>
+                onUpdate(item.id, {
+                  hatching: next ? { ...item.hatching, [slot]: next } : without(item.hatching ?? {}, slot),
+                })
+              }
+            />
+          ))}
           <p className={note}>
             Only seen on a room card drawn as a line drawing. Spacing is the gap between lines: smaller is darker.
           </p>

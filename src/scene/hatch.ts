@@ -61,9 +61,17 @@ function plainMaterial(color: Color, side: Material['side']): MeshBasicMaterial 
 // its parents that carries the mark the picture is about, or null for none.
 export type Paint = (materials: Material[], carried: unknown) => Color | null
 
-// The hatching set by hand, carried on a part's own material.
-export const hatchPaint: Paint = materials => {
-  const hatching = materials.find(m => m.userData.hatching)?.userData.hatching as Hatching | undefined
+// The key of userData that carries a hatching on a part and what it holds,
+// as a room's floor and walls do: null for none set, which stops one from
+// further up reaching it.
+export const HATCH_MARK = 'hatching'
+
+// The hatching set by hand, carried on a part's own material, or on the part
+// or the nearest of its parents that says.
+export const hatchPaint: Paint = (materials, carried) => {
+  const hatching =
+    (materials.find(m => m.userData.hatching)?.userData.hatching as Hatching | undefined) ??
+    (carried as Hatching | null | undefined)
   return hatching ? said(hatching) : null
 }
 

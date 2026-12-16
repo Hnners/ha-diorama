@@ -807,6 +807,15 @@ export default function Editor({ hass, config, onChange, onSave, startOpen, onCl
     )
 
   // Raises or sinks a room's floor, or brings it back level.
+  const setRoomHatching = (roomId: string, hatching: RoomConfig['hatching']) =>
+    commit(
+      rooms.map(r => {
+        if (r.id !== roomId) return r
+        const { hatching: _dropped, ...rest } = r
+        return hatching ? { ...rest, hatching } : rest
+      }),
+    )
+
   const setElevation = (roomId: string, elevation: number | undefined) =>
     commit(
       rooms.map(r => {
@@ -1489,6 +1498,7 @@ export default function Editor({ hass, config, onChange, onSave, startOpen, onCl
         onRenameDone={flushRename}
         onAssignArea={assignArea}
         onFloor={setFloor}
+        onHatching={setRoomHatching}
         onElevation={setElevation}
         floors={multi ? levels : undefined}
         onAssignFloor={moveToFloor}

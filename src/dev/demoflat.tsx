@@ -91,6 +91,19 @@ if (params.get('first') === 'device') config.first_click = 'device'
 const room = params.get('room')
 if (room) config.fixed_room = room
 if (params.has('drawing')) config.drawing = true
+// `roomhatch=0,0,3,8` hatches every room's floor (the first two) and walls
+// (the last two) by hand: lines, then spacing.
+const roomHatch = params.get('roomhatch')?.split(',').map(Number)
+// `walls` stands walls round the rooms.
+if (params.has('walls')) config.walls = { height: 1.2 }
+if (roomHatch)
+  config.rooms = config.rooms?.map(room => ({
+    ...room,
+    hatching: {
+      floor: { lines: roomHatch[0], spacing: roomHatch[1] },
+      walls: { lines: roomHatch[2], spacing: roomHatch[3] },
+    },
+  }))
 const hatch = params.get('hatch')
 if (hatch) {
   const [lines, spacing] = hatch.split(',').map(Number)
@@ -195,6 +208,15 @@ function run(id: string, to: number) {
     element.hass = hass()
   }
   runs.set(id, setInterval(step, 500))
+}
+// `drawings` shows the settings' room drawings part, as if half drawn.
+if (params.has('drawings')) {
+  const { setDrawings } = await import('#/prerender/progress.ts')
+  const states = ['drawn', 'drawn', 'drawing', 'waiting', 'failed'] as const
+  setDrawings({
+    busy: true,
+    rooms: (config.rooms ?? []).map((r, i) => ({ id: r.id, name: r.name ?? r.id, state: states[i % states.length] })),
+  })
 }
 element.style.cssText = 'display:block;width:100vw;height:100vh'
 element.setConfig(config)

@@ -115,6 +115,9 @@ export type RoomConfig = {
   // Where the camera goes when the room is clicked in the card. A room
   // without one is framed alone, from the side the card opens on.
   camera?: CameraView
+  // The hatching of its floor and its walls in a line drawing, where it is
+  // set by hand. Left out, each is hatched by how dark it is.
+  hatching?: { floor?: Hatching; walls?: Hatching }
   // Entities with no piece on the plan that still get a tile in this room's
   // part of the side panel, such as a scene, a sensor or a thermostat.
   entities?: string[]

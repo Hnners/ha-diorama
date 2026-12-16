@@ -1,5 +1,6 @@
 import { SLAB_BEVEL_SEGMENTS, SLAB_CURVE_SEGMENTS } from '#/constants.ts'
 import SurfaceMaterial from '#/scene/SurfaceMaterial.tsx'
+import { HATCH_MARK } from '#/scene/hatch.ts'
 import { fenceGeometry as makeFence } from '#/geometry/fence.ts'
 import type { SurfaceKind } from '#/materials/textures.ts'
 import {
@@ -203,6 +204,8 @@ function Room({ room, rooms, index, radius, gap, occupied = false, walls = null,
       name={`room:${room.id}`}
       position={[0, elevation, 0]}
       geometry={geometry}
+      // Its floor's hatching in a line drawing, see hatch.ts.
+      userData={{ [HATCH_MARK]: room.hatching?.floor ?? null }}
       castShadow
       receiveShadow
     >
@@ -223,7 +226,14 @@ function Room({ room, rooms, index, radius, gap, occupied = false, walls = null,
           and the others' go with them. A press goes through to the floor
           and the pieces, so the walls take none. */}
       {wallGeometry && walls && (
-        <mesh ref={wallMesh} geometry={wallGeometry} castShadow receiveShadow raycast={() => null}>
+        <mesh
+          ref={wallMesh}
+          geometry={wallGeometry}
+          castShadow
+          receiveShadow
+          raycast={() => null}
+          userData={{ [HATCH_MARK]: room.hatching?.walls ?? null }}
+        >
           {/* Inside, the room's own color; outside, the home's brick or
               plain finish. */}
           <meshStandardMaterial attach="material-0" vertexColors roughness={0.9} />
@@ -239,7 +249,14 @@ function Room({ room, rooms, index, radius, gap, occupied = false, walls = null,
         </mesh>
       )}
       {fenceGeometry && (
-        <mesh ref={fenceMesh} geometry={fenceGeometry} castShadow receiveShadow raycast={() => null}>
+        <mesh
+          ref={fenceMesh}
+          geometry={fenceGeometry}
+          castShadow
+          receiveShadow
+          raycast={() => null}
+          userData={{ [HATCH_MARK]: null }}
+        >
           <SurfaceMaterial
             kind="cladding"
             color={room.fence?.color ?? FENCE_COLOR}
