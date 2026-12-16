@@ -9,6 +9,13 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.48.0] - 2026-12-16
+
+### Added
+
+- A room's floor and walls can be hatched by hand in a line drawing, from the room's new Hatching section in the editor.
+- The app's Settings tab shows how far it has got drawing the rooms for line drawing room cards, with a button to redraw them all.
+
 ## [1.47.0] - 2026-12-16
 
 ### Added
@@ -1109,7 +1116,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.47.0...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.0...HEAD
+[1.48.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.47.0...v1.48.0
 [1.47.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.46.0...v1.47.0
 [1.46.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.45.0...v1.46.0
 [1.45.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.44.0...v1.45.0
