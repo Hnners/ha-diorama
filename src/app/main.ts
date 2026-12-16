@@ -8,7 +8,7 @@ import { HomeConnection } from '#/app/connection.ts'
 import { openMoreInfo, updateMoreInfo } from '#/app/moreInfo.ts'
 import { defineShims } from '#/app/shims.ts'
 import { prepared } from '#/main.tsx'
-import { drawRoom } from '#/prerender/draw.tsx'
+import { drawRoom, NO_3D } from '#/prerender/draw.tsx'
 import { onRedrawAll, setDrawings, type RoomDrawing } from '#/prerender/progress.ts'
 import { backgroundOf } from '#/lib/background.ts'
 import type { CardConfig, HomeAssistant } from '#/types.ts'
@@ -144,6 +144,16 @@ async function redraw() {
       })
       if (!drawn) {
         mark(room, 'failed', reason)
+        // With no 3D views to be had, no other room can be drawn either.
+        if (reason === NO_3D) {
+          for (const r of shown) if (r.state === 'waiting') mark(r.id, 'failed', NO_3D)
+          void fetch('api/pictures/failed', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ room, reason }),
+          }).catch(() => {})
+          break
+        }
         // Written to the app's log as well, where it can be looked into.
         void fetch('api/pictures/failed', {
           method: 'POST',

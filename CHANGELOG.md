@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- Drawing rooms for line drawing room cards no longer wears out the browser's 3D views, and stops at once with a clear message when the browser will not start one.
+
 ## [1.48.2] - 2026-12-16
 
 ### Changed
