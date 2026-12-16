@@ -9,6 +9,8 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.48.1] - 2026-12-16
+
 ### Fixed
 
 - Rooms are now drawn for line drawing room cards while the editor or the Settings tab is open, where they failed before, and a room that fails says why.
@@ -1120,7 +1122,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.0...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.1...HEAD
+[1.48.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.0...v1.48.1
 [1.48.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.47.0...v1.48.0
 [1.47.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.46.0...v1.47.0
 [1.46.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.45.0...v1.46.0
