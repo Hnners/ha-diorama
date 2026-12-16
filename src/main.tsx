@@ -19,6 +19,9 @@ const CARD_TYPE = 'diorama-card'
 // One room of the house the S.I.M.S. app keeps, on a dashboard of its own.
 const ROOM_CARD_TYPE = 'sims-room-card'
 const ROOM_CARD_FULL = 'sims-room-card-full'
+// The whole house the app keeps, as its page shows it, without the editor.
+const HOUSE_CARD_TYPE = 'sims-house-card'
+const HOUSE_CARD_FULL = 'sims-house-card-full'
 const EDITOR_TYPE = `${CARD_TYPE}-editor`
 // The name the card had before it was renamed.
 const OLD_TYPE = 'floorplan-3d'
@@ -441,6 +444,59 @@ class SimsRoomCard extends ReactHost<RoomCardConfig> {
   }
 }
 
+// The whole house the S.I.M.S. app keeps, as the app's page shows it, turned
+// and zoomed the same way, with no editor over it.
+class SimsHouseCard extends ReactHost<RoomCardConfig> {
+  setConfig(config: RoomCardConfig) {
+    if (!config || typeof config !== 'object') throw new Error('The house card needs its settings')
+    this._config = config
+    this.render()
+  }
+
+  static getStubConfig(): Omit<RoomCardConfig, 'type'> {
+    return {}
+  }
+
+  static getConfigForm() {
+    return {
+      schema: [
+        { name: 'aspect_ratio', selector: { text: {} } },
+        {
+          name: 'style',
+          default: 'shaded',
+          selector: {
+            select: {
+              mode: 'list',
+              options: [
+                { value: 'shaded', label: 'Shaded, as in the app' },
+                { value: 'drawing', label: 'Line drawing' },
+              ],
+            },
+          },
+        },
+      ],
+      computeLabel: (field: { name: string }) =>
+        ({ aspect_ratio: 'Shape', style: 'Style' })[field.name as 'aspect_ratio' | 'style'],
+      computeHelper: (field: { name: string }) =>
+        field.name === 'aspect_ratio'
+          ? 'Width to height, like 16:9 or 4:3. Leave empty for the shape set in the app.'
+          : undefined,
+    }
+  }
+
+  getCardSize() {
+    return 6
+  }
+
+  getGridOptions() {
+    return { columns: 12, rows: 'auto' }
+  }
+
+  protected view() {
+    return <RoomCard hass={this._hass} config={this._config!} prepare={prepared} whole />
+  }
+}
+
 // How long the editor waits for a slider or a color to settle before telling
 // Home Assistant. Every change it is told of rebuilds the dialog's own copy
 // of the card, a second 3D view, so a drag that told it on every step drew
@@ -529,6 +585,8 @@ if (!customElements.get(EDITOR_TYPE)) customElements.define(EDITOR_TYPE, Diorama
 // too.
 if (!customElements.get(ROOM_CARD_FULL)) customElements.define(ROOM_CARD_FULL, class extends SimsRoomCard {})
 if (!customElements.get(ROOM_CARD_TYPE)) customElements.define(ROOM_CARD_TYPE, SimsRoomCard)
+if (!customElements.get(HOUSE_CARD_FULL)) customElements.define(HOUSE_CARD_FULL, class extends SimsHouseCard {})
+if (!customElements.get(HOUSE_CARD_TYPE)) customElements.define(HOUSE_CARD_TYPE, SimsHouseCard)
 // The names the card had before it was renamed, so a dashboard written then
 // still finds it. They are left out of the card picker.
 if (!customElements.get(OLD_TYPE)) customElements.define(OLD_TYPE, class extends DioramaCard {})
@@ -552,6 +610,14 @@ if (!window.customCards.some(card => card.type === ROOM_CARD_TYPE))
     type: ROOM_CARD_TYPE,
     name: 'S.I.M.S. room',
     description: 'One room of your S.I.M.S. house, from the view saved for it, with its devices live',
+    preview: false,
+  })
+
+if (!window.customCards.some(card => card.type === HOUSE_CARD_TYPE))
+  window.customCards.push({
+    type: HOUSE_CARD_TYPE,
+    name: 'S.I.M.S. house',
+    description: 'Your whole S.I.M.S. house as the app shows it, without the editor, with its devices live',
     preview: false,
   })
 

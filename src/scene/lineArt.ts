@@ -36,11 +36,17 @@ uniform float scale;
 // directions in red and its spacing in green, see hatch.ts.
 uniform sampler2D hatchBuffer;
 
+// How strong a hatch line's ink is next to an outline's: a finer pen, so
+// the edges still stand out over the hatching.
+const float HATCH_INK = 0.75;
+
 // How much of a hatch line covers the pixel at a place on the screen, for a
-// family of parallel lines that many pixels apart, turned that way.
+// family of parallel lines that many pixels apart, turned that way. A hatch
+// line is narrower than an outline: one of the screen's own pixels, which on
+// a sharp screen is half the outline's width.
 float hatch(const in vec2 at, const in vec2 across, const in float apart) {
   float d = abs(fract(dot(at, across) / apart + 0.5) - 0.5) * apart;
-  return 1.0 - smoothstep(0.35, 0.95, d);
+  return HATCH_INK * (1.0 - smoothstep(0.15, 0.6, d));
 }
 
 // Hatching set by hand: so many directions of line, none, upright, upright
@@ -137,7 +143,9 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
   float light = dot(inputColor.rgb, vec3(0.2126, 0.7152, 0.0722));
   float tone = pow(clamp(light, 0.0, 1.0), 1.0 / 2.2);
   vec4 set = texture2D(hatchBuffer, uv);
-  vec2 at = gl_FragCoord.xy / scale;
+  // From the middle of the screen's pixels, so a line falls on one of them
+  // rather than half on two.
+  vec2 at = (gl_FragCoord.xy - 0.5) / scale;
   line = max(
     line,
     set.a > 0.5 ? setHatching(at, set.r * MOST_LINES, set.g * WIDEST_SPACING) : hatching(at, tone)

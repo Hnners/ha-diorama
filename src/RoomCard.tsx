@@ -18,6 +18,12 @@ export type RoomCardConfig = {
   style?: 'shaded' | 'drawing'
 }
 
+// The key a card keeps its picture under: the room, or the whole house, with
+// its shape and style.
+export function posterKey(config: { room?: string; aspect_ratio?: string; style?: string }, whole = false) {
+  return `${whole ? '*house' : (config.room ?? '')}|${config.aspect_ratio ?? ''}${config.style === 'drawing' ? '|drawing' : ''}`
+}
+
 // The room a card names: by its id, or by its name in any case.
 export function roomNamed(house: CardConfig, asked: string | undefined): RoomConfig | undefined {
   if (!asked) return undefined
@@ -80,28 +86,32 @@ function Message({ title, text }: { title: string; text: string }) {
 // One room of the house the S.I.M.S. app keeps, on a dashboard of its own:
 // seen from the view saved for it in the editor, with a camera that stays
 // put, and every device in it shown as it is and pressed as in the app.
-// `prepare` puts a saved house into the shape the card draws.
+// `prepare` puts a saved house into the shape the card draws. With `whole`,
+// it is the house card instead: the whole house as the app shows it, turned
+// and zoomed as there, without the editor.
 export default function RoomCard({
   hass,
   config,
   prepare,
+  whole = false,
 }: {
   hass: HomeAssistant | null
   config: RoomCardConfig
   prepare: (house: CardConfig) => CardConfig
+  whole?: boolean
 }) {
   const [{ house, error }, setState] = useState<HouseState>({ house: null, error: null })
-  const { poster, live, onSnapshot, onReady } = usePoster(
-    `${config.room ?? ''}|${config.aspect_ratio ?? ''}${config.style === 'drawing' ? '|drawing' : ''}`,
-  )
+  const { poster, live, onSnapshot, onReady } = usePoster(posterKey(config, whole))
+  // The whole house comes for an empty room.
+  const asked = whole ? '' : (config.room ?? '')
   const ready = !!hass
   useEffect(() => {
     if (!ready || !hass) return
-    return watchHouse(hass, config.room ?? '', setState)
+    return watchHouse(hass, asked, setState)
     // Started once a connection is there, and again for another room;
     // newer connections are kept below.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, config.room])
+  }, [ready, asked])
   if (hass) keepHass(hass)
 
   const shown = useMemo(() => {
@@ -112,9 +122,16 @@ export default function RoomCard({
       return null
     }
   }, [house, prepare])
-  const room = shown ? roomNamed(shown, config.room) : undefined
+  const room = shown && !whole ? roomNamed(shown, config.room) : undefined
   const drawn = useMemo(() => {
-    if (!shown || !room) return null
+    if (!shown) return null
+    if (whole)
+      return {
+        ...shown,
+        drawing: config.style === 'drawing',
+        ...(config.aspect_ratio && { aspect_ratio: config.aspect_ratio, aspect_ratio_mobile: config.aspect_ratio }),
+      } as CardConfig
+    if (!room) return null
     // The house's own shape and side panel are for the app's page. The room
     // card has its own shape, and the room alone.
     const { aspect_ratio: _, aspect_ratio_mobile: __, side_panel: ___, ...rest } = shown
@@ -125,7 +142,7 @@ export default function RoomCard({
       drawing: config.style === 'drawing',
       ...(config.aspect_ratio && { aspect_ratio: config.aspect_ratio, aspect_ratio_mobile: config.aspect_ratio }),
     } as CardConfig
-  }, [shown, room, config.aspect_ratio, config.callouts, config.style])
+  }, [shown, room, whole, config.aspect_ratio, config.callouts, config.style])
 
   // Once the live view has started, it shows by a deadline whatever else
   // happens.
@@ -141,7 +158,7 @@ export default function RoomCard({
   if (!hass || (!house && !error)) return still || <Message title="S.I.M.S." text="Loading the house…" />
   if (error && !house) return <Message title="Could not reach the S.I.M.S. app" text={`Is it running? ${error}`} />
   if (!shown) return <Message title="The house could not be read" text="Open the S.I.M.S. app to check it." />
-  if (!room || !drawn)
+  if (!drawn)
     return (
       <Message
         title="No such room"
@@ -161,7 +178,7 @@ export default function RoomCard({
       </div>
       {!live && !poster && (
         <p className="font-sims pointer-events-none absolute inset-0 m-0 grid place-items-center text-xs opacity-70">
-          Loading the room…
+          {whole ? 'Loading the house…' : 'Loading the room…'}
         </p>
       )}
       {poster && (

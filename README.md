@@ -33,7 +33,7 @@ Each room can also go on a dashboard of its own, as a card that shows just that 
 1. In the editor, select the room, turn the 3D view to the angle you want and press **Use current view**.
 2. On any dashboard, add the **S.I.M.S. room** card and pick the room.
 
-The card shows the room from that angle and stays there: it does not turn, pan or zoom, which keeps it quick. Everything in the room still shows what it is doing and can be pressed, as in the app. Round the edge, a label for each device in the room is joined to it by a line and says how it stands, such as a light's power and brightness; press a label for the device's own dialog. In the card's settings, **Style** can also make the room a pen drawing: every edge a line, and each surface hatched more closely the darker its color. To set it by hand, a piece's **Hatching** section in the editor picks, for each of its colors, which lines to draw (upright, upright and diagonal, a crosshatch, or a crosshatch with upright lines) and how far apart. Changes made in the editor reach the card within half a minute.
+The card shows the room from that angle and stays there: it does not turn, pan or zoom, which keeps it quick. Everything in the room still shows what it is doing and can be pressed, as in the app. Round the edge, a label for each device in the room is joined to it by a line and says how it stands, such as a light's power and brightness; press a label for the device's own dialog. In the card's settings, **Style** can also make the room a pen drawing: every edge a line, and each surface hatched more closely the darker its color. To set it by hand, a piece's **Hatching** section in the editor picks, for each of its colors, which lines to draw (upright, upright and diagonal, a crosshatch, or a crosshatch with upright lines) and how far apart. The **Line drawing** button over the editor's 3D view shows the house drawn that way while you set it. Changes made in the editor reach the card within half a minute.
 
 Each card keeps a picture of its room in the browser and shows it the moment it opens, while the live view is built behind it, then fades over to the live view once that is ready. The picture is taken again every time, so it keeps up with the room.
 
@@ -48,6 +48,18 @@ callouts: true
 ```
 
 `room` is the room's name or its id. `aspect_ratio`, `style` (`shaded` or `drawing`) and `callouts` (on unless `false`) are optional.
+
+## House card
+
+The **S.I.M.S. house** card puts the whole house on a dashboard as the app shows it, without the editor: turn, zoom and press things just as in the app. It opens with the view saved in the editor, and like a room card it shows a picture from last time while the live view comes in.
+
+```yaml
+type: custom:sims-house-card
+aspect_ratio: '16:9'
+style: shaded
+```
+
+Both settings are optional. Without `aspect_ratio` the card takes the shape set in the app, and `style: drawing` draws the house as a line drawing.
 
 ## Install
 
