@@ -9,6 +9,15 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- A S.I.M.S. house card shows the whole house on a dashboard as the app does, without the editor.
+- A Line drawing button over the editor's 3D view shows the house as a line drawing, to see the hatching while setting it.
+
+### Changed
+
+- Hatch lines in a line drawing are finer and lighter than the outlines, so the edges stand out.
+
 ## [1.45.0] - 2026-12-16
 
 ### Added

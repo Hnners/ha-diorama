@@ -49,6 +49,7 @@ import {
   faCamera,
   faCheck,
   faEye,
+  faPenNib,
   faFloppyDisk,
   faTriangleExclamation,
   faXmark,
@@ -150,6 +151,8 @@ export default function Editor({ hass, config, onChange, onSave, startOpen, onCl
   // floor faint around it, and the preview shows it the way the card does
   // a room that is opened. It lets go when that room is gone or left.
   const [isolatedAsked, setIsolated] = useState<string | null>(null)
+  // The 3D view drawn as a line drawing, to see the hatching while setting it.
+  const [sketch, setSketch] = useState(false)
   const isolated = rooms.find(r => r.id === isolatedAsked && onFloor(r))?.id ?? null
   const onActive = (room: RoomConfig) => onFloor(room) && (!isolated || room.id === isolated)
   // A room being drawn belongs to the whole floor, so the floor comes back.
@@ -1623,6 +1626,13 @@ export default function Editor({ hass, config, onChange, onSave, startOpen, onCl
                         buttons in the corner, over the view. */}
                       <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
                         <PreviewButton
+                          icon={faPenNib}
+                          label="Line drawing"
+                          title="See the house as a line drawing, with its hatching, as a room card drawn that way shows it. Only here, nothing is saved."
+                          pressed={sketch}
+                          onClick={() => setSketch(on => !on)}
+                        />
+                        <PreviewButton
                           icon={faXmark}
                           label="Forget view"
                           title="Forget the saved view and go back to the one the card comes with, the whole plan framed"
@@ -1651,7 +1661,10 @@ export default function Editor({ hass, config, onChange, onSave, startOpen, onCl
                       </div>
                       <Scene
                         hass={home ?? hass}
-                        config={floorView({ ...config, rooms, devices, decorations, floors }, activeFloor)}
+                        config={floorView(
+                          { ...config, rooms, devices, decorations, floors, drawing: sketch },
+                          activeFloor,
+                        )}
                         floor={activeFloor}
                         focus={isolated}
                         sky={hour}
@@ -1795,6 +1808,7 @@ function PreviewButton({
   title,
   disabled,
   done,
+  pressed,
   onClick,
 }: {
   icon: IconDefinition
@@ -1803,6 +1817,8 @@ function PreviewButton({
   disabled?: boolean
   // For a moment after it did its thing, the button says so in green.
   done?: boolean
+  // A switch that is on.
+  pressed?: boolean
   onClick: () => void
 }) {
   return (
@@ -1810,10 +1826,12 @@ function PreviewButton({
       type="button"
       title={title}
       disabled={disabled}
+      aria-pressed={pressed}
       onClick={onClick}
       className={cn(
         'dio-floating border-line flex h-7 items-center gap-1.5 rounded-lg border-2 bg-(--card-background-color)/85 px-2.5 text-xs font-semibold text-(--primary-text-color) shadow-[0_2px_10px_-2px_rgba(0,0,0,0.25)] backdrop-blur-xl backdrop-saturate-150 transition-[background-color,transform] hover:bg-(--card-background-color)/95 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45',
         done && 'text-success',
+        pressed && 'border-(--primary-color) text-(--primary-color)',
       )}
     >
       <FontAwesomeIcon icon={icon} className="size-3" />
