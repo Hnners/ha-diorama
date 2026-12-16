@@ -11,6 +11,8 @@ Outside Home Assistant, for development:
   SIMS_DATA=./data uvicorn app.main:app --port 8099
 """
 import asyncio
+import base64
+import hashlib
 import gzip
 import json
 import logging
@@ -143,6 +145,130 @@ async def put_house(request: Request):
     return {"ok": True}
 
 
+# --------------------------------------------------------------- pre-drawn rooms
+
+# Each room drawn as its room card's line drawing, by the app's page whenever
+# the house is saved, for a room card to show at once without building the
+# room in 3D: the ink, a mask saying which piece stands where, and what the
+# card needs to know of the pieces. Each is kept with a digest of what the
+# room was drawn from, and counts as out of date once that has changed.
+PICTURES = DATA / "pictures"
+PICTURE_FILES = ("ink.png", "mask.png")
+
+
+def safe_id(room: str) -> str:
+    if not room or not all(c.isalnum() or c in "-_" for c in room) or len(room) > 80:
+        raise HTTPException(400, "Not a room id")
+    return room
+
+
+def room_digest(house: dict, room_id: str) -> str:
+    """What a room's pictures are drawn from: the rooms, for their walls, without the
+    views they open with; the room's own pieces, the doors and windows of the rest, and
+    the devices and imported models behind the room's pieces; and the house's settings."""
+
+    rooms = [{k: v for k, v in r.items() if k != "camera" or r.get("id") == room_id} for r in house.get("rooms") or []]
+    own = [d for d in house.get("decorations") or [] if d.get("room") == room_id]
+    ids = {d.get("id") for d in own}
+    shared = [
+        d for d in house.get("decorations") or []
+        if d.get("room") != room_id and any(w in str(d.get("kind", "")) for w in ("door", "window", "opening", "arch"))
+    ]
+    devices = [d for d in house.get("devices") or [] if ids & set(d.get("decorations") or [])]
+    used = {str(d.get("kind", ""))[len(MODEL_PREFIX):] for d in own}
+    models = {k: v for k, v in (house.get("models") or {}).items() if k in used}
+    settings = {k: v for k, v in house.items() if k not in ("rooms", "decorations", "devices", "models", "floors")}
+    floors = [{k: v for k, v in f.items() if k != "camera"} for f in house.get("floors") or []]
+    whole = {"rooms": rooms, "own": own, "shared": shared, "devices": devices, "models": models,
+             "settings": settings, "floors": floors, "drawn": 1}
+    return hashlib.sha1(json.dumps(whole, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def picture_meta(room_id: str):
+    try:
+        return json.loads((PICTURES / room_id / "meta.json").read_text())
+    except (OSError, ValueError):
+        return None
+
+
+@app.get("/api/pictures")
+async def pictures_status():
+    """The rooms whose pictures are missing or out of date, for the page to draw again."""
+    house = read_house() or {}
+    stale = []
+    for room in house.get("rooms") or []:
+        rid = str(room.get("id", ""))
+        meta = picture_meta(rid) if rid and all(c.isalnum() or c in "-_" for c in rid) else None
+        if not meta or meta.get("digest") != room_digest(house, rid):
+            stale.append(rid)
+    return {"stale": stale}
+
+
+@app.put("/api/pictures/{room}")
+async def put_pictures(room: str, request: Request):
+    """A room's pictures, drawn from the house as it was saved at `stamp`."""
+
+    room = safe_id(room)
+    body = await request.json()
+    try:
+        stamp = HOUSE.stat().st_mtime_ns
+    except OSError:
+        stamp = 0
+    if body.get("stamp") != stamp:
+        raise HTTPException(409, "The house has changed since")
+    house = read_house() or {}
+    if not any(r.get("id") == room for r in house.get("rooms") or []):
+        raise HTTPException(404, "No such room")
+    folder = PICTURES / room
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in PICTURE_FILES:
+        key = name.split(".")[0]
+        try:
+            data = base64.b64decode(body[key], validate=True)
+        except (KeyError, ValueError, TypeError):
+            raise HTTPException(400, f"No {key} picture")
+        if not data.startswith(b"\x89PNG"):
+            raise HTTPException(400, f"The {key} picture is not a PNG")
+        write_if_changed(folder / name, data)
+    meta = body.get("meta") or {}
+    meta["digest"] = room_digest(house, room)
+    meta["drawn"] = stamp
+    write_if_changed(folder / "meta.json", json.dumps(meta, separators=(",", ":")).encode())
+    return {"ok": True}
+
+
+@app.get("/api/pictures/room")
+async def get_picture_meta(room: str):
+    """A room's pictures' metadata, by the room's id or name as a room card names it, and
+    whether they are still what the room looks like."""
+    house = read_house() or {}
+    rooms = house.get("rooms") or []
+    lower = room.strip().lower()
+    found = next((r for r in rooms if r.get("id") == room), None) or next(
+        (r for r in rooms if str(r.get("name", "")).strip().lower() == lower), None
+    )
+    if found is None:
+        raise HTTPException(404, "No such room")
+    rid = safe_id(str(found.get("id", "")))
+    meta = picture_meta(rid)
+    if not meta:
+        raise HTTPException(404, "Not drawn yet")
+    return {**meta, "fresh": meta.get("digest") == room_digest(house, rid)}
+
+
+@app.get("/api/pictures/{room}/{name}")
+async def get_picture(room: str, name: str):
+    room = safe_id(room)
+    if name not in PICTURE_FILES:
+        raise HTTPException(404, "No such picture")
+    path = PICTURES / room / name
+    if not path.exists():
+        raise HTTPException(404, "Not drawn yet")
+    # Kept by the browser, and asked after again each time, which costs little
+    # when it has not changed.
+    return FileResponse(path, media_type="image/png", headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/api/house/stamp")
 async def house_stamp():
     """When the house was last saved, for the room cards to tell whether to fetch it again."""
@@ -235,6 +361,7 @@ async def websocket_proxy(client: WebSocket):
 # house through ingress as the signed-in user.
 CARD = WWW / "sims-card.js"
 CARD_FULL = WWW / "sims-card-full.js"
+CARD_FLAT = WWW / "sims-card-flat.js"
 HA_CONFIG = Path("/homeassistant")
 CARD_DIR = HA_CONFIG / "www" / "sims"
 CARD_URL = "/local/sims/sims-card.js"
@@ -269,10 +396,15 @@ def place_card(head: str):
     compressed copy beside it, which Home Assistant sends to any browser that takes it."""
     CARD_DIR.mkdir(parents=True, exist_ok=True)
     write_if_changed(CARD_DIR / "sims-card.js", (head + CARD.read_text(encoding="utf-8")).encode("utf-8"))
-    if CARD_FULL.exists():
-        full = CARD_FULL.read_bytes()
-        if write_if_changed(CARD_DIR / "sims-card-full.js", full) or not (CARD_DIR / "sims-card-full.js.gz").exists():
-            write_if_changed(CARD_DIR / "sims-card-full.js.gz", gzip.compress(full, compresslevel=9, mtime=0))
+    # The full card, and the pre-drawn one a room card drawn as a line drawing takes.
+    for source in (CARD_FULL, CARD_FLAT):
+        if not source.exists():
+            continue
+        data = source.read_bytes()
+        target = CARD_DIR / source.name
+        packed = CARD_DIR / f"{source.name}.gz"
+        if write_if_changed(target, data) or not packed.exists():
+            write_if_changed(packed, gzip.compress(data, compresslevel=9, mtime=0))
 
 
 async def register_resource(url: str):

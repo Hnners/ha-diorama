@@ -1,3 +1,4 @@
+import type { RootState } from '@react-three/fiber'
 import { Drawing } from '#/scene/hatch.ts'
 import { lean as isLean, useDevSettings } from '#/lib/devSettings.ts'
 import {
@@ -88,6 +89,10 @@ type Props = {
   // when it has, picture or not.
   onSnapshot?: (picture: Blob) => void
   onReady?: () => void
+  // In place of the picture, handed the view in the tick it is drawn once it
+  // has come in, to take apart for a pre-drawn card, see layers.ts. The
+  // drawing is then left without fills.
+  take?: (three: RootState) => void
   // Devices to say where on the card they show, by their entity, with the
   // pieces that stand for them.
   anchorDevices?: { entity: string; pieces: string[] }[]
@@ -118,6 +123,7 @@ export default function Scene({
   fpsTicks,
   onSnapshot,
   onReady,
+  take,
   anchorDevices,
   onAnchors,
   stairs,
@@ -174,7 +180,8 @@ export default function Scene({
         frameloop={paused || !warm ? 'never' : 'demand'}
         // Up to twice the screen's pixels for sharp edges, or just the screen's
         // own on a device set to lower quality.
-        dpr={leanMode ? 1 : [1, 2]}
+        // Taken apart for a pre-drawn card, always at a sharp screen's density.
+        dpr={take ? 2 : leanMode ? 1 : [1, 2]}
         // The frame is finished from a buffer and smoothed there, so the
         // screen's own smoothing would only cost.
         gl={{ alpha: true, antialias: false }}
@@ -200,7 +207,9 @@ export default function Scene({
               >
                 <Warmup ready={warm} onReady={() => setWarm(true)} />
                 {anchorDevices && onAnchors && <DeviceAnchors devices={anchorDevices} onAnchors={onAnchors} />}
-                {onSnapshot && <Snapshot onShot={onSnapshot} onReady={onReady ?? (() => {})} />}
+                {(onSnapshot || take) && (
+                  <Snapshot onShot={onSnapshot ?? (() => {})} onReady={onReady ?? (() => {})} take={take} />
+                )}
                 <Sky
                   hass={hass}
                   rooms={rooms}
@@ -254,7 +263,7 @@ export default function Scene({
                 {/* The frame is finished from a buffer: shaded where things meet,
           tone mapped, softly darkened at the corners, and in the editor with
           the picked thing outlined. */}
-                <Effects selected={selected} focus={focus} drawing={config.drawing === true} />
+                <Effects selected={selected} focus={focus} drawing={config.drawing === true} fills={!take} />
                 {rooms.map((room, i) => (
                   <Room
                     key={room.id}

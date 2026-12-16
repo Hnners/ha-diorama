@@ -1,4 +1,5 @@
-import { Hatches } from '#/scene/hatch.ts'
+import { Drawing, Hatches } from '#/scene/hatch.ts'
+import { FILL_MARK, fillOf } from '#/scene/fill.ts'
 import type { Hatching } from '#/types.ts'
 import { inWall, WallClearance, WallInset } from '#/scene/walls.ts'
 import type { Between } from '#/decoration/between.ts'
@@ -28,7 +29,7 @@ import { sameState, type ItemState } from '#/scene/decor/state.ts'
 import type { DecorationKind } from '#/decoration/catalog.ts'
 import { memo, useContext, useLayoutEffect, useMemo, type ReactNode } from 'react'
 import type { DecorationConfig, RoomConfig } from '#/types.ts'
-import { MathUtils } from 'three'
+import { Color, MathUtils, SRGBColorSpace } from 'three'
 import { useEased } from '#/scene/decor/ease.ts'
 import { pressedState, usePressed } from '#/scene/decor/pressed.ts'
 import { Faded, type Fade } from '#/scene/decor/fade.tsx'
@@ -140,6 +141,12 @@ const KIND_MODELS: Record<string, FamilyModel> = {
 // The models that read the rest of the plan, not just the piece they stand
 // on: the vacuum finds its way round everything on the floor, and a counter
 // cuts holes for the sinks standing on it.
+// A light's tint, which three keeps in linear, as the sRGB a color is chosen in.
+function srgbOf(lit: [number, number, number]): [number, number, number] {
+  const c = new Color().setRGB(lit[0], lit[1], lit[2]).getRGB({ r: 0, g: 0, b: 0 }, SRGBColorSpace)
+  return [c.r, c.g, c.b]
+}
+
 const READS_PLAN = new Set(['vacuum_robot', 'kitchen_counter'])
 
 // Places one decoration item in the scene. Wall and ceiling items are lifted
@@ -192,6 +199,14 @@ function DecorationModel({
       out.set(colorValue(kind, item.colors, slot, item.variant).toLowerCase(), hatching)
     return out
   }, [kind, item.hatching, item.colors, item.variant])
+  // What it is filled with in a line drawing while it is on.
+  const drawing = useContext(Drawing)
+  const lit = state?.glow
+  const fillHex =
+    drawing && kind
+      ? fillOf(item.drawing_fill, kind.expresses.includes('color'), state?.on ?? false, lit && srgbOf(lit))
+      : null
+  const fill = useMemo(() => (fillHex ? new Color(fillHex) : undefined), [fillHex])
   if (!kind) return null
   const Model = KIND_MODELS[kind.id] ?? FAMILY_MODELS[kind.family]
   if (!Model) return null
@@ -231,6 +246,8 @@ function DecorationModel({
         // when a high piece may turn see-through.
         floor: floor ?? elevationOf(room),
         ...(between && { rooms: between.rooms, between }),
+        // Its fill in a line drawing, for the drawing's fill picture, see hatch.ts.
+        [FILL_MARK]: fill,
       }}
       {...interactive}
       onPointerDown={e => {

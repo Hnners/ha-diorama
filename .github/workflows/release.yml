@@ -68,8 +68,10 @@ jobs:
           # Assistant's www folder and adds to the dashboards' resources.
           pnpm build
           pnpm build:loader
+          pnpm build:flat
           cp dist/card.js sims/app/www/sims-card-full.js
           cp dist/loader/sims-card.js sims/app/www/sims-card.js
+          cp dist/flat/sims-card-flat.js sims/app/www/sims-card-flat.js
           sed -i "s/^version: .*/version: \"${{ steps.bump.outputs.version }}\"/" sims/config.yaml
           cp CHANGELOG.md sims/CHANGELOG.md
 

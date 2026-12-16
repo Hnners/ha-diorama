@@ -82,7 +82,15 @@ async function ensureSession(hass: HomeAssistant) {
   document.cookie = `ingress_session=${session};path=/api/hassio_ingress/;SameSite=Strict${secure}`
 }
 
-async function fromApp<T>(hass: HomeAssistant, path: string): Promise<T> {
+// The address of something the app serves, with a session for it in place,
+// for a picture to be loaded from it directly.
+export async function appAddress(hass: HomeAssistant, path: string): Promise<string> {
+  const base = await ingressOf(hass)
+  await ensureSession(hass)
+  return base + path
+}
+
+export async function fromApp<T>(hass: HomeAssistant, path: string): Promise<T> {
   const base = await ingressOf(hass)
   await ensureSession(hass)
   let r = await fetch(base + path, { credentials: 'same-origin', cache: 'no-store' })

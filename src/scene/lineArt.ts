@@ -35,6 +35,9 @@ uniform float scale;
 // The hatching set by hand for the color here, if it is: its line
 // directions in red and its spacing in green, see hatch.ts.
 uniform sampler2D hatchBuffer;
+// The color a piece that is on is filled with, behind its hatching, where
+// it is; see fill.ts.
+uniform sampler2D fillBuffer;
 
 // How strong a hatch line's ink is next to an outline's: a finer pen, so
 // the edges still stand out over the hatching.
@@ -150,7 +153,13 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
     line,
     set.a > 0.5 ? setHatching(at, set.r * MOST_LINES, set.g * WIDEST_SPACING) : hatching(at, tone)
   );
-  // What glows is tinted with its light, on the paper, unhatched.
+  // A piece that is on and has a fill is that color behind its lines.
+  vec4 fill = texture2D(fillBuffer, uv);
+  if (fill.a > 0.5) {
+    outputColor = vec4(mix(fill.rgb, ink, line), 1.0);
+    return;
+  }
+  // What else glows is tinted with its light, on the paper, unhatched.
   float brightest = max(max(inputColor.r, inputColor.g), inputColor.b);
   float glow = smoothstep(1.2, 3.0, brightest);
   vec3 page = mix(paper, mix(paper, inputColor.rgb / max(brightest, 1e-3), 0.5), glow);
@@ -165,6 +174,7 @@ export class LineArtEffect extends Effect {
   constructor(
     camera: Camera,
     hatches: Texture,
+    fills: Texture,
     { ink = '#161616', paper = '#fbfbf9', thickness = 1, turn = 0.06, gap = 0.015 } = {},
   ) {
     super('LineArtEffect', fragment, {
@@ -179,6 +189,7 @@ export class LineArtEffect extends Effect {
         ['gap', new Uniform(gap)],
         ['scale', new Uniform(1)],
         ['hatchBuffer', new Uniform(hatches)],
+        ['fillBuffer', new Uniform(fills)],
       ]),
     })
     this.camera = camera

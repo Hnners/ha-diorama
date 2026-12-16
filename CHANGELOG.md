@@ -9,6 +9,14 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- In a line drawing, a piece that is on can be filled with a color behind its lines: a light's own color or one you choose, set with the new Fill when on setting.
+
+### Changed
+
+- A room card drawn as a line drawing now opens at once from a drawing the app keeps of the room, with what is on colored in and lights glowing, instead of building the room in 3D.
+
 ## [1.46.0] - 2026-12-16
 
 ### Added

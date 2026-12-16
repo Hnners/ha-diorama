@@ -199,7 +199,82 @@ function run(id: string, to: number) {
 element.style.cssText = 'display:block;width:100vw;height:100vh'
 element.setConfig(config)
 element.hass = hass()
-document.body.appendChild(element)
+// `layers=<room>` draws the room as the pre-drawn card's pictures and shows
+// them, on the house's own background, in place of the card.
+const layersOf = params.get('layers')
+if (layersOf) {
+  const { drawRoom } = await import('#/prerender/draw.tsx')
+  const { prepared } = await import('#/main.tsx')
+  const drawn = await drawRoom(hass(), prepared(config), layersOf)
+  const show = (blob: Blob, label: string) => {
+    const figure = document.createElement('figure')
+    figure.style.cssText = 'margin:8px;color:#ccc;font:12px system-ui'
+    figure.innerHTML = `<figcaption>${label}</figcaption>`
+    const img = document.createElement('img')
+    img.src = URL.createObjectURL(blob)
+    img.style.cssText = 'width:960px;background:#888;image-rendering:pixelated'
+    figure.append(img)
+    document.body.append(figure)
+  }
+  if (drawn) {
+    show(drawn.ink, `ink ${drawn.ink.size} bytes`)
+    show(drawn.mask, `mask ${drawn.mask.size} bytes`)
+    const pre = document.createElement('pre')
+    pre.style.cssText = 'color:#ccc;font:11px monospace;margin:8px'
+    pre.textContent = JSON.stringify(drawn.meta, null, 1)
+    document.body.append(pre)
+  }
+} else if (params.get('flat')) {
+  // `flat=<room>` draws the room's pictures, then shows them as the
+  // pre-drawn room card does, with presses switching the demo's devices.
+  const { drawRoom } = await import('#/prerender/draw.tsx')
+  const { prepared } = await import('#/main.tsx')
+  const { default: FlatRoom } = await import('#/flat/FlatRoom.tsx')
+  const { default: styles } = await import('#/flat/flat.css?inline')
+  const { createRoot } = await import('react-dom/client')
+  const drawn = await drawRoom(hass(), prepared(config), params.get('flat')!)
+  if (drawn) {
+    const image = await createImageBitmap(drawn.mask)
+    const read = document.createElement('canvas')
+    read.width = image.width
+    read.height = image.height
+    const ctx = read.getContext('2d')!
+    ctx.drawImage(image, 0, 0)
+    const mask = ctx.getImageData(0, 0, image.width, image.height)
+    const ink = URL.createObjectURL(drawn.ink)
+    const holder = document.createElement('div')
+    holder.style.cssText = `display:block;width:${params.get('width') ?? '1000'}px;margin:20px auto`
+    const shadow = holder.attachShadow({ mode: 'open' })
+    const style = document.createElement('style')
+    style.textContent = styles
+    const mount = document.createElement('div')
+    shadow.append(style, mount)
+    document.body.append(holder)
+    const root = createRoot(mount)
+    const show = () =>
+      root.render(
+        <FlatRoom
+          hass={flatHass()}
+          meta={drawn.meta}
+          ink={ink}
+          mask={mask}
+          aspect={params.get('aspect') ?? undefined}
+          callouts
+          host={() => holder}
+        />,
+      )
+    const flatHass = (): HomeAssistant => ({
+      ...hass(),
+      callService: (_domain, _service, data) => {
+        const id = data?.entity_id
+        if (typeof id === 'string' && states[id]) flip(states[id])
+        setTimeout(show, 300)
+        return Promise.resolve()
+      },
+    })
+    show()
+  }
+} else document.body.appendChild(element)
 
 // Moves the person, and the room's presence with them, to a room or out.
 if (follow) {

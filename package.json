@@ -15,7 +15,8 @@
     "release": "node scripts/release.ts",
     "build:app": "vite build --config vite.app.config.ts",
     "dev:app": "vite --config vite.app.config.ts",
-    "build:loader": "vite build -c vite.loader.config.ts"
+    "build:loader": "vite build -c vite.loader.config.ts",
+    "build:flat": "vite build -c vite.flat.config.ts"
   },
   "imports": {
     "#/*": "./src/*"
@@ -57,6 +58,7 @@
     "@vitejs/plugin-react": "^6.1.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "oxlint": "^1.81.0",
+    "preact": "^11.3.0",
     "prettier": "^3.9.8",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "~6.0.2",

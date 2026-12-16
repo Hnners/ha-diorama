@@ -366,6 +366,8 @@ Home Assistant and the browser cache resources aggressively. After a rebuild, ha
 - `pnpm dev`: Vite dev server with live reload, see above
 - `pnpm build`: typecheck and build `dist/card.js` once
 - `pnpm watch`: rebuild `dist/card.js` on change
+- `pnpm build:loader`: build `dist/loader/sims-card.js`, the few kilobytes Home Assistant loads with every dashboard, which shows a room card's last picture and fetches the card it needs
+- `pnpm build:flat`: build `dist/flat/sims-card-flat.js`, the pre-drawn room card for the line drawing style, with Preact in place of React and no three.js. It draws from the pictures the app's page makes of each room after a save (`src/prerender`, `src/scene/layers.ts`). On the dev page, `?layers=living` shows a room's pictures and `?flat=living` the card drawn from them
 - `pnpm lint`: run oxlint
 - `pnpm showroom`: write `showroom.yaml`, a complete card with every decoration and each of its styles at their defaults, to paste into a dashboard
 - `pnpm demoflat`: write `demoflat.yaml`, the small furnished flat the README screenshots show, to paste into a dashboard, and `ha-demo/config/diorama.yaml`, the same flat as the dashboard of the demo Home Assistant. Its plan lives in `scripts/demoflat.plan.ts`

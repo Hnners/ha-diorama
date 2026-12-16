@@ -64,6 +64,9 @@ function staticIds(config: CardConfig, keep?: ReadonlySet<string>) {
   const ids = new Set<string>()
   for (const item of items) {
     if (bound.has(item.id) || keep?.has(item.id) || coming.has(item.id)) continue
+    // A piece left in a state of its own may be filled in a line drawing,
+    // which goes by its own meshes, as does a pre-drawn card's mask.
+    if (config.drawing && item.rest) continue
     const kind = decorationKind(item.kind)
     if (!kind || LIVE_KINDS.has(kind.id)) continue
     // A piece in a wall between two rooms stays its own, so it can stay

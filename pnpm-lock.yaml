@@ -111,6 +111,9 @@ importers:
       oxlint:
         specifier: ^1.81.0
         version: 1.83.0
+      preact:
+        specifier: ^11.3.0
+        version: 11.3.0
       prettier:
         specifier: ^3.9.8
         version: 3.9.8
@@ -1121,6 +1124,14 @@ packages:
 
   potpack@1.0.2:
     resolution: {integrity: sha512-choctRBIV9EMT9WGAZHn3V7t0Z2pMQyl0EZE6pFc/6ml3ssw7Dlf/oAOvFwjm1HVsqfQN8GfeFyJ+d8tRzqueQ==}
+
+  preact@11.3.0:
+    resolution: {integrity: sha512-wVrk8JgYg6prRFvdGssPI+ZDFNKc5sAlihtovQ/9ZiLYgqctQMGCzlXuPUeYuAO7WwjTPLhvsrD+xMrHZqdKfg==}
+    peerDependencies:
+      preact-render-to-string: '>=6.7.0'
+    peerDependenciesMeta:
+      preact-render-to-string:
+        optional: true
 
   prettier-plugin-tailwindcss@0.8.1:
     resolution: {integrity: sha512-iaFMYqDsE4ffdDkn5qup0j5f2aCEBFZrdrZnvu9QKTlWx/iGPeQ4HHu7b7fCPMxeo9nwQBiOAh2nSypdFYWJkw==}
@@ -2204,6 +2215,8 @@ snapshots:
       three: 0.186.0
 
   potpack@1.0.2: {}
+
+  preact@11.3.0: {}
 
   prettier-plugin-tailwindcss@0.8.1(prettier@3.9.8):
     dependencies:

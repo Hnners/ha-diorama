@@ -42,11 +42,23 @@ type FullClass = CustomElementConstructor & {
 // The full card sits beside this file, at the same version. Its address is
 // made from this file's own by hand, as the bundler would take the usual
 // URL pattern for one of its own assets.
-function fullAddress() {
+function addressOf(file: string) {
   const here = new URL(import.meta.url)
-  here.pathname = here.pathname.replace(/[^/]*$/, 'sims-card-full.js')
+  here.pathname = here.pathname.replace(/[^/]*$/, file)
   return here.href
 }
+const fullAddress = () => addressOf('sims-card-full.js')
+
+// A room card drawn as a line drawing comes from the room's pictures, with
+// no 3D to build, see src/flat. It hands over to the full card itself for a
+// room that has no pictures yet.
+const FLAT = 'sims-room-card-flat'
+let flat: Promise<unknown> | null = null
+function loadFlat(): Promise<unknown> {
+  flat ??= import(/* @vite-ignore */ addressOf('sims-card-flat.js')).then(() => customElements.whenDefined(FLAT))
+  return flat
+}
+const drawnFlat = (kind: Kind, config: Config | null) => !kind.whole && config?.style === 'drawing'
 
 let full: Promise<unknown> | null = null
 function loadFull(kind: Kind): Promise<FullClass> {
@@ -82,7 +94,7 @@ abstract class CardShell extends HTMLElement {
   connectedCallback() {
     this.style.display = 'block'
     this.style.position = 'relative'
-    void loadFull(this.kind).then(() => this.handOver())
+    void (drawnFlat(this.kind, this.config) ? loadFlat() : loadFull(this.kind)).then(() => this.handOver())
   }
 
   private async showPicture() {
@@ -103,7 +115,7 @@ abstract class CardShell extends HTMLElement {
 
   private handOver() {
     if (this.inner || !this.config) return
-    const inner = document.createElement(this.kind.full) as FullCard
+    const inner = document.createElement(drawnFlat(this.kind, this.config) ? FLAT : this.kind.full) as FullCard
     inner.setConfig(this.config)
     if (this.connection) inner.hass = this.connection
     this.inner = inner

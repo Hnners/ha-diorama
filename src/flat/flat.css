@@ -1,0 +1,12 @@
+/* The pre-drawn room card's styles: only the classes it and its labels use. */
+@import 'tailwindcss' source(none);
+@source './';
+@source '../Callouts.tsx';
+
+@theme {
+  --font-sims: Barlow, system-ui, sans-serif;
+}
+
+:host {
+  display: block;
+}

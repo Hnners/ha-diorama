@@ -1,3 +1,4 @@
+import type { RootState } from '@react-three/fiber'
 import Callouts from '#/Callouts.tsx'
 import type { Anchors } from '#/scene/anchors.tsx'
 import { entityName } from '#/devices/catalog.ts'
@@ -45,6 +46,8 @@ type Props = {
   onSnapshot?: (picture: Blob) => void
   // Told once the view has finished coming in, picture or not.
   onReady?: () => void
+  // Handed the view to take apart for a pre-drawn card, see layers.ts.
+  take?: (three: RootState) => void
 }
 
 // Whether the camera stands in a view, give or take the rounding a view is
@@ -58,7 +61,7 @@ const sameView = (a: CameraView, b: CameraView) =>
 // and to fade in again after, in milliseconds.
 const FLOOR_FADE_MS = 180
 
-export default function Card({ hass, config, panel = false, preview = false, onSnapshot, onReady }: Props) {
+export default function Card({ hass, config, panel = false, preview = false, onSnapshot, onReady, take }: Props) {
   const hasRooms = (config.rooms?.length ?? 0) > 0
   // Hidden under the fullscreen editor, so it holds its last frame.
   const paused = useEditorOpen()
@@ -357,6 +360,7 @@ export default function Card({ hass, config, panel = false, preview = false, onS
                   fpsTicks={fps ? fpsTicks : undefined}
                   onSnapshot={onSnapshot}
                   onReady={onReady}
+                  take={take}
                   anchorDevices={calloutDevices}
                   onAnchors={calloutDevices ? setAnchors : undefined}
                 />
