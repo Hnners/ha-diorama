@@ -69,6 +69,9 @@ if (params.has('sun') && Number.isFinite(sun)) {
 // inside Home Assistant, so the page draws the diorama on its own.
 const { side_panel: _, ...flat } = DEMO_FLAT
 const config: CardConfig = { ...flat, aspect_ratio: `${innerWidth} / ${innerHeight}` }
+// `house=/some/file.json` swaps the demo flat for a house saved elsewhere.
+const housePath = params.get('house')
+if (housePath) Object.assign(config, await (await fetch(`/@fs${housePath}`)).json())
 const camera = params.get('camera')?.split(',').map(Number)
 if (camera?.length === 6) {
   config.camera = { position: [camera[0], camera[1], camera[2]], target: [camera[3], camera[4], camera[5]] }

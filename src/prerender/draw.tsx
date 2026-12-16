@@ -107,7 +107,9 @@ export async function drawRoom(hass: HomeAssistant, house: CardConfig, roomId: s
   }
 
   const host = document.createElement(TAG) as PrerenderHost & { hass: HomeAssistant }
-  host.style.cssText = `position:fixed;left:-${FLAT_WIDTH * 2}px;top:0;width:${FLAT_WIDTH}px;pointer-events:none`
+  // On the screen, where a browser lays out and draws everything, but not
+  // to be seen: wholly see-through and behind the page.
+  host.style.cssText = `position:fixed;left:0;top:0;width:${FLAT_WIDTH}px;opacity:0;pointer-events:none;z-index:-1`
   // Anything that goes wrong on the page while it draws, to say why it failed.
   const seen: string[] = []
   const heard = (e: ErrorEvent | PromiseRejectionEvent) => {
@@ -116,10 +118,32 @@ export async function drawRoom(hass: HomeAssistant, house: CardConfig, roomId: s
   }
   window.addEventListener('error', heard)
   window.addEventListener('unhandledrejection', heard)
+  // And what is said to the console, where three and React report trouble.
+  const said = { error: console.error, warn: console.warn }
+  console.error = (...args: unknown[]) => {
+    seen.push(`error: ${args.map(String).join(' ').slice(0, 300)}`)
+    said.error(...args)
+  }
+  console.warn = (...args: unknown[]) => {
+    seen.push(`warn: ${args.map(String).join(' ').slice(0, 300)}`)
+    said.warn(...args)
+  }
   const stateOf = (el: HTMLElement) => {
     const canvas = el.shadowRoot?.querySelector('canvas')
-    const parts = [canvas ? `view ${canvas.width}x${canvas.height}` : 'no view', `${el.clientWidth}px wide`]
-    if (seen.length) parts.push(`errors: ${seen.slice(0, 3).join(' | ')}`)
+    // The size of each box down to the view, to tell where it lost its size.
+    const boxes: string[] = []
+    let at: Element | null | undefined = el.shadowRoot?.querySelector('div')
+    while (at && boxes.length < 12) {
+      boxes.push(`${at.tagName.toLowerCase()} ${at.clientWidth}x${at.clientHeight}`)
+      at = at.firstElementChild?.tagName === 'STYLE' ? at.firstElementChild.nextElementSibling : at.firstElementChild
+    }
+    const parts = [
+      canvas ? `view ${canvas.width}x${canvas.height}` : 'no view',
+      `${el.clientWidth}px wide`,
+      `page ${document.visibilityState}`,
+      `boxes: ${boxes.join(' > ')}`,
+    ]
+    if (seen.length) parts.push(`said: ${seen.slice(0, 6).join(' | ')}`)
     return parts.join(', ')
   }
   let layers: Layers
@@ -160,6 +184,8 @@ export async function drawRoom(hass: HomeAssistant, house: CardConfig, roomId: s
     host.remove()
     window.removeEventListener('error', heard)
     window.removeEventListener('unhandledrejection', heard)
+    console.error = said.error
+    console.warn = said.warn
   }
 
   const pieces: FlatPiece[] = numbered.flatMap((d, i) => {
