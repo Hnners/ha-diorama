@@ -938,7 +938,9 @@ function RoomDrawingsSection() {
             {done} of {rooms.length} rooms drawn
             {failed > 0 && <span className="text-label-2"> · {failed} failed</span>}
           </span>
-          <span className="text-label-2 text-xs">{busy ? 'Drawing…' : 'Up to date'}</span>
+          <span className="text-label-2 text-xs">
+            {busy ? 'Drawing…' : rooms.some(r => r.state === 'waiting') ? 'Starting soon' : 'Up to date'}
+          </span>
         </div>
         <div
           className="bg-fill-stronger h-2 w-full overflow-hidden rounded-full"
@@ -954,8 +956,13 @@ function RoomDrawingsSection() {
         </div>
         <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[13px]">
           {rooms.map(room => (
-            <li key={room.id} className="flex items-center justify-between gap-3">
-              <span className="truncate">{room.name}</span>
+            <li key={room.id} className="flex items-center justify-between gap-3" title={room.reason}>
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate">{room.name}</span>
+                {room.state === 'failed' && room.reason && (
+                  <span className="text-label-2 truncate text-[11px]">{room.reason}</span>
+                )}
+              </span>
               <span
                 className={cn(
                   'shrink-0 text-xs',

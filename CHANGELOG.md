@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- Rooms are now drawn for line drawing room cards while the editor or the Settings tab is open, where they failed before, and a room that fails says why.
+
 ## [1.48.0] - 2026-12-16
 
 ### Added

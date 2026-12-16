@@ -81,9 +81,9 @@ function tell(rooms: RoomDrawing[], busy: boolean) {
   shown = rooms
   setDrawings({ rooms, busy })
 }
-function mark(id: string, state: RoomDrawing['state']) {
+function mark(id: string, state: RoomDrawing['state'], reason?: string) {
   tell(
-    shown.map(r => (r.id === id ? { ...r, state } : r)),
+    shown.map(r => (r.id === id ? { ...r, state, reason } : r)),
     true,
   )
 }
@@ -135,9 +135,13 @@ async function redraw() {
     for (const room of stale) {
       if (again) break
       mark(room, 'drawing')
-      const drawn = await drawRoom(hass, ready, room).catch(() => null)
+      let reason = 'The room is no longer in the house'
+      const drawn = await drawRoom(hass, ready, room).catch((error: unknown) => {
+        reason = error instanceof Error ? error.message : String(error)
+        return null
+      })
       if (!drawn) {
-        mark(room, 'failed')
+        mark(room, 'failed', reason)
         continue
       }
       const r = await fetch(`api/pictures/${encodeURIComponent(room)}`, {
@@ -156,7 +160,7 @@ async function redraw() {
         again = true
         break
       }
-      mark(room, r.ok ? 'drawn' : 'failed')
+      mark(room, r.ok ? 'drawn' : 'failed', r.ok ? undefined : `The app refused the pictures (${r.status})`)
     }
   } catch {
     // Tried again on the next save.

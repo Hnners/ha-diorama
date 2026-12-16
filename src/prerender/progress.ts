@@ -5,7 +5,13 @@ import { useSyncExternalStore } from 'react'
 // room to be drawn again. Only the app's own page draws, so elsewhere, in a
 // dashboard's card settings, there is nothing here and nothing is shown.
 
-export type RoomDrawing = { id: string; name: string; state: 'drawn' | 'waiting' | 'drawing' | 'failed' }
+export type RoomDrawing = {
+  id: string
+  name: string
+  state: 'drawn' | 'waiting' | 'drawing' | 'failed'
+  // What went wrong, for one that failed.
+  reason?: string
+}
 export type Drawings = { rooms: RoomDrawing[]; busy: boolean }
 
 let current: Drawings | null = null

@@ -63,8 +63,11 @@ const FLOOR_FADE_MS = 180
 
 export default function Card({ hass, config, panel = false, preview = false, onSnapshot, onReady, take }: Props) {
   const hasRooms = (config.rooms?.length ?? 0) > 0
-  // Hidden under the fullscreen editor, so it holds its last frame.
-  const paused = useEditorOpen()
+  // Hidden under the fullscreen editor, so it holds its last frame. One
+  // being taken apart for a pre-drawn card is drawn while the editor is
+  // open, which is when the house changes.
+  const editorOpen = useEditorOpen()
+  const paused = editorOpen && !take
   const camera = useRef<CameraHandle | null>(null)
   // Whether the camera has left the view the card opened with. While it
   // has, a click on nothing takes it back.

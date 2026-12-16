@@ -225,6 +225,8 @@ element.hass = hass()
 // them, on the house's own background, in place of the card.
 const layersOf = params.get('layers')
 if (layersOf) {
+  // `editoropen` draws as the app's page does, with the editor open.
+  if (params.has('editoropen')) (await import('#/lib/editorOpen.ts')).holdEditorOpen()
   const { drawRoom } = await import('#/prerender/draw.tsx')
   const { prepared } = await import('#/main.tsx')
   const drawn = await drawRoom(hass(), prepared(config), layersOf)
