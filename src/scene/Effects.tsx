@@ -7,7 +7,7 @@ import { FOCUS_FADE_S } from '#/constants.ts'
 import { redrawShadows, showOnly } from '#/scene/focus.ts'
 import { markDrawn } from '#/scene/snapshot.tsx'
 import { FILL_MARK } from '#/scene/fill.ts'
-import { fillPaint, hatchPaint, PaintPass } from '#/scene/hatch.ts'
+import { fillPaint, HATCH_MARK, hatchPaint, PaintPass } from '#/scene/hatch.ts'
 import { LineArtEffect } from '#/scene/lineArt.ts'
 import { setComposed } from '#/scene/warm.ts'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -132,7 +132,7 @@ export default function Effects({ selected, focus = null, drawing = false, fills
     if (drawing) {
       // The colors hatched by hand, and the fills of what is on, drawn first
       // for the drawing to read.
-      const hatches = new PaintPass(scene, camera, hatchPaint)
+      const hatches = new PaintPass(scene, camera, hatchPaint, HATCH_MARK)
       const filled = new PaintPass(scene, camera, fills ? fillPaint : () => null, FILL_MARK)
       composer.addPass(hatches)
       composer.addPass(filled)

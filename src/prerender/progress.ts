@@ -1,0 +1,36 @@
+import { useSyncExternalStore } from 'react'
+
+// How far the app's page has got with drawing the rooms for the pre-drawn
+// room cards, for the settings to show, and a way for them to ask for every
+// room to be drawn again. Only the app's own page draws, so elsewhere, in a
+// dashboard's card settings, there is nothing here and nothing is shown.
+
+export type RoomDrawing = { id: string; name: string; state: 'drawn' | 'waiting' | 'drawing' | 'failed' }
+export type Drawings = { rooms: RoomDrawing[]; busy: boolean }
+
+let current: Drawings | null = null
+let redrawAll: (() => void) | null = null
+const listeners = new Set<() => void>()
+
+export function setDrawings(next: Drawings) {
+  current = next
+  for (const listener of listeners) listener()
+}
+
+// The app's page says how to draw every room again.
+export function onRedrawAll(run: () => void) {
+  redrawAll = run
+}
+
+export function askRedrawAll() {
+  redrawAll?.()
+}
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+export function useDrawings(): Drawings | null {
+  return useSyncExternalStore(subscribe, () => current)
+}

@@ -9,6 +9,7 @@ import { openMoreInfo, updateMoreInfo } from '#/app/moreInfo.ts'
 import { defineShims } from '#/app/shims.ts'
 import { prepared } from '#/main.tsx'
 import { drawRoom } from '#/prerender/draw.tsx'
+import { onRedrawAll, setDrawings, type RoomDrawing } from '#/prerender/progress.ts'
 import { backgroundOf } from '#/lib/background.ts'
 import type { CardConfig, HomeAssistant } from '#/types.ts'
 
@@ -71,6 +72,27 @@ let saved: CardConfig | null = null
 let redrawTimer: ReturnType<typeof setTimeout> | undefined
 let drawing = false
 let again = false
+// Every room, drawn or not, asked for from the settings.
+let everyRoom = false
+let shown: RoomDrawing[] = []
+
+// Tells the settings how each room stands.
+function tell(rooms: RoomDrawing[], busy: boolean) {
+  shown = rooms
+  setDrawings({ rooms, busy })
+}
+function mark(id: string, state: RoomDrawing['state']) {
+  tell(
+    shown.map(r => (r.id === id ? { ...r, state } : r)),
+    true,
+  )
+}
+
+onRedrawAll(() => {
+  everyRoom = true
+  clearTimeout(redrawTimer)
+  void redraw()
+})
 const REDRAW_AFTER_MS = 4000
 
 function redrawSoon() {
@@ -95,14 +117,29 @@ async function redraw() {
   drawing = true
   again = false
   try {
-    const { stale } = (await (await fetch('api/pictures')).json()) as { stale: string[] }
+    const { stale: out } = (await (await fetch('api/pictures')).json()) as { stale: string[] }
+    const rooms = from.rooms ?? []
+    const stale = everyRoom ? rooms.map(r => r.id) : out
+    everyRoom = false
+    tell(
+      rooms.map(r => ({
+        id: r.id,
+        name: r.name ?? r.id,
+        state: stale.includes(r.id) ? 'waiting' : 'drawn',
+      })),
+      stale.length > 0,
+    )
     if (stale.length === 0) return
     const { stamp } = (await (await fetch('api/house/stamp')).json()) as { stamp: number }
     const ready = prepared(from)
     for (const room of stale) {
       if (again) break
+      mark(room, 'drawing')
       const drawn = await drawRoom(hass, ready, room).catch(() => null)
-      if (!drawn) continue
+      if (!drawn) {
+        mark(room, 'failed')
+        continue
+      }
       const r = await fetch(`api/pictures/${encodeURIComponent(room)}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -115,14 +152,17 @@ async function redraw() {
       })
       // Saved again in the meantime: the round after this one draws it.
       if (r.status === 409) {
+        mark(room, 'waiting')
         again = true
         break
       }
+      mark(room, r.ok ? 'drawn' : 'failed')
     }
   } catch {
     // Tried again on the next save.
   } finally {
     drawing = false
+    tell(shown, false)
     if (again) redrawSoon()
   }
 }

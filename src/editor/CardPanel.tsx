@@ -7,7 +7,8 @@ import { setDevSettings, useDevSettings } from '#/lib/devSettings.ts'
 import { setPreviewRoom } from '#/lib/previewRoom.ts'
 import { screenName, thisScreen, withScreen } from '#/lib/screen.ts'
 import { cn } from '#/lib/utils.ts'
-import { field, group, groupTitle, note } from '#/editor/look.ts'
+import { field, group, groupTitle, note, plainButton } from '#/editor/look.ts'
+import { askRedrawAll, useDrawings } from '#/prerender/progress.ts'
 import ControlsGuide from '#/editor/ControlsGuide.tsx'
 import { ResetButton, Slider, Switch } from '#/editor/panel.tsx'
 import { SUN_DIRECTION_DEG } from '#/constants.ts'
@@ -905,6 +906,8 @@ export default function CardPanel({ hass, config, onChange, opening, onOpen }: P
         </div>
       </Section>
 
+      <RoomDrawingsSection />
+
       <Section title="Moving the view">
         <div className={cn(group, 'py-3')}>
           <ControlsGuide className="justify-start" />
@@ -913,6 +916,68 @@ export default function CardPanel({ hass, config, onChange, opening, onOpen }: P
 
       <Footer />
     </div>
+  )
+}
+
+// How far the app's page has got with drawing the rooms that line drawing
+// room cards show, with a way to draw them all again. Shown only in the app,
+// which is where the drawing is done.
+function RoomDrawingsSection() {
+  const drawings = useDrawings()
+  if (!drawings || drawings.rooms.length === 0) return null
+  const { rooms, busy } = drawings
+  const done = rooms.filter(r => r.state === 'drawn').length
+  const failed = rooms.filter(r => r.state === 'failed').length
+  const share = rooms.length ? done / rooms.length : 0
+  const LABELS: Record<string, string> = { drawn: 'Drawn', waiting: 'Waiting', drawing: 'Drawing…', failed: 'Failed' }
+  return (
+    <Section title="Room drawings" subtitle="What line drawing room cards show">
+      <div className={cn(group, 'gap-3')}>
+        <div className="flex items-center justify-between text-[13px]">
+          <span>
+            {done} of {rooms.length} rooms drawn
+            {failed > 0 && <span className="text-label-2"> · {failed} failed</span>}
+          </span>
+          <span className="text-label-2 text-xs">{busy ? 'Drawing…' : 'Up to date'}</span>
+        </div>
+        <div
+          className="bg-fill-stronger h-2 w-full overflow-hidden rounded-full"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={rooms.length}
+          aria-valuenow={done}
+        >
+          <div
+            className="h-full rounded-full bg-(--primary-color) transition-[width] duration-300"
+            style={{ width: `${share * 100}%` }}
+          />
+        </div>
+        <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[13px]">
+          {rooms.map(room => (
+            <li key={room.id} className="flex items-center justify-between gap-3">
+              <span className="truncate">{room.name}</span>
+              <span
+                className={cn(
+                  'shrink-0 text-xs',
+                  room.state === 'drawn' && 'text-success',
+                  room.state === 'failed' && 'text-(--error-color,#db4437)',
+                  (room.state === 'waiting' || room.state === 'drawing') && 'text-label-2',
+                )}
+              >
+                {LABELS[room.state]}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <button type="button" className={plainButton} onClick={askRedrawAll}>
+          Redraw all rooms
+        </button>
+        <p className={note}>
+          Each room is drawn again a few seconds after it changes, while this page is open and in front. Keep it open
+          until every room is drawn.
+        </p>
+      </div>
+    </Section>
   )
 }
 

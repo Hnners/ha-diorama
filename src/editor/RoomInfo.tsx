@@ -1,5 +1,6 @@
 import { Select } from '#/components/ui/select.tsx'
 import ColorWell from '#/editor/ColorWell.tsx'
+import HatchingControl from '#/editor/HatchingControl.tsx'
 import { decorationKind } from '#/decoration/catalog.ts'
 import { ResetButton, SelectedHeader, Slider, Switch } from '#/editor/panel.tsx'
 import { neighboursOf } from '#/geometry/passages.ts'
@@ -42,6 +43,8 @@ type Props = {
   onRenameDone: () => void
   onAssignArea: (roomId: string, areaId: string | undefined) => void
   onFloor: (roomId: string, floor: RoomConfig['floor']) => void
+  // Sets the hatching of the room's floor and walls in a line drawing.
+  onHatching?: (roomId: string, hatching: RoomConfig['hatching']) => void
   // Raises or lowers the room's floor, in meters, `undefined` for level.
   onElevation: (roomId: string, elevation: number | undefined) => void
   // The sensor that says someone is in the room, and the filter over its
@@ -115,6 +118,12 @@ function wallSides(points: Point[]) {
   })
 }
 
+// A room's hatching without the parts left to how dark they are, or none.
+function tidyHatching(hatching: NonNullable<RoomConfig['hatching']>): RoomConfig['hatching'] {
+  const kept = Object.fromEntries(Object.entries(hatching).filter(([, v]) => v !== undefined))
+  return Object.keys(kept).length > 0 ? kept : undefined
+}
+
 export default function RoomInfo({
   room,
   rooms,
@@ -127,6 +136,7 @@ export default function RoomInfo({
   onRenameDone,
   onAssignArea,
   onFloor,
+  onHatching,
   onElevation,
   hass,
   onPresence,
@@ -599,6 +609,26 @@ export default function RoomInfo({
             : 'Clicking this room in the card flies the camera to it and fades the rest of the home away. Orbit the 3D view to where the room looks best and save it to choose the view yourself.'}
         </p>
       </div>
+      {/* How the floor and walls are shaded in a line drawing. Left on
+          Auto, the drawing picks the lines by how dark each is. */}
+      {onHatching && (
+        <div className={group}>
+          <p className={groupTitle}>Hatching</p>
+          <HatchingControl
+            label="Floor"
+            value={room.hatching?.floor}
+            onChange={floor => onHatching(room.id, tidyHatching({ ...room.hatching, floor }))}
+          />
+          {walls !== undefined && !room.outdoor && (
+            <HatchingControl
+              label="Walls"
+              value={room.hatching?.walls}
+              onChange={wallsHatching => onHatching(room.id, tidyHatching({ ...room.hatching, walls: wallsHatching }))}
+            />
+          )}
+          <p className={note}>Only seen in a line drawing. Spacing is the gap between lines: smaller is darker.</p>
+        </div>
+      )}
       {neighbours.length > 0 && (
         <div className={group}>
           <p className={groupTitle}>Rooms beside it</p>

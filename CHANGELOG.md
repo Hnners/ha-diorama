@@ -9,6 +9,11 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- A room's floor and walls can be hatched by hand in a line drawing, from the room's new Hatching section in the editor.
+- The app's Settings tab shows how far it has got drawing the rooms for line drawing room cards, with a button to redraw them all.
+
 ## [1.47.0] - 2026-12-16
 
 ### Added
