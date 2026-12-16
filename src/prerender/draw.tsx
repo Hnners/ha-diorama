@@ -84,10 +84,24 @@ export async function drawRoom(hass: HomeAssistant, house: CardConfig, roomId: s
 
   const host = document.createElement(TAG) as PrerenderHost & { hass: HomeAssistant }
   host.style.cssText = `position:fixed;left:-${FLAT_WIDTH * 2}px;top:0;width:${FLAT_WIDTH}px;pointer-events:none`
+  // Anything that goes wrong on the page while it draws, to say why it failed.
+  const seen: string[] = []
+  const heard = (e: ErrorEvent | PromiseRejectionEvent) => {
+    const error = 'error' in e ? e.error : e.reason
+    seen.push(String(error instanceof Error ? error.message : (error ?? (e as ErrorEvent).message)))
+  }
+  window.addEventListener('error', heard)
+  window.addEventListener('unhandledrejection', heard)
+  const stateOf = (el: HTMLElement) => {
+    const canvas = el.shadowRoot?.querySelector('canvas')
+    const parts = [canvas ? `view ${canvas.width}x${canvas.height}` : 'no view', `${el.clientWidth}px wide`]
+    if (seen.length) parts.push(`errors: ${seen.slice(0, 3).join(' | ')}`)
+    return parts.join(', ')
+  }
   let layers: Layers
   try {
     layers = await new Promise<Layers>((done, fail) => {
-      const timer = setTimeout(() => fail(new Error('The room took too long to draw')), ROOM_MS)
+      const timer = setTimeout(() => fail(new Error(`The room took too long to draw (${stateOf(host)})`)), ROOM_MS)
       let taken = false
       host.hass = allOff(hass)
       host.setConfig({
@@ -107,6 +121,8 @@ export async function drawRoom(hass: HomeAssistant, house: CardConfig, roomId: s
     })
   } finally {
     host.remove()
+    window.removeEventListener('error', heard)
+    window.removeEventListener('unhandledrejection', heard)
   }
 
   const pieces: FlatPiece[] = numbered.flatMap((d, i) => {
