@@ -9,7 +9,16 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.48.4] - 2026-12-16
+
+### Fixed
+
+- Rooms are drawn for line drawing room cards in a view kept on the screen, though unseen, and a room that fails says more about why in the app's log.
+
 ## [1.48.3] - 2026-12-16
+
+### Fixed
+
 
 ### Fixed
 
@@ -1134,7 +1143,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.3...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.4...HEAD
+[1.48.4]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.3...v1.48.4
 [1.48.3]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.2...v1.48.3
 [1.48.2]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.1...v1.48.2
 [1.48.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.0...v1.48.1
