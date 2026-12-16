@@ -54,10 +54,34 @@ function allOff(hass: HomeAssistant): HomeAssistant {
 
 export type Drawn = { meta: FlatMeta; ink: Blob; mask: Blob }
 
+// Said when the browser will not start a 3D view, which no room can be
+// drawn without. A browser stops giving them to a page that has started
+// and dropped too many, or after its graphics driver stumbled, until it is
+// closed and opened again.
+export const NO_3D = 'The browser would not start a 3D view. Close it fully, open it again and redraw.'
+
+// Whether the browser will start a 3D view now. The one tried is let go of
+// at once, so it does not count against the page.
+export function canDraw3d(): boolean {
+  const gl = document.createElement('canvas').getContext('webgl2')
+  if (!gl) return false
+  gl.getExtension('WEBGL_lose_context')?.loseContext()
+  return true
+}
+
+// Lets go of a view's 3D context at once, rather than whenever the page
+// gets round to it, so drawing room after room never piles them up.
+function letGo(host: HTMLElement) {
+  const canvas = host.shadowRoot?.querySelector('canvas')
+  const gl = canvas?.getContext('webgl2') ?? null
+  gl?.getExtension('WEBGL_lose_context')?.loseContext()
+}
+
 // `house` is ready to draw, as `prepared` leaves it.
 export async function drawRoom(hass: HomeAssistant, house: CardConfig, roomId: string): Promise<Drawn | null> {
   const room = house.rooms?.find(r => r.id === roomId)
   if (!room) return null
+  if (!canDraw3d()) throw new Error(NO_3D)
   const inRoom = (house.decorations ?? []).filter(d => d.room === roomId)
   const deviceOf = new Map<string, string>()
   for (const device of house.devices ?? [])
@@ -101,7 +125,18 @@ export async function drawRoom(hass: HomeAssistant, house: CardConfig, roomId: s
   let layers: Layers
   try {
     layers = await new Promise<Layers>((done, fail) => {
-      const timer = setTimeout(() => fail(new Error(`The room took too long to draw (${stateOf(host)})`)), ROOM_MS)
+      const timer = setTimeout(() => {
+        clearInterval(refused)
+        fail(new Error(`The room took too long to draw (${stateOf(host)})`))
+      }, ROOM_MS)
+      // A view the browser would not start is given up on at once.
+      const refused = setInterval(() => {
+        if (!seen.some(m => /WebGL context/i.test(m))) return
+        clearInterval(refused)
+        clearTimeout(timer)
+        fail(new Error(NO_3D))
+      }, 250)
+      const stop = () => clearInterval(refused)
       let taken = false
       host.hass = allOff(hass)
       host.setConfig({
@@ -110,6 +145,7 @@ export async function drawRoom(hass: HomeAssistant, house: CardConfig, roomId: s
           if (taken) return
           taken = true
           clearTimeout(timer)
+          stop()
           takeLayers(
             three,
             numbered.map(d => d.id),
@@ -120,6 +156,7 @@ export async function drawRoom(hass: HomeAssistant, house: CardConfig, roomId: s
       document.body.append(host)
     })
   } finally {
+    letGo(host)
     host.remove()
     window.removeEventListener('error', heard)
     window.removeEventListener('unhandledrejection', heard)
