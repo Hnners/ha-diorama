@@ -94,6 +94,16 @@ onRedrawAll(() => {
   void redraw()
 })
 const REDRAW_AFTER_MS = 4000
+const UPLOAD_MS = 60_000
+
+// Writes why a room could not be drawn to the app's log.
+function report(room: string, reason: string) {
+  void fetch('api/pictures/failed', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ room, reason }),
+  }).catch(() => {})
+}
 
 function redrawSoon() {
   clearTimeout(redrawTimer)
@@ -162,26 +172,43 @@ async function redraw() {
         }).catch(() => {})
         continue
       }
-      const r = await fetch(`api/pictures/${encodeURIComponent(room)}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          stamp,
-          meta: drawn.meta,
-          ink: await base64Of(drawn.ink),
-          mask: await base64Of(drawn.mask),
-        }),
-      })
+      let r: Response
+      try {
+        r = await fetch(`api/pictures/${encodeURIComponent(room)}`, {
+          method: 'PUT',
+          // A send that never finishes must not hold up the rest.
+          signal: AbortSignal.timeout(UPLOAD_MS),
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            stamp,
+            meta: drawn.meta,
+            ink: await base64Of(drawn.ink),
+            mask: await base64Of(drawn.mask),
+          }),
+        })
+      } catch (error) {
+        const why = `The pictures could not be sent: ${error instanceof Error ? error.message : String(error)}`
+        mark(room, 'failed', why)
+        report(room, why)
+        continue
+      }
       // Saved again in the meantime: the round after this one draws it.
       if (r.status === 409) {
         mark(room, 'waiting')
         again = true
         break
       }
+      if (!r.ok) report(room, `The app refused the pictures (${r.status})`)
       mark(room, r.ok ? 'drawn' : 'failed', r.ok ? undefined : `The app refused the pictures (${r.status})`)
     }
-  } catch {
-    // Tried again on the next save.
+  } catch (error) {
+    // Tried again on the next save. A room left drawing says what stopped it.
+    const why = `Drawing stopped: ${error instanceof Error ? error.message : String(error)}`
+    for (const r of shown)
+      if (r.state === 'drawing') {
+        mark(r.id, 'failed', why)
+        report(r.id, why)
+      }
   } finally {
     drawing = false
     tell(shown, false)

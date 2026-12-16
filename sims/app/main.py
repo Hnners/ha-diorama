@@ -234,6 +234,7 @@ async def put_pictures(room: str, request: Request):
     meta["digest"] = room_digest(house, room)
     meta["drawn"] = stamp
     write_if_changed(folder / "meta.json", json.dumps(meta, separators=(",", ":")).encode())
+    log.info("Stored the pictures of room %s", room)
     return {"ok": True}
 
 

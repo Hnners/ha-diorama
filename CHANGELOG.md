@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- Drawing a room for line drawing room cards can no longer hang: anything that goes wrong while taking the room's pictures or sending them now fails that room with the reason.
+
 ## [1.48.4] - 2026-12-16
 
 ### Fixed
@@ -16,9 +20,6 @@ moves that section under the new version and uses it as the release notes.
 - Rooms are drawn for line drawing room cards in a view kept on the screen, though unseen, and a room that fails says more about why in the app's log.
 
 ## [1.48.3] - 2026-12-16
-
-### Fixed
-
 
 ### Fixed
 
