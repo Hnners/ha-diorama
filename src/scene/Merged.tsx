@@ -95,6 +95,8 @@ function plainPaint(mesh: Mesh): MeshStandardMaterial | null {
   const material = mesh.material
   if (Array.isArray(material) || material.type !== 'MeshStandardMaterial') return null
   const m = material as MeshStandardMaterial
+  // Hatched by hand in a line drawing, which goes by its own material.
+  if (m.userData.hatching) return null
   if (m.transparent || m.opacity < 1 || !m.depthWrite || !m.depthTest || m.alphaTest > 0) return null
   if (m.wireframe || !m.toneMapped || m.blending !== NormalBlending || !m.colorWrite || m.vertexColors || m.flatShading)
     return null

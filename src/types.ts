@@ -193,6 +193,12 @@ export type DeviceConfig = {
   decorations?: string[]
 }
 
+// How a color of a piece is hatched in a line drawing, set by hand: how many
+// directions of line, 0 for none, 1 upright, 2 upright and a diagonal, 3 a
+// crosshatch, 4 a crosshatch with upright lines too, and how far apart the
+// lines are, in screen pixels.
+export type Hatching = { lines: number; spacing: number }
+
 // How a piece with no device stands: on or off, its levels by its own ids
 // (open, tilt), 0 to 1, a light's tint, and a reading for a piece that shows
 // one, such as a battery's charge in percent.
@@ -251,6 +257,9 @@ export type DecorationConfig = {
   // a door left open, a lamp left on in a color, blinds half down, a
   // battery's charge. Once a device is chosen, the device decides instead.
   rest?: RestState
+  // The hatching of its colors in a line drawing, by the color's slot, where
+  // it is set by hand. A color left out is hatched by how dark it is.
+  hatching?: Record<string, Hatching>
   // A picture on a piece of wall art: a small WebP or JPEG, 512 pixels on its
   // longest side at most, as a data URL, kept with the piece.
   image?: string

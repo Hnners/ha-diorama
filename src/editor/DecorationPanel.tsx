@@ -16,6 +16,7 @@ import {
   type DecorationKind,
 } from '#/decoration/catalog.ts'
 import ColorWell from '#/editor/ColorWell.tsx'
+import { WIDEST_SPACING } from '#/scene/hatch.ts'
 import { levelsAt, topsFor } from '#/decoration/surfaces.ts'
 import { isModelKind, MODEL_FAMILY, modelIdOf, modelKind, modelKindId, modelKinds } from '#/decoration/models.ts'
 import { importFiles, importLink } from '#/editor/importModel.ts'
@@ -42,7 +43,7 @@ import { deviceSignals, levelChannels } from '#/signals.ts'
 import { EDITOR_BOUND_COLOR, EDITOR_TINT_COLOR, LIGHT_GLOW_COLOR, ROOM_COLORS } from '#/theme.ts'
 import { artImage } from '#/editor/artImage.ts'
 import { deleteButton, field, group, groupTitle, iconButton, note, plainButton, row } from '#/editor/look.ts'
-import type { DecorationConfig, DeviceConfig, HomeAssistant, ModelConfig, RoomConfig } from '#/types.ts'
+import type { DecorationConfig, DeviceConfig, Hatching, HomeAssistant, ModelConfig, RoomConfig } from '#/types.ts'
 import { decorationIcon, FAMILY_LABELS } from '#/decoration/icons.ts'
 import {
   faArrowsRotate,
@@ -91,11 +92,16 @@ type Props = {
 
 const accent = EDITOR_TINT_COLOR
 
+// The hatchings to pick from, by how many directions of line they have.
+const HATCH_LINES = ['None', 'Upright', 'Upright and diagonal', 'Crosshatch', 'Crosshatch and upright']
+const DEFAULT_SPACING = 5
+
 // A saved map without one of its keys, or nothing once it is empty, so a
 // setting put back to its default leaves no trace in the card's config.
 function without(values: Record<string, string>, key: string): Record<string, string> | undefined
 function without(values: Record<string, number>, key: string): Record<string, number> | undefined
-function without(values: Record<string, string | number>, key: string) {
+function without(values: Record<string, Hatching>, key: string): Record<string, Hatching> | undefined
+function without(values: Record<string, string | number | Hatching>, key: string) {
   const { [key]: _, ...rest } = values
   return Object.keys(rest).length > 0 ? rest : undefined
 }
@@ -727,6 +733,61 @@ export default function DecorationPanel({
               />
             </label>
           ))}
+        </div>
+
+        {/* How each color is shaded in a room card's line drawing. Left on
+            Auto, the drawing picks the lines by how dark the color is. */}
+        <div className={group}>
+          <p className={groupTitle}>Hatching</p>
+          {Object.keys(kindColors(kind, item.variant)).map(slot => {
+            const set = item.hatching?.[slot]
+            const apart = set?.spacing ?? DEFAULT_SPACING
+            const choose = (next: Hatching | undefined) =>
+              onUpdate(item.id, {
+                hatching: next ? { ...item.hatching, [slot]: next } : without(item.hatching ?? {}, slot),
+              })
+            return (
+              <div key={slot} className="flex flex-col gap-1.5">
+                <label className={cn(row, 'grid-cols-[96px_1fr_24px] capitalize')}>
+                  {slot}
+                  <select
+                    aria-label={`${slot} hatching lines`}
+                    className={cn(field, 'normal-case')}
+                    value={set ? String(set.lines) : 'auto'}
+                    onChange={e =>
+                      choose(e.target.value === 'auto' ? undefined : { lines: Number(e.target.value), spacing: apart })
+                    }
+                  >
+                    <option value="auto">Auto, by how dark</option>
+                    {HATCH_LINES.map((name, lines) => (
+                      <option key={name} value={lines}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                  <ResetButton label={`${slot} hatching`} changed={!!set} onReset={() => choose(undefined)} />
+                </label>
+                {set && set.lines > 0 && (
+                  <label className={cn(row, 'grid-cols-[96px_1fr_56px_24px]')}>
+                    <span className="text-label-2 pl-3">Spacing</span>
+                    <Slider
+                      min={2}
+                      max={WIDEST_SPACING}
+                      step={0.5}
+                      aria-label={`${slot} hatching spacing`}
+                      value={apart}
+                      onChange={e => choose({ ...set, spacing: Number(e.target.value) })}
+                    />
+                    <span className="text-label-2 text-right text-xs tabular-nums">{apart} px</span>
+                    <span />
+                  </label>
+                )}
+              </div>
+            )
+          })}
+          <p className={note}>
+            Only seen on a room card drawn as a line drawing. Spacing is the gap between lines: smaller is darker.
+          </p>
         </div>
 
         {/* How a light glows when its device does not say: a switch, or a

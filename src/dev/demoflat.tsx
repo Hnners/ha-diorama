@@ -23,9 +23,11 @@
 // the room where someone was last detected, with buttons along the bottom
 // to move them from room to room. `room=living` shows that room alone as a
 // room card does, with its devices labelled, and `drawing` draws it as a
-// line drawing.
+// line drawing. `hatch=3,6` hatches every color of every piece by hand,
+// here as a crosshatch with lines 6 px apart.
 // A click on a piece flips its entity, the way Home Assistant would. A cover
 // sent to a position runs there at a tenth of its travel every half second.
+import { decorationKind, kindColors } from '#/decoration/catalog.ts'
 import { screenId } from '#/lib/screen.ts'
 import { setMerging } from '#/scene/Merged.tsx'
 import type { CardConfig, HomeAssistant } from '#/types.ts'
@@ -89,6 +91,16 @@ if (params.get('first') === 'device') config.first_click = 'device'
 const room = params.get('room')
 if (room) config.fixed_room = room
 if (params.has('drawing')) config.drawing = true
+const hatch = params.get('hatch')
+if (hatch) {
+  const [lines, spacing] = hatch.split(',').map(Number)
+  config.decorations = config.decorations?.map(item => {
+    const kind = decorationKind(item.kind)
+    if (!kind) return item
+    const slots = Object.keys(kindColors(kind, item.variant))
+    return { ...item, hatching: Object.fromEntries(slots.map(slot => [slot, { lines, spacing }])) }
+  })
+}
 if (params.has('all')) config.all_floors = true
 if (params.has('three')) {
   // A second floor that is a copy of the first, to see three floors at once.
