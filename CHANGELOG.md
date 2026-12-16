@@ -9,6 +9,8 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.44.0] - 2026-12-16
+
 ### Changed
 
 - A room card's line drawing is now a pen drawing: every sharp edge is a line of the same width, and each surface is hatched by how dark its color is, from nothing on white through upright lines to a close crosshatch, with the room lit evenly and without shadows.
@@ -1080,7 +1082,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.43.0...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.44.0...HEAD
+[1.44.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.43.0...v1.44.0
 [1.43.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.42.0...v1.43.0
 [1.42.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.41.2...v1.42.0
 [1.41.2]: https://github.com/CarlesRojas/ha-diorama/compare/v1.41.1...v1.41.2
