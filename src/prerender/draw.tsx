@@ -42,14 +42,28 @@ class PrerenderHost extends ReactHost<Job> {
 const TAG = 'sims-prerender'
 if (!customElements.get(TAG)) customElements.define(TAG, PrerenderHost)
 
-// The connection, with every device that switches on said to be off.
+// The connection, with every device that switches on said to be off, and
+// no entity's picture, which the drawing has no use for.
 function allOff(hass: HomeAssistant): HomeAssistant {
   const states: Record<string, EntityState> = {}
   for (const [id, entity] of Object.entries(hass.states)) {
     const off = OFF[id.split('.')[0]]
-    states[id] = off ? { ...entity, state: off } : entity
+    const { entity_picture: _, entity_picture_local: __, ...attributes } = entity.attributes
+    states[id] = { ...entity, ...(off && { state: off }), attributes }
   }
   return { ...hass, states }
+}
+
+// Whether a picture comes from this page's own site, which is the only kind
+// a view can be read back with. One from anywhere else is left out of the
+// drawing, or the browser would refuse to give up any of it.
+function ownPicture(address: string) {
+  if (address.startsWith('data:') || address.startsWith('blob:')) return true
+  try {
+    return new URL(address, location.href).origin === location.origin
+  } catch {
+    return false
+  }
 }
 
 export type Drawn = { meta: FlatMeta; ink: Blob; mask: Blob }
@@ -101,9 +115,16 @@ export async function drawRoom(hass: HomeAssistant, house: CardConfig, roomId: s
     drawing: true,
     aspect_ratio: `${FLAT_WIDTH}:${FLAT_HEIGHT}`,
     aspect_ratio_mobile: `${FLAT_WIDTH}:${FLAT_HEIGHT}`,
-    decorations: (house.decorations ?? []).map(d =>
-      d.rest?.on && decorationKind(d.kind)?.expresses.includes('color') ? { ...d, rest: { ...d.rest, on: false } } : d,
-    ),
+    decorations: (house.decorations ?? []).map(d => {
+      let piece = d
+      if (piece.rest?.on && decorationKind(piece.kind)?.expresses.includes('color'))
+        piece = { ...piece, rest: { ...piece.rest, on: false } }
+      if (piece.image && !ownPicture(piece.image)) {
+        const { image: _, ...rest } = piece
+        piece = rest
+      }
+      return piece
+    }),
   }
 
   const host = document.createElement(TAG) as PrerenderHost & { hass: HomeAssistant }
@@ -165,16 +186,28 @@ export async function drawRoom(hass: HomeAssistant, house: CardConfig, roomId: s
       host.hass = allOff(hass)
       host.setConfig({
         config,
+        // The minute still runs while it is taken apart, so nothing there
+        // can leave the room waiting for ever, and anything that goes wrong
+        // says so.
         take: three => {
           if (taken) return
           taken = true
-          clearTimeout(timer)
           stop()
-          takeLayers(
-            three,
-            numbered.map(d => d.id),
-            devices,
-          ).then(done, fail)
+          const settle =
+            <T,>(then: (value: T) => void) =>
+            (value: T) => {
+              clearTimeout(timer)
+              then(value)
+            }
+          try {
+            takeLayers(
+              three,
+              numbered.map(d => d.id),
+              devices,
+            ).then(settle(done), settle(fail))
+          } catch (error) {
+            settle(fail)(error)
+          }
         },
       })
       document.body.append(host)
