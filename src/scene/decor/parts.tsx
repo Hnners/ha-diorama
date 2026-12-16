@@ -1,3 +1,5 @@
+import { Drawing, Hatches } from '#/scene/hatch.ts'
+import type { Hatching } from '#/types.ts'
 import { roundedShape } from '#/geometry/polygon.ts'
 import { surfaceRoughness, type SurfaceKind } from '#/materials/textures.ts'
 import { useEased } from '#/scene/decor/ease.ts'
@@ -5,7 +7,7 @@ import { useWarmed } from '#/scene/warm.ts'
 import { useFrame } from '@react-three/fiber'
 import { shadowless, useLive } from '#/scene/live.ts'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { useMemo, useRef, type ReactNode } from 'react'
+import { useContext, useMemo, useRef, type ReactNode } from 'react'
 import {
   CanvasTexture,
   CatmullRomCurve3,
@@ -50,11 +52,13 @@ export type Hole = { x: number; z: number; w: number; d: number; r: number; turn
 // material of its own, since its values move.
 const shared = new Map<string, MeshStandardMaterial>()
 
-function sharedMaterial(color: string, roughness: number, doubleSide: boolean) {
-  const key = `${color}|${roughness}|${doubleSide ? 2 : 1}`
+function sharedMaterial(color: string, roughness: number, doubleSide: boolean, hatching?: Hatching) {
+  const key = `${color}|${roughness}|${doubleSide ? 2 : 1}${hatching ? `|${hatching.lines}|${hatching.spacing}` : ''}`
   let found = shared.get(key)
   if (!found) {
     found = new MeshStandardMaterial({ color, roughness, side: doubleSide ? DoubleSide : FrontSide })
+    // Said to the line drawing's hatching picture, see hatch.ts.
+    if (hatching) found.userData.hatching = hatching
     shared.set(key, found)
   }
   return found
@@ -80,8 +84,14 @@ export function Material({
   // matte or how polished the part is, and the color does the rest. Floors
   // are the only thing in the room with a texture on it.
   const roughness = surfaceRoughness(material as SurfaceKind)
+  // In a line drawing, a color hatched by hand carries its hatching.
+  const drawing = useContext(Drawing)
+  const hatches = useContext(Hatches)
+  const hatching = drawing ? hatches?.get(color.toLowerCase()) : undefined
   if (opacity >= 1 && emissiveIntensity === 0)
-    return <primitive object={sharedMaterial(color, roughness, doubleSide)} attach="material" dispose={null} />
+    return (
+      <primitive object={sharedMaterial(color, roughness, doubleSide, hatching)} attach="material" dispose={null} />
+    )
   return (
     <meshStandardMaterial
       color={color}

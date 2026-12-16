@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- Each color of a piece can be hatched by hand in a room card's line drawing, choosing which lines to draw and how far apart they are, from the piece's new Hatching section in the editor.
+
 ## [1.44.0] - 2026-12-16
 
 ### Changed

@@ -1,6 +1,8 @@
+import { Hatches } from '#/scene/hatch.ts'
+import type { Hatching } from '#/types.ts'
 import { inWall, WallClearance, WallInset } from '#/scene/walls.ts'
 import type { Between } from '#/decoration/between.ts'
-import { decorationKind, paramValue } from '#/decoration/catalog.ts'
+import { decorationKind, paramValue, colorValue } from '#/decoration/catalog.ts'
 import { usePressActions, type PressAction } from '#/scene/decor/press.ts'
 import { DragBadge, DragGhost, travelOf, useDrag, type DragAction } from '#/scene/decor/drag.tsx'
 import { grabs, type Grab } from '#/scene/drags.ts'
@@ -181,6 +183,15 @@ function DecorationModel({
     }
   })
   const grab: Grab | undefined = start ?? passDrag
+  // Its colors hatched by hand in a line drawing, by the color each slot is
+  // painted, which is what its parts are drawn with.
+  const hatches = useMemo(() => {
+    if (!item.hatching || !kind) return null
+    const out = new Map<string, Hatching>()
+    for (const [slot, hatching] of Object.entries(item.hatching))
+      out.set(colorValue(kind, item.colors, slot, item.variant).toLowerCase(), hatching)
+    return out
+  }, [kind, item.hatching, item.colors, item.variant])
   if (!kind) return null
   const Model = KIND_MODELS[kind.id] ?? FAMILY_MODELS[kind.family]
   if (!Model) return null
@@ -228,9 +239,11 @@ function DecorationModel({
       }}
     >
       <group ref={frame} rotation={[0, outside ? Math.PI : 0, 0]}>
-        <Faded fade={fade}>
-          <Model kind={kind} item={item} state={state} room={room} all={all} />
-        </Faded>
+        <Hatches.Provider value={hatches}>
+          <Faded fade={fade}>
+            <Model kind={kind} item={item} state={state} room={room} all={all} />
+          </Faded>
+        </Hatches.Provider>
         {travel && state && (
           // The ghost is where the finger takes it, with no easing.
           <DragGhost level={dragged ?? sent}>

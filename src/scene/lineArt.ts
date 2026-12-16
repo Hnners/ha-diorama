@@ -1,5 +1,6 @@
 import { BlendFunction, Effect, EffectAttribute } from 'postprocessing'
-import { Color, Uniform, Vector2, type Camera, type WebGLRenderer } from 'three'
+import { MOST_LINES, WIDEST_SPACING } from '#/scene/hatch.ts'
+import { Color, Uniform, Vector2, type Camera, type Texture, type WebGLRenderer } from 'three'
 
 // The room as a pen drawing on white paper. A line goes wherever a surface
 // turns, as where a wall meets the floor or the top of a low wall meets its
@@ -16,6 +17,8 @@ import { Color, Uniform, Vector2, type Camera, type WebGLRenderer } from 'three'
 // lightens what is round it, and what glows is tinted with its light.
 
 const fragment = /* glsl */ `
+const float MOST_LINES = ${MOST_LINES.toFixed(1)};
+const float WIDEST_SPACING = ${WIDEST_SPACING.toFixed(1)};
 uniform vec3 ink;
 uniform vec3 paper;
 uniform float thickness;
@@ -29,12 +32,29 @@ uniform float gap;
 // The screen's pixels to one of the buffer's, so lines and hatching are as
 // wide, and as far apart, on any screen.
 uniform float scale;
+// The hatching set by hand for the color here, if it is: its line
+// directions in red and its spacing in green, see hatch.ts.
+uniform sampler2D hatchBuffer;
 
 // How much of a hatch line covers the pixel at a place on the screen, for a
 // family of parallel lines that many pixels apart, turned that way.
 float hatch(const in vec2 at, const in vec2 across, const in float apart) {
   float d = abs(fract(dot(at, across) / apart + 0.5) - 0.5) * apart;
   return 1.0 - smoothstep(0.35, 0.95, d);
+}
+
+// Hatching set by hand: so many directions of line, none, upright, upright
+// and a diagonal, a crosshatch, a crosshatch with upright lines too, all so
+// far apart.
+float setHatching(const in vec2 at, const in float lines, const in float apart) {
+  const vec2 upright = vec2(1.0, 0.0);
+  const vec2 rising = vec2(0.70710678, 0.70710678);
+  const vec2 falling = vec2(0.70710678, -0.70710678);
+  if (lines < 0.5) return 0.0;
+  if (lines < 1.5) return hatch(at, upright, apart);
+  if (lines < 2.5) return max(hatch(at, upright, apart), hatch(at, rising, apart));
+  if (lines < 3.5) return max(hatch(at, rising, apart), hatch(at, falling, apart));
+  return max(max(hatch(at, rising, apart), hatch(at, falling, apart)), hatch(at, upright, apart));
 }
 
 // The hatching for a tone, 0 black to 1 white, in steps, each one the one
@@ -116,7 +136,12 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
   // counted in screen pixels from the corner so it holds still.
   float light = dot(inputColor.rgb, vec3(0.2126, 0.7152, 0.0722));
   float tone = pow(clamp(light, 0.0, 1.0), 1.0 / 2.2);
-  line = max(line, hatching(gl_FragCoord.xy / scale, tone));
+  vec4 set = texture2D(hatchBuffer, uv);
+  vec2 at = gl_FragCoord.xy / scale;
+  line = max(
+    line,
+    set.a > 0.5 ? setHatching(at, set.r * MOST_LINES, set.g * WIDEST_SPACING) : hatching(at, tone)
+  );
   // What glows is tinted with its light, on the paper, unhatched.
   float brightest = max(max(inputColor.r, inputColor.g), inputColor.b);
   float glow = smoothstep(1.2, 3.0, brightest);
@@ -129,7 +154,11 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
 export class LineArtEffect extends Effect {
   private readonly camera: Camera
 
-  constructor(camera: Camera, { ink = '#161616', paper = '#fbfbf9', thickness = 1, turn = 0.06, gap = 0.015 } = {}) {
+  constructor(
+    camera: Camera,
+    hatches: Texture,
+    { ink = '#161616', paper = '#fbfbf9', thickness = 1, turn = 0.06, gap = 0.015 } = {},
+  ) {
     super('LineArtEffect', fragment, {
       blendFunction: BlendFunction.SET,
       attributes: EffectAttribute.DEPTH,
@@ -141,6 +170,7 @@ export class LineArtEffect extends Effect {
         ['turn', new Uniform(turn)],
         ['gap', new Uniform(gap)],
         ['scale', new Uniform(1)],
+        ['hatchBuffer', new Uniform(hatches)],
       ]),
     })
     this.camera = camera

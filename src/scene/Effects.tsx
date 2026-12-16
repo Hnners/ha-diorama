@@ -6,6 +6,7 @@ import { EDITOR_SELECTED_COLOR } from '#/theme.ts'
 import { FOCUS_FADE_S } from '#/constants.ts'
 import { redrawShadows, showOnly } from '#/scene/focus.ts'
 import { markDrawn } from '#/scene/snapshot.tsx'
+import { HatchPass } from '#/scene/hatch.ts'
 import { LineArtEffect } from '#/scene/lineArt.ts'
 import { setComposed } from '#/scene/warm.ts'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -125,7 +126,12 @@ export default function Effects({ selected, focus = null, drawing = false }: Pro
     // Half float, so the scene keeps its range until it is tone mapped.
     const composer = new EffectComposer(gl, { frameBufferType: HalfFloatType })
     composer.addPass(new RenderPass(scene, camera))
-    if (drawing) composer.addPass(new EffectPass(camera, new LineArtEffect(camera)))
+    if (drawing) {
+      // The colors hatched by hand, drawn first for the drawing to read.
+      const hatches = new HatchPass(scene, camera)
+      composer.addPass(hatches)
+      composer.addPass(new EffectPass(camera, new LineArtEffect(camera, hatches.target.texture)))
+    }
     // A drawing has no shading for occlusion to darken.
     if (!drawing) {
       // A phone or a tablet, or a device set to lower quality, gets the
