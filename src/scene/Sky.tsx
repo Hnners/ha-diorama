@@ -41,12 +41,17 @@ export type SkyMode = 'auto' | number
 // is one soft warm wash: a sky above and a floor bounce below, with a gentle
 // sun on top of them whose shadows are blurred wide rather than cut sharp.
 // At night the wash drops to a dim warm glow and the lamps carry the room.
+// How bright the even light of a line drawing is: enough that a white
+// surface comes out white, and every other as light as its own color.
+const EVEN_AMBIENT_INTENSITY = Math.PI
+
 export default function Sky({
   hass,
   rooms = [],
   mode = 'auto',
   direction = SUN_DIRECTION_DEG,
   fill = 1,
+  even = false,
 }: {
   hass: HomeAssistant | null
   rooms?: RoomConfig[]
@@ -55,6 +60,10 @@ export default function Sky({
   direction?: number
   // How bright the fill every room sits in is, as a multiple of the usual.
   fill?: number
+  // White light from every side alike, with no sun and so no shadows, for a
+  // line drawing, whose hatching shows each thing's own color, not the
+  // light on it. Lamps still light what is round them.
+  even?: boolean
 }) {
   const lean = isLean(useDevSettings())
   const target = daylight(sunElevation(hass, mode === 'auto' ? undefined : mode))
@@ -126,6 +135,10 @@ export default function Sky({
   }, [fill, invalidate])
 
   const settled = useRef(false)
+  useEffect(() => {
+    settled.current = false
+    invalidate()
+  }, [even, invalidate])
   useFrame((_, delta) => {
     // Once the light has arrived it is left alone until the sun moves.
     const arrived =
@@ -148,6 +161,15 @@ export default function Sky({
     // Golden along the horizon, near white overhead, then faded toward the
     // night wash as the sun goes down.
     const tint = (set: Color[]) => colors.mix.lerpColors(set[0], colors.lit.lerpColors(set[1], set[2], up), day)
+    if (even) {
+      if (ambient.current) {
+        ambient.current.intensity = EVEN_AMBIENT_INTENSITY
+        ambient.current.color.set('#ffffff')
+      }
+      if (hemi.current) hemi.current.intensity = 0
+      if (sun.current) sun.current.intensity = 0
+      return
+    }
     if (ambient.current) {
       ambient.current.intensity =
         between(NIGHT_AMBIENT_INTENSITY, DAY_AMBIENT_INTENSITY) * raised(LIGHT_BACKDROP_AMBIENT_BOOST) * filled.current
@@ -189,7 +211,7 @@ export default function Sky({
         intensity={DAY_SUN_INTENSITY}
         color={DAY_SUN_COLOR}
         // Performance mode, on a phone or tablet, leaves the sun without one.
-        castShadow={!lean}
+        castShadow={!lean && !even}
         // The map is fitted to the flat and kept coarse on purpose, which is
         // what softens daylight: a piece gets a soft pool under it rather
         // than a hard outline of itself.

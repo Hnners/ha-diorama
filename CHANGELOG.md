@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- A room card's line drawing is now a pen drawing: every sharp edge is a line of the same width, and each surface is hatched by how dark its color is, from nothing on white through upright lines to a close crosshatch, with the room lit evenly and without shadows.
+
 ## [1.43.0] - 2026-12-04
 
 ### Changed

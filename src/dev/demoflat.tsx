@@ -21,7 +21,9 @@
 // `three` adds a second floor that is a copy of the first.
 // `follow=me` or `follow=anyone` has the card follow a made up person, or
 // the room where someone was last detected, with buttons along the bottom
-// to move them from room to room.
+// to move them from room to room. `room=living` shows that room alone as a
+// room card does, with its devices labelled, and `drawing` draws it as a
+// line drawing.
 // A click on a piece flips its entity, the way Home Assistant would. A cover
 // sent to a position runs there at a tenth of its travel every half second.
 import { screenId } from '#/lib/screen.ts'
@@ -84,6 +86,9 @@ if (mobile) {
 const frame = params.get('frame')
 if (frame) config.frame_rooms = frame.split(',')
 if (params.get('first') === 'device') config.first_click = 'device'
+const room = params.get('room')
+if (room) config.fixed_room = room
+if (params.has('drawing')) config.drawing = true
 if (params.has('all')) config.all_floors = true
 if (params.has('three')) {
   // A second floor that is a copy of the first, to see three floors at once.
@@ -96,7 +101,9 @@ if (params.has('three')) {
   ]
   config.decorations = [
     ...(config.decorations ?? []),
-    ...(config.decorations ?? []).filter(item => upstairs.has(item.room)).map(item => ({ ...copy(item), room: `${item.room}_2` })),
+    ...(config.decorations ?? [])
+      .filter(item => upstairs.has(item.room))
+      .map(item => ({ ...copy(item), room: `${item.room}_2` })),
   ]
 }
 if (params.has('single')) {

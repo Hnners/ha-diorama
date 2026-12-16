@@ -199,7 +199,7 @@ export default function Scene({
               <Warmup ready={warm} onReady={() => setWarm(true)} />
               {anchorDevices && onAnchors && <DeviceAnchors devices={anchorDevices} onAnchors={onAnchors} />}
               {onSnapshot && <Snapshot onShot={onSnapshot} onReady={onReady ?? (() => {})} />}
-              <Sky hass={hass} rooms={rooms} mode={sky} direction={config.sun_direction} fill={config.fill_light} />
+              <Sky hass={hass} rooms={rooms} mode={sky} direction={config.sun_direction} fill={config.fill_light} even={config.drawing === true} />
               {/* Everything solid casts and receives, so a lamp throws the things
           around it onto the floor. */}
               <Shadows />
