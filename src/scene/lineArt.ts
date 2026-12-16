@@ -1,17 +1,19 @@
 import { BlendFunction, Effect, EffectAttribute } from 'postprocessing'
 import { Color, Uniform, Vector2, type Camera, type WebGLRenderer } from 'three'
 
-// The room as a line drawing: dark lines on a plain paper white, as in an
-// architect's or an instruction sheet's drawing. A line goes wherever a
-// surface turns, as where a wall meets the floor or the top of a low wall
-// meets its face, and wherever one thing stands in front of another, and
-// round everything against the empty background. Which way each surface
-// faces is worked out from the depth of what was drawn, so the lines follow
-// whatever the walls do in their own shaders.
+// The room as a pen drawing on white paper. A line goes wherever a surface
+// turns, as where a wall meets the floor or the top of a low wall meets its
+// face, wherever one thing stands in front of another, and round everything
+// against the empty background. Which way each surface faces is worked out
+// from the depth of what was drawn, so the lines follow whatever the walls
+// do in their own shaders.
 //
-// Light still shows a little: a lamp that glows tints the paper round it,
-// and the paper is a touch darker where little light falls, so the room
-// keeps its shape.
+// Color is drawn as hatching, the darker the closer: nothing on white, then
+// upright lines, closer upright lines, a diagonal over them, and at the
+// darkest a close crosshatch. Every line, edge or hatching, is the same one
+// pixel of the screen wide. The room is lit evenly for a drawing, see Sky,
+// so the hatching follows each thing's own color; a lamp that is on
+// lightens what is round it, and what glows is tinted with its light.
 
 const fragment = /* glsl */ `
 uniform vec3 ink;
@@ -24,6 +26,31 @@ uniform vec2 projection;
 // far away they are.
 uniform float turn;
 uniform float gap;
+// The screen's pixels to one of the buffer's, so lines and hatching are as
+// wide, and as far apart, on any screen.
+uniform float scale;
+
+// How much of a hatch line covers the pixel at a place on the screen, for a
+// family of parallel lines that many pixels apart, turned that way.
+float hatch(const in vec2 at, const in vec2 across, const in float apart) {
+  float d = abs(fract(dot(at, across) / apart + 0.5) - 0.5) * apart;
+  return 1.0 - smoothstep(0.35, 0.95, d);
+}
+
+// The hatching for a tone, 0 black to 1 white, in steps, each one the one
+// before with more lines: none, upright, closer upright, a diagonal over
+// them, a crosshatch, and a close crosshatch.
+float hatching(const in vec2 at, const in float tone) {
+  const vec2 upright = vec2(1.0, 0.0);
+  const vec2 rising = vec2(0.70710678, 0.70710678);
+  const vec2 falling = vec2(0.70710678, -0.70710678);
+  if (tone > 0.86) return 0.0;
+  if (tone > 0.72) return hatch(at, upright, 7.0);
+  if (tone > 0.58) return hatch(at, upright, 4.0);
+  if (tone > 0.44) return max(hatch(at, upright, 4.0), hatch(at, rising, 6.0));
+  if (tone > 0.28) return max(hatch(at, rising, 4.5), hatch(at, falling, 4.5));
+  return max(max(hatch(at, rising, 3.0), hatch(at, falling, 3.0)), hatch(at, upright, 4.0));
+}
 
 // The ground that only catches shadows is drawn see-through but still has a
 // depth. What is mostly see-through counts as nothing, like the empty sky.
@@ -71,7 +98,7 @@ float edgeWith(const in vec2 uv, const in vec2 offset, const in vec3 here, const
 }
 
 void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth, out vec4 outputColor) {
-  vec2 o = texelSize * thickness;
+  vec2 o = texelSize * thickness * scale;
   vec3 here = placeAt(uv);
   if (here.z == 0.0) {
     // Clear, but for the outline round what was drawn.
@@ -85,14 +112,16 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
   // Only one side of each pair, so a line is one pixel wide, not two.
   float line = max(edgeWith(uv, vec2(o.x, 0.0), here, facing, o), edgeWith(uv, vec2(0.0, o.y), here, facing, o));
 
-  // The paper, a little darker where little light reaches, and tinted where
-  // something glows, which only lit things are bright enough to do.
+  // How light the thing here is, as the eye sees it, and its hatching,
+  // counted in screen pixels from the corner so it holds still.
   float light = dot(inputColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-  vec3 page = paper * mix(0.86, 1.0, smoothstep(0.02, 0.5, light));
+  float tone = pow(clamp(light, 0.0, 1.0), 1.0 / 2.2);
+  line = max(line, hatching(gl_FragCoord.xy / scale, tone));
+  // What glows is tinted with its light, on the paper, unhatched.
   float brightest = max(max(inputColor.r, inputColor.g), inputColor.b);
-  float glow = smoothstep(0.9, 2.5, brightest);
-  vec3 hue = inputColor.rgb / max(brightest, 1e-3);
-  page = mix(page, mix(paper, hue, 0.55), glow);
+  float glow = smoothstep(1.2, 3.0, brightest);
+  vec3 page = mix(paper, mix(paper, inputColor.rgb / max(brightest, 1e-3), 0.5), glow);
+  line *= 1.0 - glow;
   outputColor = vec4(mix(page, ink, line), 1.0);
 }
 `
@@ -100,7 +129,7 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
 export class LineArtEffect extends Effect {
   private readonly camera: Camera
 
-  constructor(camera: Camera, { ink = '#1d1d1f', paper = '#f6f4ef', thickness = 1, turn = 0.06, gap = 0.015 } = {}) {
+  constructor(camera: Camera, { ink = '#161616', paper = '#fbfbf9', thickness = 1, turn = 0.06, gap = 0.015 } = {}) {
     super('LineArtEffect', fragment, {
       blendFunction: BlendFunction.SET,
       attributes: EffectAttribute.DEPTH,
@@ -111,14 +140,16 @@ export class LineArtEffect extends Effect {
         ['projection', new Uniform(new Vector2(1, 1))],
         ['turn', new Uniform(turn)],
         ['gap', new Uniform(gap)],
+        ['scale', new Uniform(1)],
       ]),
     })
     this.camera = camera
   }
 
   // The camera's projection, kept up to date, for a card that changes shape.
-  update(_renderer: WebGLRenderer) {
+  update(renderer: WebGLRenderer) {
     const e = this.camera.projectionMatrix.elements
     ;(this.uniforms.get('projection')!.value as Vector2).set(e[0], e[5])
+    this.uniforms.get('scale')!.value = renderer.getPixelRatio()
   }
 }
