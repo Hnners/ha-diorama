@@ -9,6 +9,16 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.47.0] - 2026-12-16
+
+### Added
+
+- In a line drawing, a piece that is on can be filled with a color behind its lines: a light's own color or one you choose, set with the new Fill when on setting.
+
+### Changed
+
+- A room card drawn as a line drawing now opens at once from a drawing the app keeps of the room, with what is on colored in and lights glowing, instead of building the room in 3D.
+
 ## [1.46.0] - 2026-12-16
 
 ### Added
@@ -1099,7 +1109,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.46.0...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.47.0...HEAD
+[1.47.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.46.0...v1.47.0
 [1.46.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.45.0...v1.46.0
 [1.45.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.44.0...v1.45.0
 [1.44.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.43.0...v1.44.0

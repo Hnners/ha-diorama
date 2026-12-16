@@ -40,18 +40,25 @@ var i = 10, a = 32, o = (e) => e * e * (3 - 2 * e), s = `<svg xmlns="http://www.
 	name: "S.I.M.S. house",
 	description: "Your whole S.I.M.S. house as the app shows it, without the editor, with its devices live"
 }];
-function d() {
-	let e = new URL(import.meta.url);
-	return e.pathname = e.pathname.replace(/[^/]*$/, "sims-card-full.js"), e.href;
+function d(e) {
+	let t = new URL(import.meta.url);
+	return t.pathname = t.pathname.replace(/[^/]*$/, e), t.href;
 }
-var f = null;
-function p(e) {
-	return f ??= import(
+var f = () => d("sims-card-full.js"), p = "sims-room-card-flat", m = null;
+function h() {
+	return m ??= import(
 		/* @vite-ignore */
-		d()
-), f.then(() => customElements.whenDefined(e.full)).then(() => customElements.get(e.full));
+		d("sims-card-flat.js")
+).then(() => customElements.whenDefined(p)), m;
 }
-var m = (e, t) => `${t ? "*house" : e.room ?? ""}|${e.aspect_ratio ?? ""}${e.style === "drawing" ? "|drawing" : ""}`, h = class extends HTMLElement {
+var g = (e, t) => !e.whole && t?.style === "drawing", _ = null;
+function v(e) {
+	return _ ??= import(
+		/* @vite-ignore */
+		f()
+), _.then(() => customElements.whenDefined(e.full)).then(() => customElements.get(e.full));
+}
+var y = (e, t) => `${t ? "*house" : e.room ?? ""}|${e.aspect_ratio ?? ""}${e.style === "drawing" ? "|drawing" : ""}`, b = class extends HTMLElement {
 	config = null;
 	connection = null;
 	inner = null;
@@ -65,12 +72,12 @@ var m = (e, t) => `${t ? "*house" : e.room ?? ""}|${e.aspect_ratio ?? ""}${e.sty
 		this.connection = e, this.inner && (this.inner.hass = e);
 	}
 	connectedCallback() {
-		this.style.display = "block", this.style.position = "relative", p(this.kind).then(() => this.handOver());
+		this.style.display = "block", this.style.position = "relative", (g(this.kind, this.config) ? h() : v(this.kind)).then(() => this.handOver());
 	}
 	async showPicture() {
 		let e = this.config;
 		if (!e || this.picture) return;
-		let t = await r(m(e, this.kind.whole));
+		let t = await r(y(e, this.kind.whole));
 		if (!t || this.inner || this.picture) return;
 		this.pictureUrl = URL.createObjectURL(t);
 		let n = document.createElement("img");
@@ -78,7 +85,7 @@ var m = (e, t) => `${t ? "*house" : e.room ?? ""}|${e.aspect_ratio ?? ""}${e.sty
 	}
 	handOver() {
 		if (this.inner || !this.config) return;
-		let e = document.createElement(this.kind.full);
+		let e = document.createElement(g(this.kind, this.config) ? p : this.kind.full);
 		e.setConfig(this.config), this.connection && (e.hass = this.connection), this.inner = e, this.append(e);
 		let t = this.picture;
 		t && (t.style.position = "absolute", t.style.inset = "0", t.style.height = "100%", t.style.objectFit = "cover", t.style.pointerEvents = "none", setTimeout(() => {
@@ -94,17 +101,17 @@ var m = (e, t) => `${t ? "*house" : e.room ?? ""}|${e.aspect_ratio ?? ""}${e.sty
 			rows: "auto"
 		};
 	}
-}, g = window;
-g.customCards ??= [];
-for (let e of u) customElements.get(e.type) || customElements.define(e.type, class extends h {
+}, x = window;
+x.customCards ??= [];
+for (let e of u) customElements.get(e.type) || customElements.define(e.type, class extends b {
 	kind = e;
 	static async getConfigForm() {
-		return (await p(e)).getConfigForm();
+		return (await v(e)).getConfigForm();
 	}
 	static async getStubConfig(t) {
-		return (await p(e)).getStubConfig(t);
+		return (await v(e)).getStubConfig(t);
 	}
-}), g.customCards.some((t) => t.type === e.type) || g.customCards.push({
+}), x.customCards.some((t) => t.type === e.type) || x.customCards.push({
 	type: e.type,
 	name: e.name,
 	description: e.description,
