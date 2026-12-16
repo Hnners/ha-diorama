@@ -9,6 +9,12 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.48.5] - 2026-12-16
+
+### Fixed
+
+- Drawing a room for line drawing room cards can no longer hang: anything that goes wrong while taking the room's pictures or sending them now fails that room with the reason.
+
 ## [1.48.4] - 2026-12-16
 
 ### Fixed
@@ -16,9 +22,6 @@ moves that section under the new version and uses it as the release notes.
 - Rooms are drawn for line drawing room cards in a view kept on the screen, though unseen, and a room that fails says more about why in the app's log.
 
 ## [1.48.3] - 2026-12-16
-
-### Fixed
-
 
 ### Fixed
 
@@ -1143,7 +1146,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.4...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.5...HEAD
+[1.48.5]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.4...v1.48.5
 [1.48.4]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.3...v1.48.4
 [1.48.3]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.2...v1.48.3
 [1.48.2]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.1...v1.48.2
