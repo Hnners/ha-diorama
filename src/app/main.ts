@@ -136,12 +136,20 @@ async function redraw() {
       if (again) break
       mark(room, 'drawing')
       let reason = 'The room is no longer in the house'
+      let detail = ''
       const drawn = await drawRoom(hass, ready, room).catch((error: unknown) => {
         reason = error instanceof Error ? error.message : String(error)
+        detail = error instanceof Error ? (error.stack ?? '') : ''
         return null
       })
       if (!drawn) {
         mark(room, 'failed', reason)
+        // Written to the app's log as well, where it can be looked into.
+        void fetch('api/pictures/failed', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ room, reason: `${reason}\n${detail}` }),
+        }).catch(() => {})
         continue
       }
       const r = await fetch(`api/pictures/${encodeURIComponent(room)}`, {

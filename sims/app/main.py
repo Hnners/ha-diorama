@@ -237,6 +237,17 @@ async def put_pictures(room: str, request: Request):
     return {"ok": True}
 
 
+@app.post("/api/pictures/failed")
+async def picture_failed(request: Request):
+    """A room the page could not draw, and why, written to the app's log."""
+    try:
+        body = await request.json()
+    except ValueError:
+        body = {}
+    log.warning("Could not draw room %s: %s", str(body.get("room", "?"))[:80], str(body.get("reason", "?"))[:4000])
+    return {"ok": True}
+
+
 @app.get("/api/pictures/room")
 async def get_picture_meta(room: str):
     """A room's pictures' metadata, by the room's id or name as a room card names it, and
