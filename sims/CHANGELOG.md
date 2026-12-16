@@ -9,6 +9,12 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.48.3] - 2026-12-16
+
+### Fixed
+
+- Drawing rooms for line drawing room cards no longer wears out the browser's 3D views, and stops at once with a clear message when the browser will not start one.
+
 ## [1.48.2] - 2026-12-16
 
 ### Changed
@@ -1128,7 +1134,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.2...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.3...HEAD
+[1.48.3]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.2...v1.48.3
 [1.48.2]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.1...v1.48.2
 [1.48.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.0...v1.48.1
 [1.48.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.47.0...v1.48.0
