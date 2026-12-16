@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- A room that cannot be drawn for line drawing room cards is now noted in the app's log, with what went wrong.
+
 ## [1.48.1] - 2026-12-16
 
 ### Fixed
