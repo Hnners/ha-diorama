@@ -9,6 +9,17 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.46.0] - 2026-12-16
+
+### Added
+
+- A S.I.M.S. house card shows the whole house on a dashboard as the app does, without the editor.
+- A Line drawing button over the editor's 3D view shows the house as a line drawing, to see the hatching while setting it.
+
+### Changed
+
+- Hatch lines in a line drawing are finer and lighter than the outlines, so the edges stand out.
+
 ## [1.45.0] - 2026-12-16
 
 ### Added
@@ -1088,7 +1099,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.45.0...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.46.0...HEAD
+[1.46.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.45.0...v1.46.0
 [1.45.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.44.0...v1.45.0
 [1.44.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.43.0...v1.44.0
 [1.43.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.42.0...v1.43.0
