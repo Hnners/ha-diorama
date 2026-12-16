@@ -7,6 +7,8 @@ import '#/main.tsx'
 import { HomeConnection } from '#/app/connection.ts'
 import { openMoreInfo, updateMoreInfo } from '#/app/moreInfo.ts'
 import { defineShims } from '#/app/shims.ts'
+import { prepared } from '#/main.tsx'
+import { drawRoom } from '#/prerender/draw.tsx'
 import { backgroundOf } from '#/lib/background.ts'
 import type { CardConfig, HomeAssistant } from '#/types.ts'
 
@@ -53,6 +55,75 @@ async function flushSave() {
     unsaved ??= config
     toast('Could not save the house. Trying again…', true)
     saveTimer = setTimeout(() => void flushSave(), 5000)
+    return
+  }
+  saved = config
+  redrawSoon()
+}
+
+// ------------------------------------------------------------ pre-drawn rooms
+
+// Each room's line drawing is drawn again, out of sight, a little after the
+// house is saved, for room cards to show at once. Only rooms the app says
+// have changed are drawn, one at a time, and a save in the middle starts the
+// round over once it is done. See src/prerender.
+let saved: CardConfig | null = null
+let redrawTimer: ReturnType<typeof setTimeout> | undefined
+let drawing = false
+let again = false
+const REDRAW_AFTER_MS = 4000
+
+function redrawSoon() {
+  clearTimeout(redrawTimer)
+  redrawTimer = setTimeout(() => void redraw(), REDRAW_AFTER_MS)
+}
+
+const base64Of = async (blob: Blob) => {
+  const bytes = new Uint8Array(await blob.arrayBuffer())
+  let text = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(text)
+}
+
+async function redraw() {
+  if (drawing) {
+    again = true
+    return
+  }
+  const from = saved ?? house
+  if (!hass || !from) return redrawSoon()
+  drawing = true
+  again = false
+  try {
+    const { stale } = (await (await fetch('api/pictures')).json()) as { stale: string[] }
+    if (stale.length === 0) return
+    const { stamp } = (await (await fetch('api/house/stamp')).json()) as { stamp: number }
+    const ready = prepared(from)
+    for (const room of stale) {
+      if (again) break
+      const drawn = await drawRoom(hass, ready, room).catch(() => null)
+      if (!drawn) continue
+      const r = await fetch(`api/pictures/${encodeURIComponent(room)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          stamp,
+          meta: drawn.meta,
+          ink: await base64Of(drawn.ink),
+          mask: await base64Of(drawn.mask),
+        }),
+      })
+      // Saved again in the meantime: the round after this one draws it.
+      if (r.status === 409) {
+        again = true
+        break
+      }
+    }
+  } catch {
+    // Tried again on the next save.
+  } finally {
+    drawing = false
+    if (again) redrawSoon()
   }
 }
 
@@ -217,8 +288,11 @@ async function start() {
   }
   const { config } = (await r.json()) as { config: CardConfig }
   house = config
+  saved = config
   if (!house.rooms?.length && !location.hash) location.hash = '#edit'
   route()
+  // Rooms drawn by an older version, or changed while the page was closed.
+  redrawSoon()
 }
 
 void start()

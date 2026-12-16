@@ -1,4 +1,4 @@
-import { useFrame, useThree } from '@react-three/fiber'
+import { useFrame, useThree, type RootState } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import type { WebGLRenderer } from 'three'
 
@@ -36,7 +36,17 @@ function blobOf(dataUrl: string): Blob {
 // taken: a canvas showing an image from another site, like a cover from a
 // music service, cannot be read back, and that must never keep the view
 // from showing.
-export default function Snapshot({ onShot, onReady }: { onShot: (picture: Blob) => void; onReady: () => void }) {
+// `take`, when given, is handed the view in the tick it is drawn, to take
+// what it wants from it rather than the usual picture.
+export default function Snapshot({
+  onShot,
+  onReady,
+  take,
+}: {
+  onShot: (picture: Blob) => void
+  onReady: () => void
+  take?: (three: RootState) => void
+}) {
   const invalidate = useThree(state => state.invalidate)
   const first = useRef<number | null>(null)
   const last = useRef(0)
@@ -52,7 +62,8 @@ export default function Snapshot({ onShot, onReady }: { onShot: (picture: Blob) 
 
   // After the frame is drawn, in the same tick, while the picture is still
   // on the canvas: a priority above the effects', which draw at 1.
-  useFrame(({ gl, invalidate: again }) => {
+  useFrame(three => {
+    const { gl, invalidate: again } = three
     const count = drawn.get(gl) ?? 0
     const fresh = count !== seen.current
     seen.current = count
@@ -68,7 +79,8 @@ export default function Snapshot({ onShot, onReady }: { onShot: (picture: Blob) 
     wanted.current = false
     taken.current = true
     try {
-      shot.current(blobOf(gl.domElement.toDataURL('image/webp', 0.85)))
+      if (take) take(three)
+      else shot.current(blobOf(gl.domElement.toDataURL('image/webp', 0.85)))
     } catch {
       // A canvas the browser will not read back has no picture to give.
     }

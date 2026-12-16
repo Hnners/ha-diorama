@@ -6,7 +6,8 @@ import { EDITOR_SELECTED_COLOR } from '#/theme.ts'
 import { FOCUS_FADE_S } from '#/constants.ts'
 import { redrawShadows, showOnly } from '#/scene/focus.ts'
 import { markDrawn } from '#/scene/snapshot.tsx'
-import { HatchPass } from '#/scene/hatch.ts'
+import { FILL_MARK } from '#/scene/fill.ts'
+import { fillPaint, hatchPaint, PaintPass } from '#/scene/hatch.ts'
 import { LineArtEffect } from '#/scene/lineArt.ts'
 import { setComposed } from '#/scene/warm.ts'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -94,6 +95,8 @@ type Props = {
   // The view as a line drawing, see lineArt.ts: no occlusion, outline or
   // tone mapping, only the lines and the paper, smoothed.
   drawing?: boolean
+  // Whether a drawing fills what is on with its color.
+  fills?: boolean
 }
 
 type Pipeline = {
@@ -105,7 +108,7 @@ type Pipeline = {
   paint: Material
 }
 
-export default function Effects({ selected, focus = null, drawing = false }: Props) {
+export default function Effects({ selected, focus = null, drawing = false, fills = true }: Props) {
   const gl = useThree(state => state.gl)
   const scene = useThree(state => state.scene)
   const camera = useThree(state => state.camera)
@@ -127,10 +130,13 @@ export default function Effects({ selected, focus = null, drawing = false }: Pro
     const composer = new EffectComposer(gl, { frameBufferType: HalfFloatType })
     composer.addPass(new RenderPass(scene, camera))
     if (drawing) {
-      // The colors hatched by hand, drawn first for the drawing to read.
-      const hatches = new HatchPass(scene, camera)
+      // The colors hatched by hand, and the fills of what is on, drawn first
+      // for the drawing to read.
+      const hatches = new PaintPass(scene, camera, hatchPaint)
+      const filled = new PaintPass(scene, camera, fills ? fillPaint : () => null, FILL_MARK)
       composer.addPass(hatches)
-      composer.addPass(new EffectPass(camera, new LineArtEffect(camera, hatches.target.texture)))
+      composer.addPass(filled)
+      composer.addPass(new EffectPass(camera, new LineArtEffect(camera, hatches.target.texture, filled.target.texture)))
     }
     // A drawing has no shading for occlusion to darken.
     if (!drawing) {
@@ -194,7 +200,7 @@ export default function Effects({ selected, focus = null, drawing = false }: Pro
       // The composer disposes of its passes, and they of their effects.
       composer.dispose()
     }
-  }, [gl, scene, camera, outlined, light, drawing])
+  }, [gl, scene, camera, outlined, light, drawing, fills])
 
   useEffect(() => {
     // The composer sizes its buffers from the canvas, which follows the

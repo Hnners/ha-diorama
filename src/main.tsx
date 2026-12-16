@@ -349,7 +349,7 @@ class DioramaCard extends ReactHost<CardConfig> {
 }
 
 // A saved house in the shape the card draws, as the house card takes it.
-function prepared(house: CardConfig): CardConfig {
+export function prepared(house: CardConfig): CardConfig {
   const next = migrate(house)
   validate(next)
   return next

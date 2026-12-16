@@ -16,6 +16,7 @@ import {
   type DecorationKind,
 } from '#/decoration/catalog.ts'
 import ColorWell from '#/editor/ColorWell.tsx'
+import { fillSetting } from '#/scene/fill.ts'
 import { WIDEST_SPACING } from '#/scene/hatch.ts'
 import { levelsAt, topsFor } from '#/decoration/surfaces.ts'
 import { isModelKind, MODEL_FAMILY, modelIdOf, modelKind, modelKindId, modelKinds } from '#/decoration/models.ts'
@@ -95,6 +96,8 @@ const accent = EDITOR_TINT_COLOR
 // The hatchings to pick from, by how many directions of line they have.
 const HATCH_LINES = ['None', 'Upright', 'Upright and diagonal', 'Crosshatch', 'Crosshatch and upright']
 const DEFAULT_SPACING = 5
+// The fill a piece is given when a color of its own is first chosen.
+const DEFAULT_FILL = '#ffd27a'
 
 // A saved map without one of its keys, or nothing once it is empty, so a
 // setting put back to its default leaves no trace in the card's config.
@@ -789,6 +792,56 @@ export default function DecorationPanel({
             Only seen on a room card drawn as a line drawing. Spacing is the gap between lines: smaller is darker.
           </p>
         </div>
+
+        {/* What it is filled with in a line drawing while it is on, behind
+            its hatching: a light's own color, a color of its own, or nothing. */}
+        {(isLight || kind.expresses.includes('toggle')) &&
+          (() => {
+            const chosen = fillSetting(item.drawing_fill, isLight)
+            const custom = chosen !== 'light' && chosen !== 'none'
+            const lastCustom = custom ? chosen : DEFAULT_FILL
+            return (
+              <div className={group}>
+                <p className={groupTitle}>Fill when on</p>
+                <label className={cn(row, 'grid-cols-[96px_1fr_24px]')}>
+                  Fill
+                  <select
+                    aria-label="Fill when on"
+                    className={field}
+                    value={custom ? 'custom' : chosen}
+                    onChange={e =>
+                      onUpdate(item.id, {
+                        drawing_fill: e.target.value === 'custom' ? lastCustom : e.target.value,
+                      })
+                    }
+                  >
+                    {isLight && <option value="light">The color it is lit</option>}
+                    <option value="custom">A color of its own</option>
+                    <option value="none">None</option>
+                  </select>
+                  <ResetButton
+                    label="Fill when on"
+                    changed={item.drawing_fill !== undefined}
+                    onReset={() => onUpdate(item.id, { drawing_fill: undefined })}
+                  />
+                </label>
+                {custom && (
+                  <label className={cn(row, 'grid-cols-[96px_1fr_24px]')}>
+                    <span className="text-label-2 pl-3">Color</span>
+                    <ColorWell
+                      aria-label="Fill color"
+                      value={chosen}
+                      onChange={v => onUpdate(item.id, { drawing_fill: v })}
+                    />
+                    <span />
+                  </label>
+                )}
+                <p className={note}>
+                  Only seen in a line drawing: while it is on, the piece is filled with this color behind its lines.
+                </p>
+              </div>
+            )
+          })()}
 
         {/* How a light glows when its device does not say: a switch, or a
             light with only a brightness. Each control stands, greyed out,

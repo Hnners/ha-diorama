@@ -260,6 +260,10 @@ export type DecorationConfig = {
   // The hatching of its colors in a line drawing, by the color's slot, where
   // it is set by hand. A color left out is hatched by how dark it is.
   hatching?: Record<string, Hatching>
+  // What the piece is filled with in a line drawing while it is on, behind
+  // its hatching: a color, 'light' for the color a light is lit in, or
+  // 'none'. Missing is 'light' for a light and 'none' for anything else.
+  drawing_fill?: string
   // A picture on a piece of wall art: a small WebP or JPEG, 512 pixels on its
   // longest side at most, as a data URL, kept with the piece.
   image?: string
