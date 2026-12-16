@@ -11,6 +11,10 @@ moves that section under the new version and uses it as the release notes.
 
 ### Fixed
 
+- Rooms are drawn for line drawing room cards in a view kept on the screen, though unseen, and a room that fails says more about why in the app's log.
+
+### Fixed
+
 - Drawing rooms for line drawing room cards no longer wears out the browser's 3D views, and stops at once with a clear message when the browser will not start one.
 
 ## [1.48.2] - 2026-12-16
