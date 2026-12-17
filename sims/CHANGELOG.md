@@ -9,6 +9,12 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.48.7] - 2026-12-17
+
+### Fixed
+
+- The app no longer throws away every room's drawing as out of date, so line drawing room cards finally get their pictures.
+
 ## [1.48.6] - 2026-12-17
 
 ### Fixed
@@ -1152,7 +1158,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.6...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.7...HEAD
+[1.48.7]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.6...v1.48.7
 [1.48.6]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.5...v1.48.6
 [1.48.5]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.4...v1.48.5
 [1.48.4]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.3...v1.48.4
