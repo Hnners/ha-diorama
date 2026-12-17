@@ -50,6 +50,10 @@ function rgbOf(hex: string): [number, number, number] {
   return m ? [parseInt(m[1], 16) / 255, parseInt(m[2], 16) / 255, parseInt(m[3], 16) / 255] : [1, 1, 1]
 }
 
+// Whether a piece fills and glows as a light does: a light, or any piece
+// with a light behind it, as a tree's lights.
+const lightLike = (piece: FlatPiece) => piece.light || (piece.entity?.startsWith('light.') ?? false)
+
 // Whether a piece is on, and the color it is lit in, 0 to 1 each, from its
 // device, or as it was left with none. `guess` stands for the device until
 // it says otherwise.
@@ -94,7 +98,7 @@ export function paint(
 
   const lit = meta.pieces.flatMap(piece => {
     const state = pieceState(hass, piece, piece.entity ? guesses.get(piece.entity) : undefined)
-    const fill = fillOf(piece.fill, piece.light, state.on, state.lit)
+    const fill = fillOf(piece.fill, lightLike(piece), state.on, state.lit)
     return fill ? [{ piece, fill, level: state.level }] : []
   })
   if (lit.length === 0) return
@@ -103,7 +107,7 @@ export function paint(
   const glows = canvasOf(width, height)
   const g = glows.getContext('2d')!
   for (const { piece, fill, level } of lit) {
-    if (!piece.light) continue
+    if (!lightLike(piece)) continue
     const x = piece.x * width
     const y = piece.y * height
     const reach = Math.max(piece.r * GLOW_REACH, GLOW_LEAST) * width

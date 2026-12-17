@@ -273,6 +273,9 @@ export default function DecorationPanel({
     const channels = hass && boundDevice ? levelChannels(hass, boundDevice.entity_id) : []
     // A light piece takes a color of its own for when its device has none.
     const isLight = kind.expresses.includes('color')
+    // Filled and glowing in a line drawing like a light: a light, or any
+    // piece with a light behind it, as a tree's lights.
+    const fillsAsLight = isLight || (boundDevice?.entity_id.startsWith('light.') ?? false)
     const deviceColored = boundSignals.includes('color') || boundSignals.includes('warmth')
     const deviceDimmed = boundSignals.includes('level')
     const lightNote =
@@ -758,9 +761,9 @@ export default function DecorationPanel({
 
         {/* What it is filled with in a line drawing while it is on, behind
             its hatching: a light's own color, a color of its own, or nothing. */}
-        {(isLight || kind.expresses.includes('toggle')) &&
+        {(fillsAsLight || kind.expresses.includes('toggle')) &&
           (() => {
-            const chosen = fillSetting(item.drawing_fill, isLight)
+            const chosen = fillSetting(item.drawing_fill, fillsAsLight)
             const custom = chosen !== 'light' && chosen !== 'none'
             const lastCustom = custom ? chosen : DEFAULT_FILL
             return (
@@ -778,7 +781,7 @@ export default function DecorationPanel({
                       })
                     }
                   >
-                    {isLight && <option value="light">The color it is lit</option>}
+                    {fillsAsLight && <option value="light">The color it is lit</option>}
                     <option value="custom">A color of its own</option>
                     <option value="none">None</option>
                   </select>

@@ -204,7 +204,12 @@ function DecorationModel({
   const lit = state?.glow
   const fillHex =
     drawing && kind
-      ? fillOf(item.drawing_fill, kind.expresses.includes('color'), state?.on ?? false, lit && srgbOf(lit))
+      ? fillOf(
+          item.drawing_fill,
+          kind.expresses.includes('color') || state?.light === true,
+          state?.on ?? false,
+          lit && srgbOf(lit),
+        )
       : null
   const fill = useMemo(() => (fillHex ? new Color(fillHex) : undefined), [fillHex])
   if (!kind) return null

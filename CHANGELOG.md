@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- A piece with a light behind it, such as a Christmas tree on a light, now fills and glows like a light in a line drawing.
+
 ## [1.49.0] - 2026-12-17
 
 ### Added
