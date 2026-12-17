@@ -214,7 +214,14 @@ async def put_pictures(room: str, request: Request):
         stamp = HOUSE.stat().st_mtime_ns
     except OSError:
         stamp = 0
-    if body.get("stamp") != stamp:
+    # The page holds the stamp as a JavaScript number, which keeps only the
+    # first sixteen or so of its nineteen digits, so the two are compared at
+    # that precision.
+    try:
+        said = float(body.get("stamp"))
+    except (TypeError, ValueError):
+        said = None
+    if said != float(stamp):
         raise HTTPException(409, "The house has changed since")
     house = read_house() or {}
     if not any(r.get("id") == room for r in house.get("rooms") or []):
