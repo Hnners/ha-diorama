@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- Lights glow in a small halo close round them on line drawing room cards.
+
 ## [1.49.2] - 2026-12-17
 
 ### Changed

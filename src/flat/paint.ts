@@ -12,8 +12,8 @@ const PAPER = '#fbfbf9'
 // How strong a light's glow is at its middle, and how far it reaches, as
 // many times the light's own reach, and at least a share of the width.
 const GLOW_ALPHA = 0.8
-const GLOW_REACH = 1.8
-const GLOW_LEAST = 0.04
+const GLOW_REACH = 0.54
+const GLOW_LEAST = 0.012
 
 // The mask taken apart: the paper alone, and each numbered piece alone, both
 // as white shapes on nothing, at the mask's size.
