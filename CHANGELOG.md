@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- Lights glow in a tighter, stronger pool on line drawing room cards.
+
 ## [1.49.1] - 2026-12-17
 
 ### Fixed
