@@ -1011,7 +1011,7 @@ function ht(e) {
 }
 //#endregion
 //#region src/flat/paint.ts
-var gt = "#fbfbf9", _t = .55, vt = 3, yt = .07;
+var gt = "#fbfbf9", _t = .8, vt = 1.8, yt = .04;
 function bt(e, t) {
 	let n = document.createElement("canvas");
 	return n.width = e, n.height = t, n;
@@ -1090,8 +1090,8 @@ function wt(e, t, n, r, i) {
 	let l = bt(a, o), u = l.getContext("2d");
 	for (let { piece: e, fill: t, level: n } of c) {
 		if (!St(e)) continue;
-		let r = e.x * a, i = e.y * o, s = Math.max(e.r * vt, yt) * a, c = u.createRadialGradient(r, i, 0, r, i, s), [l, d, f] = Z(t).map((e) => Math.round(e * 255)), p = _t * Math.max(n ?? 1, .35);
-		c.addColorStop(0, `rgba(${l},${d},${f},${p})`), c.addColorStop(.45, `rgba(${l},${d},${f},${p * .45})`), c.addColorStop(1, `rgba(${l},${d},${f},0)`), u.fillStyle = c, u.fillRect(r - s, i - s, s * 2, s * 2);
+		let r = e.x * a, i = e.y * o, s = Math.max(e.r * vt, yt) * a, c = u.createRadialGradient(r, i, 0, r, i, s), [l, d, f] = Z(t).map((e) => Math.round(e * 255)), p = _t * Math.max(n ?? 1, .5);
+		c.addColorStop(0, `rgba(${l},${d},${f},${p})`), c.addColorStop(.55, `rgba(${l},${d},${f},${p * .65})`), c.addColorStop(1, `rgba(${l},${d},${f},0)`), u.fillStyle = c, u.fillRect(r - s, i - s, s * 2, s * 2);
 	}
 	u.globalCompositeOperation = "destination-in", u.imageSmoothingEnabled = !0, u.drawImage(n.paper, 0, 0, a, o), s.drawImage(l, 0, 0);
 	let d = bt(a, o), f = d.getContext("2d");

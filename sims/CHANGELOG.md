@@ -9,6 +9,12 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.49.2] - 2026-12-17
+
+### Changed
+
+- Lights glow in a tighter, stronger pool on line drawing room cards.
+
 ## [1.49.1] - 2026-12-17
 
 ### Fixed
@@ -1170,7 +1176,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.49.1...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.49.2...HEAD
+[1.49.2]: https://github.com/CarlesRojas/ha-diorama/compare/v1.49.1...v1.49.2
 [1.49.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.49.0...v1.49.1
 [1.49.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.7...v1.49.0
 [1.48.7]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.6...v1.48.7
