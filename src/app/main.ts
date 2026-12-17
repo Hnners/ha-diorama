@@ -77,10 +77,28 @@ let everyRoom = false
 let shown: RoomDrawing[] = []
 
 // Tells the settings how each room stands.
+let busyNow = false
 function tell(rooms: RoomDrawing[], busy: boolean) {
   shown = rooms
-  setDrawings({ rooms, busy })
+  busyNow = busy
+  setDrawings({ rooms, busy, paused: busy && document.visibilityState !== 'visible' })
 }
+
+// A browser draws nothing on a page out of sight, so the drawing waits for
+// it to come back, and the settings say so meanwhile.
+const inSight = () => document.visibilityState === 'visible'
+function whenInSight(): Promise<void> {
+  if (inSight()) return Promise.resolve()
+  return new Promise(done => {
+    const look = () => {
+      if (!inSight()) return
+      document.removeEventListener('visibilitychange', look)
+      done()
+    }
+    document.addEventListener('visibilitychange', look)
+  })
+}
+document.addEventListener('visibilitychange', () => tell(shown, busyNow))
 function mark(id: string, state: RoomDrawing['state'], reason?: string) {
   tell(
     shown.map(r => (r.id === id ? { ...r, state, reason } : r)),
@@ -143,6 +161,8 @@ async function redraw() {
     const { stamp } = (await (await fetch('api/house/stamp')).json()) as { stamp: number }
     const ready = prepared(from)
     for (const room of stale) {
+      if (again) break
+      await whenInSight()
       if (again) break
       mark(room, 'drawing')
       let reason = 'The room is no longer in the house'

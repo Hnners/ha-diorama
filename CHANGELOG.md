@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- Drawing rooms for line drawing room cards pauses while the app's page is out of sight, where the browser draws nothing, and carries on when you come back, rather than failing every room.
+
 ## [1.48.5] - 2026-12-16
 
 ### Fixed

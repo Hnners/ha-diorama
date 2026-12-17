@@ -925,7 +925,7 @@ export default function CardPanel({ hass, config, onChange, opening, onOpen }: P
 function RoomDrawingsSection() {
   const drawings = useDrawings()
   if (!drawings || drawings.rooms.length === 0) return null
-  const { rooms, busy } = drawings
+  const { rooms, busy, paused } = drawings
   const done = rooms.filter(r => r.state === 'drawn').length
   const failed = rooms.filter(r => r.state === 'failed').length
   const share = rooms.length ? done / rooms.length : 0
@@ -939,7 +939,13 @@ function RoomDrawingsSection() {
             {failed > 0 && <span className="text-label-2"> · {failed} failed</span>}
           </span>
           <span className="text-label-2 text-xs">
-            {busy ? 'Drawing…' : rooms.some(r => r.state === 'waiting') ? 'Starting soon' : 'Up to date'}
+            {paused
+              ? 'Paused while this page is out of sight'
+              : busy
+                ? 'Drawing…'
+                : rooms.some(r => r.state === 'waiting')
+                  ? 'Starting soon'
+                  : 'Up to date'}
           </span>
         </div>
         <div
@@ -980,8 +986,8 @@ function RoomDrawingsSection() {
           Redraw all rooms
         </button>
         <p className={note}>
-          Each room is drawn again a few seconds after it changes, while this page is open and in front. Keep it open
-          until every room is drawn.
+          Each room is drawn again a few seconds after it changes. The browser only draws while this page is open and on
+          screen, so drawing pauses while you are on another tab or window and carries on when you come back.
         </p>
       </div>
     </Section>

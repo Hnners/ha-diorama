@@ -12,7 +12,8 @@ export type RoomDrawing = {
   // What went wrong, for one that failed.
   reason?: string
 }
-export type Drawings = { rooms: RoomDrawing[]; busy: boolean }
+// `paused` while the page is out of sight, which a browser draws nothing in.
+export type Drawings = { rooms: RoomDrawing[]; busy: boolean; paused?: boolean }
 
 let current: Drawings | null = null
 let redrawAll: (() => void) | null = null
