@@ -163,6 +163,7 @@ function itemState(
   }
   return {
     on,
+    light: entityId.startsWith('light.'),
     // Missing, not one, when the device has no percentage: a device that
     // only switches must not read as fully open. A light on a switch shines
     // at the piece's own brightness, full when it has none.

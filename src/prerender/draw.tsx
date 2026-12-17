@@ -239,7 +239,8 @@ export async function drawRoom(hass: HomeAssistant, house: CardConfig, roomId: s
         id: d.id,
         entity: deviceOf.get(d.id),
         fill: d.drawing_fill,
-        light: kind?.expresses.includes('color') ?? false,
+        // A light, or a piece with a light behind it, as a tree's lights.
+        light: (kind?.expresses.includes('color') ?? false) || (deviceOf.get(d.id)?.startsWith('light.') ?? false),
         color: d.light_color ?? LIGHT_GLOW_COLOR,
         rest: deviceOf.has(d.id) ? undefined : d.rest,
         ...at,

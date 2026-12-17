@@ -13,6 +13,9 @@ export type ItemState = {
   levels: Record<string, number>
   // 0 to 1 each, the light tint
   glow: [number, number, number]
+  // Whether the device behind it is a light, which a line drawing fills in
+  // its color and lets glow, whatever the piece is.
+  light?: boolean
   // Raw numeric reading, for models with a display.
   value?: number
   // What a smart plug's device draws, in watts, from its power sensor.
@@ -43,7 +46,8 @@ export function sameState(a: ItemState | null, b: ItemState | null) {
     a.moisture !== b.moisture ||
     a.text !== b.text ||
     a.presses !== b.presses ||
-    a.dragged !== b.dragged
+    a.dragged !== b.dragged ||
+    a.light !== b.light
   )
     return false
   if (!sameShowing(a.showing, b.showing)) return false
