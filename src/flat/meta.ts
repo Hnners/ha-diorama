@@ -22,10 +22,17 @@ export type FlatPiece = {
   color: string
   // How it stands with no device behind it.
   rest?: RestState
-  // Its middle and reach, as shares of the picture's width and height.
-  x: number
-  y: number
-  r: number
+}
+
+// Where a piece shows in one view: its middle and reach, as shares of the
+// picture's width and height.
+export type FlatSpot = { x: number; y: number; r: number }
+
+// One of the room's eight views, see roomViews.ts: where each numbered
+// piece shows in it, by its number, and where each device's label points.
+export type FlatView = {
+  at: Record<number, FlatSpot>
+  anchors: Record<string, { x: number; y: number }>
 }
 
 export type FlatMeta = {
@@ -34,6 +41,7 @@ export type FlatMeta = {
   room: string
   name: string
   pieces: FlatPiece[]
-  // Where each device's label points, as shares of the picture.
-  anchors: Record<string, { x: number; y: number }>
+  // The eight views, in order, and the one the card opens on.
+  views: FlatView[]
+  start: number
 }

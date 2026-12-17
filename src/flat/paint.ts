@@ -1,7 +1,7 @@
 import { fillOf } from '#/scene/fill.ts'
 import { kelvinToRgb, signalValues } from '#/signals.ts'
 import type { HomeAssistant } from '#/types.ts'
-import type { FlatMeta, FlatPiece } from '#/flat/meta.ts'
+import type { FlatMeta, FlatPiece, FlatView } from '#/flat/meta.ts'
 
 // The pre-drawn room put back together: the paper, a soft glow round each
 // light that is on, each piece that is on filled with its color, and the ink
@@ -78,6 +78,7 @@ export function pieceState(hass: HomeAssistant, piece: FlatPiece, guess?: boolea
 export function paint(
   target: HTMLCanvasElement,
   meta: FlatMeta,
+  view: FlatView,
   cut: Cutouts,
   hass: HomeAssistant,
   guesses: ReadonlyMap<string, boolean>,
@@ -107,10 +108,11 @@ export function paint(
   const glows = canvasOf(width, height)
   const g = glows.getContext('2d')!
   for (const { piece, fill, level } of lit) {
-    if (!lightLike(piece)) continue
-    const x = piece.x * width
-    const y = piece.y * height
-    const reach = Math.max(piece.r * GLOW_REACH, GLOW_LEAST) * width
+    const spot = view.at[piece.n]
+    if (!lightLike(piece) || !spot) continue
+    const x = spot.x * width
+    const y = spot.y * height
+    const reach = Math.max(spot.r * GLOW_REACH, GLOW_LEAST) * width
     const gradient = g.createRadialGradient(x, y, 0, x, y, reach)
     const [r, gr, b] = rgbOf(fill).map(v => Math.round(v * 255))
     const strength = GLOW_ALPHA * Math.max(level ?? 1, 0.5)

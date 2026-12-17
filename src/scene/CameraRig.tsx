@@ -46,6 +46,10 @@ type Props = {
   // The room the card has flown to, which the camera keeps fitted to the
   // card as it changes shape until the viewer moves it.
   focus?: string | null
+  // For a room card: the side it looks at the room from, as a direction
+  // from the room to the camera, and how much closer than fitted it comes.
+  // A new one swings the camera round to it.
+  around?: { from: [number, number, number]; zoom: number }
   // The floor of the home in view. On another one the camera starts over,
   // landing on its whole floor or on the room in focus, with no flight.
   floor?: string | null
@@ -126,6 +130,7 @@ export default function CameraRig({
   view,
   framed,
   focus,
+  around,
   floor = null,
   handle,
   onAway,
@@ -263,6 +268,19 @@ export default function CameraRig({
     // stand in the stairwell beside it rather than in it.
     for (const item of decorations)
       if (item.below && item.room === room.id) signs.push({ id: '', points: pieceOutline(item) })
+    if (around) {
+      const { position, target } = frameRooms(
+        [room],
+        size.width / size.height,
+        sceneHeight(decorations.filter(d => d.room === room.id)),
+        around.from,
+        CAMERA_ROOM_FIT_MARGIN / Math.max(around.zoom, 0.1),
+        true,
+        1,
+        signs,
+      )
+      return { position: triple(position), target: triple(target) }
+    }
     return room.camera
       ? fit(
           room.camera,
@@ -664,6 +682,20 @@ export default function CameraRig({
     if (!focus) setAway(false)
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [floor])
+
+  // A room card turned to another side swings round to it.
+  const aroundKey = around ? `${around.from.join(',')}|${around.zoom}` : ''
+  const lastAround = useRef(aroundKey)
+  useEffect(() => {
+    if (lastAround.current === aroundKey) return
+    lastAround.current = aroundKey
+    const shown = focus ? rooms.find(r => r.id === focus) : undefined
+    if (!shown || size.width <= 0 || size.height <= 0) return
+    resting.current = true
+    flight.current = plan(show(shown), false)
+    invalidate()
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [aroundKey])
 
   // The camera follows the card's shape: the opening view while untouched,
   // and the room flown to while it rests there. A flight under way is sent
