@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- Each room in the Settings tab's room drawings has its own Redraw button, to draw just that room again.
+
 ## [1.48.7] - 2026-12-17
 
 ### Fixed

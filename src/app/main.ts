@@ -9,7 +9,7 @@ import { openMoreInfo, updateMoreInfo } from '#/app/moreInfo.ts'
 import { defineShims } from '#/app/shims.ts'
 import { prepared } from '#/main.tsx'
 import { drawRoom, NO_3D } from '#/prerender/draw.tsx'
-import { onRedrawAll, setDrawings, type RoomDrawing } from '#/prerender/progress.ts'
+import { onRedrawAll, onRedrawRoom, setDrawings, type RoomDrawing } from '#/prerender/progress.ts'
 import { backgroundOf } from '#/lib/background.ts'
 import type { CardConfig, HomeAssistant } from '#/types.ts'
 
@@ -111,6 +111,15 @@ onRedrawAll(() => {
   clearTimeout(redrawTimer)
   void redraw()
 })
+
+// Rooms asked for one at a time from the settings, drawn changed or not.
+const asked = new Set<string>()
+onRedrawRoom(room => {
+  asked.add(room)
+  if (shown.some(r => r.id === room && r.state !== 'drawing')) mark(room, 'waiting')
+  clearTimeout(redrawTimer)
+  void redraw()
+})
 const REDRAW_AFTER_MS = 4000
 const UPLOAD_MS = 60_000
 
@@ -147,8 +156,11 @@ async function redraw() {
   try {
     const { stale: out } = (await (await fetch('api/pictures')).json()) as { stale: string[] }
     const rooms = from.rooms ?? []
-    const stale = everyRoom ? rooms.map(r => r.id) : out
+    const stale = everyRoom
+      ? rooms.map(r => r.id)
+      : rooms.map(r => r.id).filter(id => out.includes(id) || asked.has(id))
     everyRoom = false
+    asked.clear()
     tell(
       rooms.map(r => ({
         id: r.id,
