@@ -11,9 +11,9 @@ import type { FlatMeta, FlatPiece } from '#/flat/meta.ts'
 const PAPER = '#fbfbf9'
 // How strong a light's glow is at its middle, and how far it reaches, as
 // many times the light's own reach, and at least a share of the width.
-const GLOW_ALPHA = 0.55
-const GLOW_REACH = 3
-const GLOW_LEAST = 0.07
+const GLOW_ALPHA = 0.8
+const GLOW_REACH = 1.8
+const GLOW_LEAST = 0.04
 
 // The mask taken apart: the paper alone, and each numbered piece alone, both
 // as white shapes on nothing, at the mask's size.
@@ -113,9 +113,9 @@ export function paint(
     const reach = Math.max(piece.r * GLOW_REACH, GLOW_LEAST) * width
     const gradient = g.createRadialGradient(x, y, 0, x, y, reach)
     const [r, gr, b] = rgbOf(fill).map(v => Math.round(v * 255))
-    const strength = GLOW_ALPHA * Math.max(level ?? 1, 0.35)
+    const strength = GLOW_ALPHA * Math.max(level ?? 1, 0.5)
     gradient.addColorStop(0, `rgba(${r},${gr},${b},${strength})`)
-    gradient.addColorStop(0.45, `rgba(${r},${gr},${b},${strength * 0.45})`)
+    gradient.addColorStop(0.55, `rgba(${r},${gr},${b},${strength * 0.65})`)
     gradient.addColorStop(1, `rgba(${r},${gr},${b},0)`)
     g.fillStyle = gradient
     g.fillRect(x - reach, y - reach, reach * 2, reach * 2)
