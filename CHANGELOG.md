@@ -9,6 +9,8 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.48.6] - 2026-12-17
+
 ### Fixed
 
 - Drawing rooms for line drawing room cards pauses while the app's page is out of sight, where the browser draws nothing, and carries on when you come back, rather than failing every room.
@@ -1150,7 +1152,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.5...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.6...HEAD
+[1.48.6]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.5...v1.48.6
 [1.48.5]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.4...v1.48.5
 [1.48.4]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.3...v1.48.4
 [1.48.3]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.2...v1.48.3
