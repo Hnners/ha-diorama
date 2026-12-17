@@ -1011,7 +1011,7 @@ function ht(e) {
 }
 //#endregion
 //#region src/flat/paint.ts
-var gt = "#fbfbf9", _t = .8, vt = 1.8, yt = .04;
+var gt = "#fbfbf9", _t = .8, vt = .54, yt = .012;
 function bt(e, t) {
 	let n = document.createElement("canvas");
 	return n.width = e, n.height = t, n;
