@@ -1,3 +1,4 @@
+import { DEFAULT_PITCH, DEFAULT_ZOOM } from '#/lib/roomViews.ts'
 import { Select } from '#/components/ui/select.tsx'
 import ColorWell from '#/editor/ColorWell.tsx'
 import { aspectRatioNumber } from '#/lib/aspect.ts'
@@ -203,6 +204,18 @@ export default function CardPanel({ hass, config, onChange, opening, onOpen }: P
   const setFill = (percent: number) => {
     const { fill_light: _, ...rest } = config
     onChange(percent === 100 ? rest : { ...rest, fill_light: percent / 100 })
+  }
+
+  // How every room card looks at its room, left out of the YAML at its
+  // defaults: how far down, in degrees, and how close, in percent.
+  const pitch = Math.round(config.room_views?.pitch ?? DEFAULT_PITCH)
+  const zoom = Math.round((config.room_views?.zoom ?? DEFAULT_ZOOM) * 100)
+  const setRoomViews = (next: { pitch?: number; zoom?: number }) => {
+    const { room_views: _, ...rest } = config
+    const views = { ...config.room_views, ...next }
+    if (views.pitch === undefined || Math.round(views.pitch) === DEFAULT_PITCH) delete views.pitch
+    if (views.zoom === undefined || views.zoom === DEFAULT_ZOOM) delete views.zoom
+    onChange(Object.keys(views).length > 0 ? { ...rest, room_views: views } : rest)
   }
 
   // How tall the diorama is on a phone, in percent of its width. With
@@ -903,6 +916,60 @@ export default function CardPanel({ hass, config, onChange, opening, onOpen }: P
               />
             </div>
           )}
+        </div>
+      </Section>
+
+      <Section title="Room card views" subtitle="How every room card looks at its room">
+        <div className={group}>
+          <div className="flex flex-col gap-2 py-1">
+            <div className="flex items-center gap-2">
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-[13px]">Looking down</span>
+                <span className="text-label-2 text-xs">
+                  How steeply each of a room's eight views looks down into it, from level at 0
+                </span>
+              </span>
+              <span className="text-label-2 text-xs tabular-nums">{pitch}°</span>
+              <ResetButton
+                label="Looking down"
+                changed={pitch !== DEFAULT_PITCH}
+                onReset={() => setRoomViews({ pitch: DEFAULT_PITCH })}
+              />
+            </div>
+            <Slider
+              aria-label="Looking down"
+              className="w-full"
+              min={20}
+              max={85}
+              step={1}
+              value={pitch}
+              onChange={e => setRoomViews({ pitch: Number(e.target.value) })}
+            />
+          </div>
+          <div className="border-separator flex flex-col gap-2 border-t py-3">
+            <div className="flex items-center gap-2">
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-[13px]">Zoom</span>
+                <span className="text-label-2 text-xs">
+                  How close the views come, with the room fitted to the card at 100%
+                </span>
+              </span>
+              <span className="text-label-2 text-xs tabular-nums">{zoom}%</span>
+              <ResetButton label="Zoom" changed={zoom !== 100} onReset={() => setRoomViews({ zoom: DEFAULT_ZOOM })} />
+            </div>
+            <Slider
+              aria-label="Zoom"
+              className="w-full"
+              min={60}
+              max={160}
+              step={5}
+              value={zoom}
+              onChange={e => setRoomViews({ zoom: Number(e.target.value) / 100 })}
+            />
+          </div>
+          <p className={note}>
+            Changing these draws every room again for line drawing room cards, which takes a while.
+          </p>
         </div>
       </Section>
 

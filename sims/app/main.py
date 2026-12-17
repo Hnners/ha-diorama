@@ -153,7 +153,10 @@ async def put_house(request: Request):
 # card needs to know of the pieces. Each is kept with a digest of what the
 # room was drawn from, and counts as out of date once that has changed.
 PICTURES = DATA / "pictures"
-PICTURE_FILES = ("ink.png", "mask.png")
+# Each room is drawn from eight sides, see src/lib/roomViews.ts, each an ink
+# and a mask picture.
+ROOM_VIEW_COUNT = 8
+PICTURE_FILES = tuple(f"{key}-{view}.png" for view in range(ROOM_VIEW_COUNT) for key in ("ink", "mask"))
 
 
 def safe_id(room: str) -> str:
@@ -180,7 +183,7 @@ def room_digest(house: dict, room_id: str) -> str:
     settings = {k: v for k, v in house.items() if k not in ("rooms", "decorations", "devices", "models", "floors")}
     floors = [{k: v for k, v in f.items() if k != "camera"} for f in house.get("floors") or []]
     whole = {"rooms": rooms, "own": own, "shared": shared, "devices": devices, "models": models,
-             "settings": settings, "floors": floors, "drawn": 1}
+             "settings": settings, "floors": floors, "drawn": 3}
     return hashlib.sha1(json.dumps(whole, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
@@ -204,12 +207,10 @@ async def pictures_status():
     return {"stale": stale}
 
 
-@app.put("/api/pictures/{room}")
-async def put_pictures(room: str, request: Request):
-    """A room's pictures, drawn from the house as it was saved at `stamp`."""
-
+def checked_room(room: str, body: dict):
+    """The house, the room and the stamp it was saved at, when the pictures sent were
+    drawn from it as it is now."""
     room = safe_id(room)
-    body = await request.json()
     try:
         stamp = HOUSE.stat().st_mtime_ns
     except OSError:
@@ -226,21 +227,46 @@ async def put_pictures(room: str, request: Request):
     house = read_house() or {}
     if not any(r.get("id") == room for r in house.get("rooms") or []):
         raise HTTPException(404, "No such room")
+    return house, room, stamp
+
+
+@app.put("/api/pictures/{room}/view/{view}")
+async def put_view(room: str, view: int, request: Request):
+    """One of a room's eight views: its ink and its mask."""
+    body = await request.json()
+    house, room, stamp = checked_room(room, body)
+    if not 0 <= view < ROOM_VIEW_COUNT:
+        raise HTTPException(400, "No such view")
     folder = PICTURES / room
     folder.mkdir(parents=True, exist_ok=True)
-    for name in PICTURE_FILES:
-        key = name.split(".")[0]
+    for key in ("ink", "mask"):
         try:
             data = base64.b64decode(body[key], validate=True)
         except (KeyError, ValueError, TypeError):
             raise HTTPException(400, f"No {key} picture")
         if not data.startswith(b"\x89PNG"):
             raise HTTPException(400, f"The {key} picture is not a PNG")
-        write_if_changed(folder / name, data)
+        write_if_changed(folder / f"{key}-{view}.png", data)
+    return {"ok": True}
+
+
+@app.put("/api/pictures/{room}")
+async def put_pictures(room: str, request: Request):
+    """What the card needs to know of a room whose views have all been sent, which
+    makes its pictures count as drawn from the house as it was saved at `stamp`."""
+    body = await request.json()
+    house, room, stamp = checked_room(room, body)
+    folder = PICTURES / room
+    missing = [v for v in range(ROOM_VIEW_COUNT) if not (folder / f"ink-{v}.png").exists()]
+    if missing:
+        raise HTTPException(400, f"Views {missing} were not sent")
     meta = body.get("meta") or {}
     meta["digest"] = room_digest(house, room)
     meta["drawn"] = stamp
     write_if_changed(folder / "meta.json", json.dumps(meta, separators=(",", ":")).encode())
+    # The single view of an older version, if there is one.
+    for old in ("ink.png", "mask.png", "shown.png"):
+        (folder / old).unlink(missing_ok=True)
     log.info("Stored the pictures of room %s", room)
     return {"ok": True}
 

@@ -1,3 +1,5 @@
+import ViewArrows from '#/ViewArrows.tsx'
+import { DEFAULT_ZOOM, nearestView, viewDirection } from '#/lib/roomViews.ts'
 import type { RootState } from '@react-three/fiber'
 import Callouts from '#/Callouts.tsx'
 import type { Anchors } from '#/scene/anchors.tsx'
@@ -48,6 +50,10 @@ type Props = {
   onReady?: () => void
   // Handed the view to take apart for a pre-drawn card, see layers.ts.
   take?: (three: RootState) => void
+  // For a room card being drawn: which of its eight views to show, and a
+  // number that changes to have it taken again.
+  turn?: number
+  shot?: number
 }
 
 // Whether the camera stands in a view, give or take the rounding a view is
@@ -61,7 +67,17 @@ const sameView = (a: CameraView, b: CameraView) =>
 // and to fade in again after, in milliseconds.
 const FLOOR_FADE_MS = 180
 
-export default function Card({ hass, config, panel = false, preview = false, onSnapshot, onReady, take }: Props) {
+export default function Card({
+  hass,
+  config,
+  panel = false,
+  preview = false,
+  onSnapshot,
+  onReady,
+  take,
+  turn,
+  shot,
+}: Props) {
   const hasRooms = (config.rooms?.length ?? 0) > 0
   // Hidden under the fullscreen editor, so it holds its last frame. One
   // being taken apart for a pre-drawn card is drawn while the editor is
@@ -92,6 +108,17 @@ export default function Card({ hass, config, panel = false, preview = false, onS
   const fixed = config.fixed_room && config.rooms?.some(r => r.id === config.fixed_room) ? config.fixed_room : null
   const card = preview || fixed ? null : cardKey(config)
   const [focus, setFocus] = useState<string | null>(() => fixed ?? (card ? lastRoom(card) : null))
+  // A room card looks at its room from one of eight sides, starting with
+  // the one nearest the view saved for it, and turns with its arrows.
+  const fixedRoom = fixed ? config.rooms?.find(r => r.id === fixed) : undefined
+  const [ownTurn, setTurn] = useState(() => nearestView(fixedRoom?.camera))
+  const view = turn ?? ownTurn
+  const pitch = config.room_views?.pitch
+  const zoom = config.room_views?.zoom ?? DEFAULT_ZOOM
+  const around = useMemo(
+    () => (fixed ? { from: viewDirection(view, pitch), zoom } : undefined),
+    [fixed, view, pitch, zoom],
+  )
   // A home of more than one floor shows one at a time, the ground floor to
   // start with, or the floor of the room it was showing. Everything below
   // works on the floor in view as if it were the whole home.
@@ -364,6 +391,8 @@ export default function Card({ hass, config, panel = false, preview = false, onS
                   onSnapshot={onSnapshot}
                   onReady={onReady}
                   take={take}
+                  shot={shot}
+                  around={around}
                   anchorDevices={calloutDevices}
                   onAnchors={calloutDevices ? setAnchors : undefined}
                 />
@@ -374,6 +403,7 @@ export default function Card({ hass, config, panel = false, preview = false, onS
                 <Callouts hass={hass} anchors={anchors} names={calloutNames} host={() => frame.current} />
               )}
               {fps && <FpsBadge ticks={fpsTicks} />}
+              {fixed && !take && <ViewArrows view={view} onTurn={setTurn} />}
               {floors.length > 1 && config.floor_switch !== false && !fixed && (
                 <FloorSwitch floors={floors} current={floor} all={config.all_floors === true} onPick={pickFloor} />
               )}

@@ -13,6 +13,7 @@ import { createRoot, type Root } from 'react-dom/client'
 
 type Config = { type: string; room?: string; aspect_ratio?: string; style?: string; callouts?: boolean }
 type Served = FlatMeta & { digest?: string; fresh?: boolean }
+type Pictures = { ink: string; mask: ImageData }
 type FullCard = HTMLElement & { setConfig(config: Config): void; hass: HomeAssistant }
 
 // How often the app is asked whether the room has been drawn again, while
@@ -42,7 +43,11 @@ class SimsRoomCardFlat extends HTMLElement {
   private connection: HomeAssistant | null = null
   private root: Root | null = null
   private mount: HTMLDivElement
-  private drawn: { meta: Served; ink: string; mask: ImageData } | null = null
+  // The room's metadata and the pictures of each view loaded so far, by
+  // view, and the view shown, which keeps showing until the next is in.
+  private drawn: { meta: Served; views: Map<number, Promise<Pictures>>; loaded: Map<number, Pictures> } | null = null
+  private view: number | null = null
+  private shownView = 0
   private full: FullCard | null = null
   private timer: ReturnType<typeof setInterval> | undefined
   private loading = false
@@ -63,7 +68,10 @@ class SimsRoomCardFlat extends HTMLElement {
     if (this.full) return this.full.setConfig(config)
     // Set to another style in the card's settings: only the 3D card draws it.
     if (config.style !== 'drawing') return void this.handOver()
-    if (room !== undefined && room !== config.room) this.drawn = null
+    if (room !== undefined && room !== config.room) {
+      this.drawn = null
+      this.view = null
+    }
     void this.load()
     this.paint()
   }
@@ -104,30 +112,72 @@ class SimsRoomCardFlat extends HTMLElement {
       const meta = await fromApp<Served>(hass, `api/pictures/room?room=${encodeURIComponent(room)}`)
       const was = this.drawn?.meta
       if (was && was.digest === meta.digest && was.room === meta.room) return
-      const at = (name: string) =>
-        appAddress(hass, `api/pictures/${encodeURIComponent(meta.room)}/${name}?d=${meta.digest ?? ''}`)
-      const [ink, mask] = await Promise.all([at('ink.png'), at('mask.png').then(maskOf)])
-      this.drawn = { meta, ink, mask }
-      this.paint()
+      // Drawn by a version before rooms had eight views: the 3D card shows
+      // it until it is drawn again.
+      if (!Array.isArray(meta.views) || meta.views.length === 0) throw new Error('Drawn the old way')
+      this.drawn = { meta, views: new Map(), loaded: new Map() }
+      if (this.view === null || this.view >= meta.views.length) this.view = meta.start ?? 0
+      await this.turn(this.view)
     } catch {
       // Never drawn, or the app out of reach: the 3D card says which.
-      if (!this.drawn) this.handOver()
+      if (!this.drawn?.loaded.size) {
+        this.drawn = null
+        this.handOver()
+      }
     } finally {
       this.loading = false
     }
   }
 
+  // A view's pictures, fetched once.
+  private pictures(view: number): Promise<Pictures> {
+    const drawn = this.drawn!
+    let found = drawn.views.get(view)
+    if (!found) {
+      const hass = this.connection!
+      const at = (name: string) =>
+        appAddress(hass, `api/pictures/${encodeURIComponent(drawn.meta.room)}/${name}?d=${drawn.meta.digest ?? ''}`)
+      found = Promise.all([at(`ink-${view}.png`), at(`mask-${view}.png`).then(maskOf)]).then(([ink, mask]) => {
+        const pictures = { ink, mask }
+        drawn.loaded.set(view, pictures)
+        return pictures
+      })
+      // One that fails is fetched again the next time.
+      found.catch(() => drawn.views.delete(view))
+      drawn.views.set(view, found)
+    }
+    return found
+  }
+
+  // Turns to a view: shown once its pictures are in, with the views either
+  // side of it fetched behind it, so the arrows answer at once.
+  private async turn(view: number) {
+    const drawn = this.drawn
+    if (!drawn) return
+    const count = drawn.meta.views.length
+    this.view = view
+    this.paint()
+    await this.pictures(view)
+    if (this.view !== view || this.drawn !== drawn) return
+    this.shownView = view
+    this.paint()
+    for (const near of [(view + 1) % count, (view + count - 1) % count]) void this.pictures(near).catch(() => {})
+  }
+
   private paint() {
     const hass = this.connection
     const config = this.config
-    if (!this.drawn || !hass || !config || this.full) return
+    const pictures = this.drawn?.loaded.get(this.shownView)
+    if (!this.drawn || !pictures || !hass || !config || this.full) return
     this.root ??= createRoot(this.mount)
     this.root.render(
       <FlatRoom
         hass={hass}
         meta={this.drawn.meta}
-        ink={this.drawn.ink}
-        mask={this.drawn.mask}
+        ink={pictures.ink}
+        mask={pictures.mask}
+        view={this.shownView}
+        onTurn={view => void this.turn(view).catch(() => {})}
         aspect={config.aspect_ratio}
         callouts={config.callouts !== false}
         host={() => this}

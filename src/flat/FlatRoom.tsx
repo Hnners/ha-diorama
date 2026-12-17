@@ -1,3 +1,4 @@
+import ViewArrows from '#/ViewArrows.tsx'
 import Callouts from '#/Callouts.tsx'
 import { entityName } from '#/devices/catalog.ts'
 import { FLAT_SCALE, type FlatMeta } from '#/flat/meta.ts'
@@ -26,13 +27,17 @@ type Props = {
   // The ink picture's address.
   ink: string
   mask: ImageData
+  // The view shown, of the room's eight, and how to turn to another.
+  view: number
+  onTurn: (view: number) => void
   // The card's own shape, when it has one; otherwise the picture's.
   aspect?: string
   callouts: boolean
   host: () => HTMLElement | null
 }
 
-export default function FlatRoom({ hass, meta, ink, mask, aspect, callouts, host }: Props) {
+export default function FlatRoom({ hass, meta, ink, mask, view, onTurn, aspect, callouts, host }: Props) {
+  const seen = meta.views[view] ?? meta.views[0]
   const frame = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
@@ -74,8 +79,8 @@ export default function FlatRoom({ hass, meta, ink, mask, aspect, callouts, host
   // Painted again whenever anything it shows may have changed. The
   // connection changes with every state in the house, but painting is quick.
   useEffect(() => {
-    if (canvas.current) paint(canvas.current, meta, cut, hass, guessed)
-  }, [hass, meta, cut, guessed])
+    if (canvas.current) paint(canvas.current, meta, seen, cut, hass, guessed)
+  }, [hass, meta, seen, cut, guessed])
 
   // Where the picture sits in the card, kept whole and in the middle.
   const ratio = meta.width / meta.height
@@ -90,24 +95,24 @@ export default function FlatRoom({ hass, meta, ink, mask, aspect, callouts, host
   const anchors = useMemo(() => {
     if (!callouts || !box.width) return {}
     return Object.fromEntries(
-      Object.entries(meta.anchors).map(([entity, a]) => [
+      Object.entries(seen.anchors).map(([entity, a]) => [
         entity,
         { x: box.left + a.x * box.width, y: box.top + a.y * box.height },
       ]),
     )
-  }, [callouts, meta.anchors, box.left, box.top, box.width, box.height])
+  }, [callouts, seen.anchors, box.left, box.top, box.width, box.height])
 
   // The card is the room already, so a name that starts with it goes
   // without: "Ceiling Light", not "Lounge Ceiling Light".
   const names = useMemo(() => {
     const room = meta.name.trim().toLowerCase()
     const out: Record<string, string> = {}
-    for (const entity of Object.keys(meta.anchors)) {
+    for (const entity of Object.keys(seen.anchors)) {
       const name = entityName(hass, entity)
       out[entity] = room && name.toLowerCase().startsWith(`${room} `) ? name.slice(room.length + 1) : name
     }
     return out
-  }, [hass, meta])
+  }, [hass, meta, seen])
 
   const open = (entityId: string) =>
     host()?.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId }, bubbles: true, composed: true }))
@@ -183,6 +188,7 @@ export default function FlatRoom({ hass, meta, ink, mask, aspect, callouts, host
         <img src={ink} alt="" draggable={false} className="pointer-events-none absolute inset-0 size-full" />
       </div>
       {callouts && <Callouts hass={hass} anchors={anchors} names={names} host={host} />}
+      <ViewArrows view={view} onTurn={onTurn} />
     </div>
   )
 }

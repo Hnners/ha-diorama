@@ -93,6 +93,10 @@ type Props = {
   // has come in, to take apart for a pre-drawn card, see layers.ts. The
   // drawing is then left without fills.
   take?: (three: RootState) => void
+  // Taken again whenever this changes, as when the view is turned.
+  shot?: number
+  // For a room card: the side it looks at its room from, see CameraRig.
+  around?: { from: [number, number, number]; zoom: number }
   // Devices to say where on the card they show, by their entity, with the
   // pieces that stand for them.
   anchorDevices?: { entity: string; pieces: string[] }[]
@@ -124,6 +128,8 @@ export default function Scene({
   onSnapshot,
   onReady,
   take,
+  shot,
+  around,
   anchorDevices,
   onAnchors,
   stairs,
@@ -208,7 +214,12 @@ export default function Scene({
                 <Warmup ready={warm} onReady={() => setWarm(true)} />
                 {anchorDevices && onAnchors && <DeviceAnchors devices={anchorDevices} onAnchors={onAnchors} />}
                 {(onSnapshot || take) && (
-                  <Snapshot onShot={onSnapshot ?? (() => {})} onReady={onReady ?? (() => {})} take={take} />
+                  <Snapshot
+                    key={shot ?? 0}
+                    onShot={onSnapshot ?? (() => {})}
+                    onReady={onReady ?? (() => {})}
+                    take={take}
+                  />
                 )}
                 <Sky
                   hass={hass}
@@ -230,6 +241,7 @@ export default function Scene({
                   view={config.camera}
                   framed={config.frame_rooms}
                   focus={focus}
+                  around={around}
                   floor={floor}
                   handle={cameraRef}
                   onAway={onCameraAway}

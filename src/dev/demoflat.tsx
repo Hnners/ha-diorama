@@ -244,8 +244,8 @@ if (layersOf) {
     document.body.append(figure)
   }
   if (drawn) {
-    show(drawn.ink, `ink ${drawn.ink.size} bytes`)
-    show(drawn.mask, `mask ${drawn.mask.size} bytes`)
+    drawn.views.forEach((view, i) => show(view.ink, `view ${i}: ink ${view.ink.size} bytes`))
+    show(drawn.views[0].mask, `view 0: mask ${drawn.views[0].mask.size} bytes`)
     const pre = document.createElement('pre')
     pre.style.cssText = 'color:#ccc;font:11px monospace;margin:8px'
     pre.textContent = JSON.stringify(drawn.meta, null, 1)
@@ -261,14 +261,19 @@ if (layersOf) {
   const { createRoot } = await import('react-dom/client')
   const drawn = await drawRoom(hass(), prepared(config), params.get('flat')!)
   if (drawn) {
-    const image = await createImageBitmap(drawn.mask)
-    const read = document.createElement('canvas')
-    read.width = image.width
-    read.height = image.height
-    const ctx = read.getContext('2d')!
-    ctx.drawImage(image, 0, 0)
-    const mask = ctx.getImageData(0, 0, image.width, image.height)
-    const ink = URL.createObjectURL(drawn.ink)
+    const pictures = await Promise.all(
+      drawn.views.map(async view => {
+        const image = await createImageBitmap(view.mask)
+        const read = document.createElement('canvas')
+        read.width = image.width
+        read.height = image.height
+        const ctx = read.getContext('2d')!
+        ctx.drawImage(image, 0, 0)
+        return { mask: ctx.getImageData(0, 0, image.width, image.height), ink: URL.createObjectURL(view.ink) }
+      }),
+    )
+    // `view=<n>` opens on that view rather than the room's own.
+    let view = Number(params.get('view') ?? drawn.meta.start)
     const holder = document.createElement('div')
     holder.style.cssText = `display:block;width:${params.get('width') ?? '1000'}px;margin:20px auto`
     const shadow = holder.attachShadow({ mode: 'open' })
@@ -283,8 +288,13 @@ if (layersOf) {
         <FlatRoom
           hass={flatHass()}
           meta={drawn.meta}
-          ink={ink}
-          mask={mask}
+          ink={pictures[view].ink}
+          mask={pictures[view].mask}
+          view={view}
+          onTurn={next => {
+            view = next
+            show()
+          }}
           aspect={params.get('aspect') ?? undefined}
           callouts
           host={() => holder}

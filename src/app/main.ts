@@ -206,18 +206,25 @@ async function redraw() {
       }
       let r: Response
       try {
-        r = await fetch(`api/pictures/${encodeURIComponent(room)}`, {
-          method: 'PUT',
-          // A send that never finishes must not hold up the rest.
-          signal: AbortSignal.timeout(UPLOAD_MS),
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            stamp,
-            meta: drawn.meta,
-            ink: await base64Of(drawn.ink),
-            mask: await base64Of(drawn.mask),
-          }),
-        })
+        // Each view on its own, then what the card needs to know, which
+        // makes the room's pictures count as drawn.
+        const send = async (path: string, body: object) =>
+          fetch(`api/pictures/${encodeURIComponent(room)}${path}`, {
+            method: 'PUT',
+            // A send that never finishes must not hold up the rest.
+            signal: AbortSignal.timeout(UPLOAD_MS),
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ stamp, ...body }),
+          })
+        r = new Response(null, { status: 200 })
+        for (const [view, pictures] of drawn.views.entries()) {
+          r = await send(`/view/${view}`, {
+            ink: await base64Of(pictures.ink),
+            mask: await base64Of(pictures.mask),
+          })
+          if (!r.ok) break
+        }
+        if (r.ok) r = await send('', { meta: drawn.meta })
       } catch (error) {
         const why = `The pictures could not be sent: ${error instanceof Error ? error.message : String(error)}`
         mark(room, 'failed', why)

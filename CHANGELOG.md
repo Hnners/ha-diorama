@@ -9,6 +9,14 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- Room cards show their room from eight sides, with arrows along the bottom to turn to the next, and the Settings tab sets how far down and how close every room card looks.
+
+### Changed
+
+- Line drawing room cards are drawn from all eight sides, so every room is drawn again once after updating.
+
 ## [1.49.3] - 2026-12-17
 
 ### Changed

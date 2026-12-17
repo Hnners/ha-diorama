@@ -3,6 +3,7 @@ import Card from '#/Card.tsx'
 import { decorationKind } from '#/decoration/catalog.ts'
 import { FLAT_HEIGHT, FLAT_WIDTH, type FlatMeta, type FlatPiece } from '#/flat/meta.ts'
 import { ReactHost } from '#/host.tsx'
+import { nearestView, ROOM_VIEW_COUNT } from '#/lib/roomViews.ts'
 import { takeLayers, type Layers } from '#/scene/layers.ts'
 import { LIGHT_GLOW_COLOR } from '#/theme.ts'
 import type { CardConfig, EntityState, HomeAssistant } from '#/types.ts'
@@ -25,8 +26,10 @@ const OFF: Record<string, string> = {
 // How long a room may take to come in before it is left undrawn.
 const ROOM_MS = 60_000
 const TICK_MS = 250
+// How long the camera may take to swing round to the next view and settle.
+const VIEW_MS = 30_000
 
-type Job = { config: CardConfig; take: (three: RootState) => void }
+type Job = { config: CardConfig; take: (three: RootState) => void; turn: number }
 
 class PrerenderHost extends ReactHost<Job> {
   setConfig(job: Job) {
@@ -37,7 +40,7 @@ class PrerenderHost extends ReactHost<Job> {
   protected view() {
     const job = this._config
     if (!job || !this._hass) return null
-    return <Card hass={this._hass} config={job.config} take={job.take} />
+    return <Card hass={this._hass} config={job.config} take={job.take} turn={job.turn} shot={job.turn} />
   }
 }
 const TAG = 'sims-prerender'
@@ -67,7 +70,8 @@ function ownPicture(address: string) {
   }
 }
 
-export type Drawn = { meta: FlatMeta; ink: Blob; mask: Blob }
+// Each of the room's eight views, in order: its ink and mask.
+export type Drawn = { meta: FlatMeta; views: { ink: Blob; mask: Blob }[] }
 
 // Said when the browser will not start a 3D view, which no room can be
 // drawn without. A browser stops giving them to a page that has started
@@ -168,58 +172,67 @@ export async function drawRoom(hass: HomeAssistant, house: CardConfig, roomId: s
     if (seen.length) parts.push(`said: ${seen.slice(0, 6).join(' | ')}`)
     return parts.join(', ')
   }
-  let layers: Layers
+  const taken: Layers[] = []
   try {
-    layers = await new Promise<Layers>((done, fail) => {
-      // Only time the page is in sight counts: a browser draws nothing on a
-      // page that is not, so a room waits rather than runs out of time.
-      let spent = 0
-      const timer = setInterval(() => {
-        if (document.visibilityState !== 'visible') return
-        spent += TICK_MS
-        if (spent < ROOM_MS) return
-        clearInterval(timer)
-        clearInterval(refused)
-        fail(new Error(`The room took too long to draw (${stateOf(host)})`))
-      }, TICK_MS)
-      // A view the browser would not start is given up on at once.
-      const refused = setInterval(() => {
-        if (!seen.some(m => /WebGL context/i.test(m))) return
-        clearInterval(refused)
-        clearInterval(timer)
-        fail(new Error(NO_3D))
-      }, 250)
-      const stop = () => clearInterval(refused)
-      let taken = false
-      host.hass = allOff(hass)
-      host.setConfig({
-        config,
-        // The minute still runs while it is taken apart, so nothing there
-        // can leave the room waiting for ever, and anything that goes wrong
-        // says so.
-        take: three => {
-          if (taken) return
-          taken = true
-          stop()
-          const settle =
-            <T,>(then: (value: T) => void) =>
-            (value: T) => {
-              clearInterval(timer)
-              then(value)
-            }
-          try {
-            takeLayers(
-              three,
-              numbered.map(d => d.id),
-              devices,
-            ).then(settle(done), settle(fail))
-          } catch (error) {
-            settle(fail)(error)
-          }
-        },
-      })
-      document.body.append(host)
-    })
+    // The room is built once and turned to each view in turn, which is far
+    // quicker than building it again for each.
+    for (let view = 0; view < ROOM_VIEW_COUNT; view++) {
+      taken.push(
+        await new Promise<Layers>((done, fail) => {
+          // Only time the page is in sight counts: a browser draws nothing on
+          // a page that is not, so a room waits rather than runs out of time.
+          // The first view waits for the room to be built, the rest only for
+          // the camera to swing round.
+          const limit = view === 0 ? ROOM_MS : VIEW_MS
+          let spent = 0
+          const timer = setInterval(() => {
+            if (document.visibilityState !== 'visible') return
+            spent += TICK_MS
+            if (spent < limit) return
+            clearInterval(timer)
+            clearInterval(refused)
+            fail(new Error(`The room took too long to draw (${stateOf(host)})`))
+          }, TICK_MS)
+          // A view the browser would not start is given up on at once.
+          const refused = setInterval(() => {
+            if (!seen.some(m => /WebGL context/i.test(m))) return
+            clearInterval(refused)
+            clearInterval(timer)
+            fail(new Error(NO_3D))
+          }, 250)
+          let got = false
+          host.hass = allOff(hass)
+          host.setConfig({
+            config,
+            turn: view,
+            // The time limit still runs while it is taken apart, so nothing
+            // there can leave the room waiting for ever, and anything that
+            // goes wrong says so.
+            take: three => {
+              if (got) return
+              got = true
+              clearInterval(refused)
+              const settle =
+                <T,>(then: (value: T) => void) =>
+                (value: T) => {
+                  clearInterval(timer)
+                  then(value)
+                }
+              try {
+                takeLayers(
+                  three,
+                  numbered.map(d => d.id),
+                  devices,
+                ).then(settle(done), settle(fail))
+              } catch (error) {
+                settle(fail)(error)
+              }
+            },
+          })
+          if (!host.isConnected) document.body.append(host)
+        }),
+      )
+    }
   } finally {
     letGo(host)
     host.remove()
@@ -229,34 +242,29 @@ export async function drawRoom(hass: HomeAssistant, house: CardConfig, roomId: s
     console.warn = said.warn
   }
 
-  const pieces: FlatPiece[] = numbered.flatMap((d, i) => {
-    const at = layers.pieces[i + 1]
-    if (!at) return []
+  const pieces: FlatPiece[] = numbered.map((d, i) => {
     const kind = decorationKind(d.kind)
-    return [
-      {
-        n: i + 1,
-        id: d.id,
-        entity: deviceOf.get(d.id),
-        fill: d.drawing_fill,
-        // A light, or a piece with a light behind it, as a tree's lights.
-        light: (kind?.expresses.includes('color') ?? false) || (deviceOf.get(d.id)?.startsWith('light.') ?? false),
-        color: d.light_color ?? LIGHT_GLOW_COLOR,
-        rest: deviceOf.has(d.id) ? undefined : d.rest,
-        ...at,
-      },
-    ]
+    return {
+      n: i + 1,
+      id: d.id,
+      entity: deviceOf.get(d.id),
+      fill: d.drawing_fill,
+      // A light, or a piece with a light behind it, as a tree's lights.
+      light: (kind?.expresses.includes('color') ?? false) || (deviceOf.get(d.id)?.startsWith('light.') ?? false),
+      color: d.light_color ?? LIGHT_GLOW_COLOR,
+      rest: deviceOf.has(d.id) ? undefined : d.rest,
+    }
   })
   return {
     meta: {
-      width: layers.width,
-      height: layers.height,
+      width: taken[0].width,
+      height: taken[0].height,
       room: roomId,
       name: room.name ?? '',
       pieces,
-      anchors: layers.anchors,
+      views: taken.map(layers => ({ at: layers.pieces, anchors: layers.anchors })),
+      start: nearestView(room.camera),
     },
-    ink: layers.ink,
-    mask: layers.mask,
+    views: taken.map(layers => ({ ink: layers.ink, mask: layers.mask })),
   }
 }

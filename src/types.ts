@@ -372,8 +372,11 @@ export type CardConfig = {
   // The view the card opens with. Without one the camera frames the plan.
   camera?: CameraView
   // Set by the room card, never saved: the one room it shows, alone, from
-  // the view saved for it, with a camera that stays put.
+  // one of the eight compass views, with a camera that stays put.
   fixed_room?: string
+  // How every room card looks at its room: down at this many degrees from
+  // level, and this many times closer than the room fitted to the card.
+  room_views?: { pitch?: number; zoom?: number }
   // With a fixed room: a label for each device in it, joined to the device
   // by a line, saying what it is and how it stands. On unless false.
   callouts?: boolean
