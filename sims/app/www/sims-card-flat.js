@@ -1,16 +1,5 @@
-//#region src/tiles/actions.ts
-function e(e, t) {
-	if (!t) return "";
-	if (e.formatEntityState) return e.formatEntityState(t);
-	let n = t.attributes.unit_of_measurement;
-	return typeof n == "string" ? `${t.state} ${n}` : t.state;
-}
-function t(e, t, n) {
-	return e.formatEntityAttributeValue?.(t, n) ?? String(t.attributes[n]);
-}
-//#endregion
 //#region node_modules/.pnpm/@fortawesome+free-solid-svg-icons@7.3.1/node_modules/@fortawesome/free-solid-svg-icons/index.mjs
-var n = {
+var e = {
 	prefix: "fas",
 	iconName: "gauge",
 	icon: [
@@ -24,7 +13,17 @@ var n = {
 		"f624",
 		"M0 256a256 256 0 1 1 512 0 256 256 0 1 1 -512 0zm320 96c0-26.9-16.5-49.9-40-59.3L280 120c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 172.7c-23.5 9.5-40 32.5-40 59.3 0 35.3 28.7 64 64 64s64-28.7 64-64zM144 176a32 32 0 1 0 0-64 32 32 0 1 0 0 64zm-16 80a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zm288 32a32 32 0 1 0 0-64 32 32 0 1 0 0 64zM400 144a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"
 	]
-}, r = {
+}, t = {
+	prefix: "fas",
+	iconName: "chevron-right",
+	icon: [
+		320,
+		512,
+		[9002],
+		"f054",
+		"M311.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L243.2 256 73.9 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"
+	]
+}, n = {
 	prefix: "fas",
 	iconName: "video",
 	icon: [
@@ -34,7 +33,7 @@ var n = {
 		"f03d",
 		"M96 64c-35.3 0-64 28.7-64 64l0 256c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-256c0-35.3-28.7-64-64-64L96 64zM464 336l73.5 58.8c4.2 3.4 9.4 5.2 14.8 5.2 13.1 0 23.7-10.6 23.7-23.7l0-240.6c0-13.1-10.6-23.7-23.7-23.7-5.4 0-10.6 1.8-14.8 5.2L464 176 464 336z"
 	]
-}, i = {
+}, r = {
 	prefix: "fas",
 	iconName: "lightbulb",
 	icon: [
@@ -44,7 +43,7 @@ var n = {
 		"f0eb",
 		"M292.9 384c7.3-22.3 21.9-42.5 38.4-59.9 32.7-34.4 52.7-80.9 52.7-132.1 0-106-86-192-192-192S0 86 0 192c0 51.2 20 97.7 52.7 132.1 16.5 17.4 31.2 37.6 38.4 59.9l201.7 0zM288 432l-192 0 0 16c0 44.2 35.8 80 80 80l32 0c44.2 0 80-35.8 80-80l0-16zM184 112c-39.8 0-72 32.2-72 72 0 13.3-10.7 24-24 24s-24-10.7-24-24c0-66.3 53.7-120 120-120 13.3 0 24 10.7 24 24s-10.7 24-24 24z"
 	]
-}, a = {
+}, i = {
 	prefix: "fas",
 	iconName: "temperature-half",
 	icon: [
@@ -59,7 +58,7 @@ var n = {
 		"f2c9",
 		"M160 0C107 0 64 43 64 96l0 164.7C34.5 287 16 325.4 16 368 16 447.5 80.5 512 160 512s144-64.5 144-144c0-42.6-18.5-81-48-107.3L256 96c0-53-43-96-96-96zm64 368c0 35.3-28.7 64-64 64s-64-28.7-64-64c0-26.9 16.5-49.9 40-59.3l0-92.7c0-13.3 10.7-24 24-24s24 10.7 24 24l0 92.7c23.5 9.5 40 32.5 40 59.3z"
 	]
-}, o = {
+}, a = {
 	prefix: "fas",
 	iconName: "plug",
 	icon: [
@@ -69,7 +68,7 @@ var n = {
 		"f1e6",
 		"M128-32c17.7 0 32 14.3 32 32l0 96 128 0 0-96c0-17.7 14.3-32 32-32s32 14.3 32 32l0 96 64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l0 64c0 95.1-69.2 174.1-160 189.3l0 66.7c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-66.7C101.2 398.1 32 319.1 32 224l0-64c-17.7 0-32-14.3-32-32S14.3 96 32 96l64 0 0-96c0-17.7 14.3-32 32-32z"
 	]
-}, s = {
+}, o = {
 	prefix: "fas",
 	iconName: "window-maximize",
 	icon: [
@@ -78,6 +77,16 @@ var n = {
 		[128470],
 		"f2d0",
 		"M64 64C28.7 64 0 92.7 0 128L0 384c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-256c0-35.3-28.7-64-64-64L64 64zm24 64l336 0c13.3 0 24 10.7 24 24s-10.7 24-24 24L88 176c-13.3 0-24-10.7-24-24s10.7-24 24-24z"
+	]
+}, s = {
+	prefix: "fas",
+	iconName: "chevron-left",
+	icon: [
+		320,
+		512,
+		[9001],
+		"f053",
+		"M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z"
 	]
 }, c = {
 	prefix: "fas",
@@ -449,31 +458,95 @@ function ve({ icon: e, className: t }) {
 	});
 }
 //#endregion
+//#region src/constants.ts
+var ye = "16 / 9", be = [
+	.6,
+	.9,
+	.8
+], xe = [
+	"North",
+	"North-east",
+	"East",
+	"South-east",
+	"South",
+	"South-west",
+	"West",
+	"North-west"
+];
+Math.round(Math.atan2(be[1], Math.hypot(be[0], be[2])) * 180 / Math.PI);
+//#endregion
+//#region src/ViewArrows.tsx
+function Se({ view: e, onTurn: n }) {
+	let r = (t) => n(((e + t) % 8 + 8) % 8), i = "grid size-9 cursor-pointer place-items-center rounded-full border-none bg-black/35 p-0 text-white/85 backdrop-blur-sm transition [-webkit-tap-highlight-color:transparent] active:scale-90 hover:bg-black/55";
+	return /* @__PURE__ */ z("div", {
+		className: "pointer-events-none absolute inset-x-0 bottom-2.5 z-10 flex items-center justify-center gap-2",
+		children: [
+			/* @__PURE__ */ z("button", {
+				type: "button",
+				className: `pointer-events-auto ${i}`,
+				"aria-label": "Turn to the view on the left",
+				title: "Turn left",
+				onClick: (e) => {
+					e.stopPropagation(), r(-1);
+				},
+				onPointerUp: (e) => e.stopPropagation(),
+				children: /* @__PURE__ */ z(ve, { icon: s })
+			}),
+			/* @__PURE__ */ z("span", {
+				className: "min-w-24 rounded-full bg-black/35 px-3 py-1 text-center text-xs text-white/85 backdrop-blur-sm",
+				children: ["Looking ", xe[e].toLowerCase()]
+			}),
+			/* @__PURE__ */ z("button", {
+				type: "button",
+				className: `pointer-events-auto ${i}`,
+				"aria-label": "Turn to the view on the right",
+				title: "Turn right",
+				onClick: (e) => {
+					e.stopPropagation(), r(1);
+				},
+				onPointerUp: (e) => e.stopPropagation(),
+				children: /* @__PURE__ */ z(ve, { icon: t })
+			})
+		]
+	});
+}
+//#endregion
+//#region src/tiles/actions.ts
+function B(e, t) {
+	if (!t) return "";
+	if (e.formatEntityState) return e.formatEntityState(t);
+	let n = t.attributes.unit_of_measurement;
+	return typeof n == "string" ? `${t.state} ${n}` : t.state;
+}
+function Ce(e, t, n) {
+	return e.formatEntityAttributeValue?.(t, n) ?? String(t.attributes[n]);
+}
+//#endregion
 //#region node_modules/.pnpm/preact@11.3.0/node_modules/preact/hooks/dist/hooks.mjs
-var ye, B, be, V = Object.is, H = 0, xe = [], U = [], W = m, Se = W.__r, Ce = W.diffed, we = W.__c, Te = W.unmount;
-function Ee(e) {
-	var t = ye++;
-	W.__h && W.__h(B, t, H || e), H = 0;
-	var n = B.__H || (B.__H = {
+var we, V, Te, Ee = Object.is, H = 0, De = [], U = [], W = m, Oe = W.__r, ke = W.diffed, Ae = W.__c, je = W.unmount;
+function Me(e) {
+	var t = we++;
+	W.__h && W.__h(V, t, H || e), H = 0;
+	var n = V.__H || (V.__H = {
 		__: [],
 		__h: []
 	});
 	return n.__[t] || (n.__[t] = {});
 }
-function De(e) {
-	return H = 1, Oe(Ie, e);
+function Ne(e) {
+	return H = 1, Pe(He, e);
 }
-function Oe(e, t, n) {
-	var r, i = Ee(2);
-	return i.t = e, i.__c || (i.__ = [n ? n(t) : Ie(void 0, t), function(e) {
+function Pe(e, t, n) {
+	var r, i = Me(2);
+	return i.t = e, i.__c || (i.__ = [n ? n(t) : He(void 0, t), function(e) {
 		var t = (i.__N || i.__)[0], n = i.t(t, e);
-		V(t, n) || (i.__N = [n, i.__[1]], i.__c.setState({}));
-	}], i.__c = B, B.__f || (B.__f = !0, B.shouldComponentUpdate = (r = B.shouldComponentUpdate, function(e, t, n) {
+		Ee(t, n) || (i.__N = [n, i.__[1]], i.__c.setState({}));
+	}], i.__c = V, V.__f || (V.__f = !0, V.shouldComponentUpdate = (r = V.shouldComponentUpdate, function(e, t, n) {
 		var i = this.__H;
 		if (!i) return !0;
 		var a = !1, o = this.props != e;
 		if (i.__.some(function(e) {
-			e.__N && (a = !0, V(e.__[0], e.__N[0]) || (o = !0));
+			e.__N && (a = !0, Ee(e.__[0], e.__N[0]) || (o = !0));
 		}), r) {
 			var s = r.call(this, e, t, n);
 			return a ? s || o : s;
@@ -482,8 +555,8 @@ function Oe(e, t, n) {
 	}))), i.__;
 }
 function G(e, t) {
-	var n = Ee(3);
-	!W.__s && Fe(n.__H, t) && (n.__P = !0, n.__ = e, n.u = t, B.__H.__h.push(n));
+	var n = Me(3);
+	!W.__s && Ve(n.__H, t) && (n.__P = !0, n.__ = e, n.u = t, V.__H.__h.push(n));
 }
 function K(e) {
 	return H = 5, q(function() {
@@ -491,10 +564,10 @@ function K(e) {
 	}, []);
 }
 function q(e, t) {
-	var n = Ee(7);
-	return Fe(n.__H, t) && (n.__ = e(), n.__H = t), n.__;
+	var n = Me(7);
+	return Ve(n.__H, t) && (n.__ = e(), n.__H = t), n.__;
 }
-function ke(e) {
+function Fe(e) {
 	for (var t, n = [], r = function() {
 		try {
 			J(t);
@@ -506,45 +579,45 @@ function ke(e) {
 	}; t = U.shift();) r();
 	U = n;
 }
-function Ae() {
+function Ie() {
 	var e;
 	do
-		for (ke(1); e = xe.shift();) {
+		for (Fe(1); e = De.shift();) {
 			var t = e.__H;
 			if (e.__P && t) try {
-				t.__h.some(J), t.__h.some(Pe), t.__h = [];
+				t.__h.some(J), t.__h.some(Be), t.__h = [];
 			} catch (n) {
 				t.__h = [], W.__e(n, e.__v);
 			}
 		}
 	while (U.length);
 }
-W.__k = ke, W.__r = function(e) {
-	Se && Se(e);
+W.__k = Fe, W.__r = function(e) {
+	Oe && Oe(e);
 	var t = e.__c, n = t.__H;
-	n && (B == t ? t.__h = [] : (n.__h.some(J), n.__h.some(Pe)), n.__h = [], n.__.some(function(e) {
+	n && (V == t ? t.__h = [] : (n.__h.some(J), n.__h.some(Be)), n.__h = [], n.__.some(function(e) {
 		e.__N && (e.__ = e.__N), e.u = e.__N = void 0;
-	})), B = t, ye = 0;
+	})), V = t, we = 0;
 }, W.diffed = function(e) {
-	Ce && Ce(e);
+	ke && ke(e);
 	var t = e.__c;
-	t && t.__H && (t.__H.__h.length && Ne(xe.push(t)), t.__H.__.some(function(e) {
+	t && t.__H && (t.__H.__h.length && ze(De.push(t)), t.__H.__.some(function(e) {
 		e.u && (e.__H = e.u);
-	})), B = null;
+	})), V = null;
 }, W.__c = function(e, t) {
 	t.some(function(e) {
 		try {
 			e.__h.some(J), e.__h = e.__h.filter(function(e) {
-				return !e.__ || Pe(e);
+				return !e.__ || Be(e);
 			});
 		} catch (t) {
 			e.__h = [function() {
 				throw t;
 			}];
 		}
-	}), we && we(e, t);
+	}), Ae && Ae(e, t);
 }, W.unmount = function(e) {
-	Te && Te(e);
+	je && je(e);
 	var t, n, r = e.__c;
 	r && r.__H && (r.__H.__.some(function(r) {
 		try {
@@ -553,43 +626,43 @@ W.__k = ke, W.__r = function(e) {
 					for (n = e.__; n && (!n.__c || !n.__c.__P);) n = n.__;
 					n &&= n.__c;
 				}
-				r.__P = n, Ne(U.push(r));
+				r.__P = n, ze(U.push(r));
 			} else J(r);
 		} catch (e) {
 			t = e;
 		}
 	}), r.__H = void 0, t && W.__e(t, r.__v));
 };
-var je = typeof requestAnimationFrame == "function";
-function Me(e) {
+var Le = typeof requestAnimationFrame == "function";
+function Re(e) {
 	var t = function() {
-		clearTimeout(n), je && cancelAnimationFrame(r), setTimeout(e);
-	}, n = setTimeout(t, 35), r = je && requestAnimationFrame(t);
+		clearTimeout(n), Le && cancelAnimationFrame(r), setTimeout(e);
+	}, n = setTimeout(t, 35), r = Le && requestAnimationFrame(t);
 }
-function Ne(e) {
-	e != 1 && be == W.requestAnimationFrame || ((be = W.requestAnimationFrame) || Me)(Ae);
+function ze(e) {
+	e != 1 && Te == W.requestAnimationFrame || ((Te = W.requestAnimationFrame) || Re)(Ie);
 }
 function J(e) {
 	var t = e.__c;
 	typeof t == "function" && (e.__c = void 0, t());
 }
-function Pe(e) {
+function Be(e) {
 	e.__c = e.__();
 }
-function Fe(e, t) {
+function Ve(e, t) {
 	return !e || e.length != t.length || t.some(function(t, n) {
-		return !V(t, e[n]);
+		return !Ee(t, e[n]);
 	});
 }
-function Ie(e, t) {
+function He(e, t) {
 	return typeof t == "function" ? t(e) : t;
 }
 //#endregion
 //#region node_modules/.pnpm/preact@11.3.0/node_modules/preact/compat/dist/compat.mjs
-var Le = Object.assign, Re = /^(-|f[lo].*[^se]$|g.{5,}[^ps]$|z|o[pr]|(W.{5})?[lL]i.*(t|mp)$|an|(bo|s).{4}Im|sca|m.{6}[ds]|ta|c.*[st]$|wido|ini|asp|fill|st)/, ze = Symbol.for("react.element"), Be = /^(?:accent|alignment|arabic|baseline|cap|clip(?!PathU)|color|dominant|fill|flood|font|glyph(?!R)|horiz|image(?!S)|letter|lighting|marker(?!H|W|U)|overline|paint|pointer|shape|stop|strikethrough|stroke|text(?!L)|transform|underline|unicode|units|v|vector|vert|word|writing|x(?!C))[A-Z]/, Ve = /[A-Z0-9]/g, He = typeof document < "u", Ue = function(e) {
+var Ue = Object.assign, We = /^(-|f[lo].*[^se]$|g.{5,}[^ps]$|z|o[pr]|(W.{5})?[lL]i.*(t|mp)$|an|(bo|s).{4}Im|sca|m.{6}[ds]|ta|c.*[st]$|wido|ini|asp|fill|st)/, Ge = Symbol.for("react.element"), Ke = /^(?:accent|alignment|arabic|baseline|cap|clip(?!PathU)|color|dominant|fill|flood|font|glyph(?!R)|horiz|image(?!S)|letter|lighting|marker(?!H|W|U)|overline|paint|pointer|shape|stop|strikethrough|stroke|text(?!L)|transform|underline|unicode|units|v|vector|vert|word|writing|x(?!C))[A-Z]/, qe = /[A-Z0-9]/g, Je = typeof document < "u", Ye = function(e) {
 	return /fil|che|rad/.test(e);
 };
-function We(e, t, n) {
+function Xe(e, t, n) {
 	return t.__k ?? (t.textContent = ""), he(e, t), typeof n == "function" && n(), e ? e.__c : null;
 }
 P.prototype.isReactComponent = !0, [
@@ -611,36 +684,36 @@ P.prototype.isReactComponent = !0, [
 		}
 	});
 });
-var Ge = m.event;
+var Ze = m.event;
 m.event = function(e) {
-	return Ge && (e = Ge(e)), e.persist = function() {}, e.isPropagationStopped = function() {
+	return Ze && (e = Ze(e)), e.persist = function() {}, e.isPropagationStopped = function() {
 		return this.cancelBubble;
 	}, e.isDefaultPrevented = function() {
 		return this.defaultPrevented;
 	}, e.nativeEvent = e;
 };
-var Ke = {
+var Qe = {
 	configurable: !0,
 	get: function() {
 		return this.class;
 	}
-}, qe = m.vnode;
+}, $e = m.vnode;
 m.vnode = function(e) {
 	if (typeof e.type == "string") (function(e) {
 		var t = e.props, n = e.type, r = {}, i = n.indexOf("-") == -1;
 		for (var a in t) {
 			var o = t[a];
-			if (!(a == "value" && "defaultValue" in t && o == null || He && a == "children" && n == "noscript" || a == "class" || a == "className")) {
+			if (!(a == "value" && "defaultValue" in t && o == null || Je && a == "children" && n == "noscript" || a == "class" || a == "className")) {
 				if (a == "style" && o && o.constructor == Object) {
 					var s = void 0;
-					for (var c in o) typeof o[c] != "number" || Re.test(c) || (s ||= o = Le({}, o), o[c] += "px");
+					for (var c in o) typeof o[c] != "number" || We.test(c) || (s ||= o = Ue({}, o), o[c] += "px");
 				} else if (a == "defaultValue" && "value" in t && t.value == null) a = "value";
 				else if (a == "download" && !0 === o) o = "";
 				else if (a == "translate" && o === "no") o = !1;
 				else if (a[0] == "o" && a[1] == "n") {
 					var l = a.toLowerCase();
-					l == "ondoubleclick" ? a = "ondblclick" : l != "onchange" || n != "input" && n != "textarea" || Ue(t.type) ? l == "onfocus" ? a = "onfocusin" : l == "onblur" && (a = "onfocusout") : l = a = "oninput", l == "oninput" && r[a = l] && (a = "oninputCapture");
-				} else i && a != "children" && Be.test(a) ? a = a.replace(Ve, "-$&").toLowerCase() : o === null && (o = void 0);
+					l == "ondoubleclick" ? a = "ondblclick" : l != "onchange" || n != "input" && n != "textarea" || Ye(t.type) ? l == "onfocus" ? a = "onfocusin" : l == "onblur" && (a = "onfocusout") : l = a = "oninput", l == "oninput" && r[a = l] && (a = "oninputCapture");
+				} else i && a != "children" && Ke.test(a) ? a = a.replace(qe, "-$&").toLowerCase() : o === null && (o = void 0);
 				r[a] = o;
 			}
 		}
@@ -649,10 +722,10 @@ m.vnode = function(e) {
 			n != null && (t.value = ie(e.children).forEach(function(e) {
 				e.props.selected = t.multiple ? n.indexOf(e.props.value) != -1 : n == e.props.value;
 			}));
-		}(t, r), t.class && !t.className ? (r.class = t.class, Object.defineProperty(r, "className", Ke)) : t.className && (r.class = r.className = t.className), e.props = r;
+		}(t, r), t.class && !t.className ? (r.class = t.class, Object.defineProperty(r, "className", Qe)) : t.className && (r.class = r.className = t.className), e.props = r;
 	})(e);
 	else if (typeof e.type == "function" && ("ref" in e.props && "prototype" in e.type && e.type.prototype.render && (e.ref = e.props.ref, delete e.props.ref), e.type.defaultProps)) {
-		var t = Le({}, e.props);
+		var t = Ue({}, e.props);
 		for (var n in e.type.defaultProps) t[n] === void 0 && (t[n] = e.type.defaultProps[n]);
 		e.props = t;
 	}
@@ -660,57 +733,57 @@ m.vnode = function(e) {
 		value: e.ref,
 		configurable: !0,
 		writable: !0
-	}), e.$$typeof = ze, qe && qe(e);
+	}), e.$$typeof = Ge, $e && $e(e);
 };
-function Je(e) {
+function et(e) {
 	return !!e.__k && (he(null, e), !0);
 }
 //#endregion
 //#region src/Callouts.tsx
-var Ye = 150, Y = 58, X = 10, Xe = {
-	light: i,
-	switch: o,
-	input_boolean: o,
+var tt = 150, Y = 58, X = 10, nt = {
+	light: r,
+	switch: a,
+	input_boolean: a,
 	fan: d,
-	cover: s,
-	climate: a,
-	water_heater: a,
+	cover: o,
+	climate: i,
+	water_heater: i,
 	media_player: l,
-	camera: r,
+	camera: n,
 	vacuum: u,
 	lock: c,
-	sensor: n,
+	sensor: e,
 	binary_sensor: p
-}, Ze = (e) => e.state === "on" ? "ON" : e.state === "off" ? "OFF" : e.state;
-function Qe(n, r) {
-	if (!r) return [["State", "Unknown"]];
-	if (r.state === "unavailable") return [["State", "Unavailable"]];
-	let i = r.attributes;
-	switch (r.entity_id.split(".")[0]) {
+}, rt = (e) => e.state === "on" ? "ON" : e.state === "off" ? "OFF" : e.state;
+function it(e, t) {
+	if (!t) return [["State", "Unknown"]];
+	if (t.state === "unavailable") return [["State", "Unavailable"]];
+	let n = t.attributes;
+	switch (t.entity_id.split(".")[0]) {
 		case "light": {
-			let e = [["Power", Ze(r)]];
-			return r.state === "on" && typeof i.brightness == "number" && e.push(["Brightness", `${Math.round(i.brightness / 255 * 100)}%`]), e;
+			let e = [["Power", rt(t)]];
+			return t.state === "on" && typeof n.brightness == "number" && e.push(["Brightness", `${Math.round(n.brightness / 255 * 100)}%`]), e;
 		}
 		case "fan": {
-			let e = [["Power", Ze(r)]];
-			return r.state === "on" && typeof i.percentage == "number" && e.push(["Speed", `${i.percentage}%`]), e;
+			let e = [["Power", rt(t)]];
+			return t.state === "on" && typeof n.percentage == "number" && e.push(["Speed", `${n.percentage}%`]), e;
 		}
 		case "switch":
 		case "input_boolean":
-		case "automation": return [["Power", Ze(r)]];
-		case "cover": return typeof i.current_position == "number" ? [["Position", `${i.current_position}%`]] : [["State", e(n, r)]];
+		case "automation": return [["Power", rt(t)]];
+		case "cover": return typeof n.current_position == "number" ? [["Position", `${n.current_position}%`]] : [["State", B(e, t)]];
 		case "climate": {
-			let a = [];
-			return i.current_temperature !== void 0 && a.push(["Now", t(n, r, "current_temperature")]), i.temperature !== void 0 && a.push(["Set", t(n, r, "temperature")]), a.length ? a : [["State", e(n, r)]];
+			let r = [];
+			return n.current_temperature !== void 0 && r.push(["Now", Ce(e, t, "current_temperature")]), n.temperature !== void 0 && r.push(["Set", Ce(e, t, "temperature")]), r.length ? r : [["State", B(e, t)]];
 		}
 		case "media_player": {
-			let t = typeof i.media_title == "string" ? i.media_title : null;
-			return t && r.state === "playing" ? [["Playing", t]] : [["State", e(n, r)]];
+			let r = typeof n.media_title == "string" ? n.media_title : null;
+			return r && t.state === "playing" ? [["Playing", r]] : [["State", B(e, t)]];
 		}
-		default: return [["State", e(n, r)]];
+		default: return [["State", B(e, t)]];
 	}
 }
-function $e(e, t, n) {
+function at(e, t, n) {
 	let r = [[], []];
 	for (let [n, i] of Object.entries(e)) {
 		let e = i.x < t / 2;
@@ -730,8 +803,8 @@ function $e(e, t, n) {
 	}
 	return [...r[0], ...r[1]];
 }
-function et({ hass: e, anchors: t, names: n, host: r }) {
-	let i = K(null), [a, o] = De({
+function ot({ hass: e, anchors: t, names: n, host: r }) {
+	let i = K(null), [a, o] = Ne({
 		width: 0,
 		height: 0
 	});
@@ -744,7 +817,7 @@ function et({ hass: e, anchors: t, names: n, host: r }) {
 		}));
 		return t.observe(e), () => t.disconnect();
 	}, []);
-	let s = a.width ? $e(t, a.width, a.height) : [], c = (e) => r()?.dispatchEvent(new CustomEvent("hass-more-info", {
+	let s = a.width ? at(t, a.width, a.height) : [], c = (e) => r()?.dispatchEvent(new CustomEvent("hass-more-info", {
 		detail: { entityId: e },
 		bubbles: !0,
 		composed: !0
@@ -756,7 +829,7 @@ function et({ hass: e, anchors: t, names: n, host: r }) {
 			className: "absolute inset-0 size-full",
 			"aria-hidden": !0,
 			children: s.map(({ entity: e, anchor: t, left: n, top: r }) => {
-				let i = n ? 160 : a.width - X - Ye, o = r + 16, s = n ? i + 14 : i - 14;
+				let i = n ? 160 : a.width - X - tt, o = r + 16, s = n ? i + 14 : i - 14;
 				return /* @__PURE__ */ z("g", {
 					className: "callout-line",
 					children: [/* @__PURE__ */ z("polyline", {
@@ -774,14 +847,14 @@ function et({ hass: e, anchors: t, names: n, host: r }) {
 				}, e);
 			})
 		}), s.map(({ entity: t, left: r, top: i }) => {
-			let a = e.states[t], o = Xe[t.split(".")[0]] ?? f;
+			let a = e.states[t], o = nt[t.split(".")[0]] ?? f;
 			return /* @__PURE__ */ z("button", {
 				type: "button",
 				onClick: () => c(t),
 				className: "callout-label pointer-events-auto absolute flex cursor-pointer items-start gap-2 rounded-lg border-0 bg-transparent p-1 text-left",
 				style: {
 					top: i,
-					width: Ye,
+					width: tt,
 					...r ? { left: X } : { right: X }
 				},
 				children: [/* @__PURE__ */ z("span", {
@@ -792,7 +865,7 @@ function et({ hass: e, anchors: t, names: n, host: r }) {
 					children: [/* @__PURE__ */ z("span", {
 						className: "truncate text-[12px] font-semibold",
 						children: n[t] ?? t
-					}), Qe(e, a).map(([e, t]) => /* @__PURE__ */ z("span", {
+					}), it(e, a).map(([e, t]) => /* @__PURE__ */ z("span", {
 						className: "truncate opacity-85",
 						children: [
 							e,
@@ -807,32 +880,32 @@ function et({ hass: e, anchors: t, names: n, host: r }) {
 }
 //#endregion
 //#region src/devices/catalog.ts
-function tt(e, t) {
+function st(e, t) {
 	let n = e.states[t]?.attributes.friendly_name;
 	return typeof n == "string" && n ? n : e.entities?.[t]?.name ?? t;
 }
 //#endregion
 //#region src/scene/fill.ts
-function nt(e, t) {
+function ct(e, t) {
 	return e ?? (t ? "light" : "none");
 }
-function rt(e, t, n, r) {
+function lt(e, t, n, r) {
 	if (!n) return null;
-	let i = nt(e, t);
+	let i = ct(e, t);
 	if (i === "none") return null;
 	if (i !== "light") return i;
 	if (!r) return null;
 	let a = Math.max(r[0], r[1], r[2], .001), o = (e) => Math.round(Math.min(Math.max(e / a, 0), 1) * 255).toString(16).padStart(2, "0");
 	return `#${o(r[0])}${o(r[1])}${o(r[2])}`;
 }
-var it = {
+var ut = {
 	heating: "heat",
 	preheating: "heat",
 	defrosting: "heat",
 	cooling: "cool",
 	drying: "dry",
 	fan: "fan_only"
-}, at = ["auto", "heat_cool"], ot = (e, t) => at.includes(e) ? typeof t == "string" && it[t] || null : e, st = (e) => e.split(".")[0], ct = 50, lt = /* @__PURE__ */ new Set([
+}, dt = ["auto", "heat_cool"], ft = (e, t) => dt.includes(e) ? typeof t == "string" && ut[t] || null : e, pt = (e) => e.split(".")[0], mt = 50, ht = /* @__PURE__ */ new Set([
 	"detected",
 	"alarm",
 	"alarming",
@@ -843,11 +916,11 @@ var it = {
 	"leak",
 	"wet"
 ]);
-function ut(e, t) {
+function gt(e, t) {
 	let n = e.states[t];
 	if (!n) return {};
 	let r = n.attributes, i = n.state;
-	switch (st(t)) {
+	switch (pt(t)) {
 		case "light": {
 			let e = {
 				on: i === "on",
@@ -895,12 +968,12 @@ function ut(e, t) {
 				"unavailable",
 				"unknown"
 			].includes(i),
-			state: ot(i, r.hvac_action) ?? "idle"
+			state: ft(i, r.hvac_action) ?? "idle"
 		};
 		case "sensor":
 		case "number":
 		case "input_number": {
-			let e = Number(i), t = Number.isFinite(e) ? e : void 0, n = r.device_class === "carbon_monoxide" ? t !== void 0 && t >= ct : lt.has(i.toLowerCase());
+			let e = Number(i), t = Number.isFinite(e) ? e : void 0, n = r.device_class === "carbon_monoxide" ? t !== void 0 && t >= mt : ht.has(i.toLowerCase());
 			return {
 				value: t,
 				state: i,
@@ -950,15 +1023,15 @@ function ut(e, t) {
 		};
 	}
 }
-var dt = 1, ft = 16384;
-function pt(e, t) {
-	return e === void 0 || e === "unavailable" || e === "unknown" ? null : t & dt && (e === "playing" || e === "buffering") ? "media_pause" : t & ft && e === "paused" ? "media_play" : "toggle";
+var _t = 1, vt = 16384;
+function yt(e, t) {
+	return e === void 0 || e === "unavailable" || e === "unknown" ? null : t & _t && (e === "playing" || e === "buffering") ? "media_pause" : t & vt && e === "paused" ? "media_play" : "toggle";
 }
-function mt(e, t, n = {}) {
-	let r = st(e);
+function bt(e, t, n = {}) {
+	let r = pt(e);
 	switch (r) {
 		case "media_player": {
-			let e = pt(t, typeof n.supported_features == "number" ? n.supported_features : 0);
+			let e = yt(t, typeof n.supported_features == "number" ? n.supported_features : 0);
 			return e ? {
 				domain: r,
 				service: e
@@ -1001,7 +1074,7 @@ function mt(e, t, n = {}) {
 		default: return null;
 	}
 }
-function ht(e) {
+function xt(e) {
 	let t = Math.min(Math.max(e, 1e3), 12e3) / 100, n = t <= 66 ? 255 : 329.7 * (t - 60) ** -.1332, r = t <= 66 ? 99.47 * Math.log(t) - 161.1 : 288.1 * (t - 60) ** -.0755, i = t >= 66 ? 255 : t <= 19 ? 0 : 138.5 * Math.log(t - 10) - 305, a = (e) => Math.min(Math.max(e, 0), 255) / 255;
 	return [
 		a(n),
@@ -1011,12 +1084,12 @@ function ht(e) {
 }
 //#endregion
 //#region src/flat/paint.ts
-var gt = "#fbfbf9", _t = .8, vt = .54, yt = .012;
-function bt(e, t) {
+var St = "#fbfbf9", Ct = .8, wt = .54, Tt = .012;
+function Et(e, t) {
 	let n = document.createElement("canvas");
 	return n.width = e, n.height = t, n;
 }
-function xt(e, t) {
+function Dt(e, t) {
 	let { width: n, height: r, data: i } = e, a = new ImageData(n, r), o = new Map(t.map((e) => [e, new ImageData(n, r)])), s = new Uint8ClampedArray(n * r);
 	for (let e = 0; e < n * r; e++) {
 		let t = e * 4;
@@ -1033,7 +1106,7 @@ function xt(e, t) {
 		], t);
 	}
 	let c = (e) => {
-		let t = bt(n, r);
+		let t = Et(n, r);
 		return t.getContext("2d").putImageData(e, 0, 0), t;
 	};
 	return {
@@ -1054,57 +1127,58 @@ function Z(e) {
 		1
 	];
 }
-var St = (e) => e.light || (e.entity?.startsWith("light.") ?? !1);
-function Ct(e, t, n) {
+var Ot = (e) => e.light || (e.entity?.startsWith("light.") ?? !1);
+function kt(e, t, n) {
 	if (t.entity) {
-		let r = ut(e, t.entity);
+		let r = gt(e, t.entity);
 		return {
 			on: n ?? r.on ?? !1,
 			lit: r.color ? [
 				r.color[0] / 255,
 				r.color[1] / 255,
 				r.color[2] / 255
-			] : r.warmth ? ht(r.warmth) : Z(t.color),
+			] : r.warmth ? xt(r.warmth) : Z(t.color),
 			level: r.level
 		};
 	}
-	let r = t.rest?.tint, i = r ? r.mode === "color" ? Z(r.hex) : ht(r.kelvin) : Z(t.color);
+	let r = t.rest?.tint, i = r ? r.mode === "color" ? Z(r.hex) : xt(r.kelvin) : Z(t.color);
 	return {
 		on: t.rest?.on ?? !1,
 		lit: i,
 		level: void 0
 	};
 }
-function wt(e, t, n, r, i) {
-	let { width: a, height: o } = e, s = e.getContext("2d");
-	s.clearRect(0, 0, a, o), s.imageSmoothingEnabled = !0, s.imageSmoothingQuality = "high", s.globalCompositeOperation = "source-over", s.drawImage(n.paper, 0, 0, a, o), s.globalCompositeOperation = "source-in", s.fillStyle = gt, s.fillRect(0, 0, a, o), s.globalCompositeOperation = "source-over";
-	let c = t.pieces.flatMap((e) => {
-		let t = Ct(r, e, e.entity ? i.get(e.entity) : void 0), n = rt(e.fill, St(e), t.on, t.lit);
+function At(e, t, n, r, i, a) {
+	let { width: o, height: s } = e, c = e.getContext("2d");
+	c.clearRect(0, 0, o, s), c.imageSmoothingEnabled = !0, c.imageSmoothingQuality = "high", c.globalCompositeOperation = "source-over", c.drawImage(r.paper, 0, 0, o, s), c.globalCompositeOperation = "source-in", c.fillStyle = St, c.fillRect(0, 0, o, s), c.globalCompositeOperation = "source-over";
+	let l = t.pieces.flatMap((e) => {
+		let t = kt(i, e, e.entity ? a.get(e.entity) : void 0), n = lt(e.fill, Ot(e), t.on, t.lit);
 		return n ? [{
 			piece: e,
 			fill: n,
 			level: t.level
 		}] : [];
 	});
-	if (c.length === 0) return;
-	let l = bt(a, o), u = l.getContext("2d");
-	for (let { piece: e, fill: t, level: n } of c) {
-		if (!St(e)) continue;
-		let r = e.x * a, i = e.y * o, s = Math.max(e.r * vt, yt) * a, c = u.createRadialGradient(r, i, 0, r, i, s), [l, d, f] = Z(t).map((e) => Math.round(e * 255)), p = _t * Math.max(n ?? 1, .5);
-		c.addColorStop(0, `rgba(${l},${d},${f},${p})`), c.addColorStop(.55, `rgba(${l},${d},${f},${p * .65})`), c.addColorStop(1, `rgba(${l},${d},${f},0)`), u.fillStyle = c, u.fillRect(r - s, i - s, s * 2, s * 2);
+	if (l.length === 0) return;
+	let u = Et(o, s), d = u.getContext("2d");
+	for (let { piece: e, fill: t, level: r } of l) {
+		let i = n.at[e.n];
+		if (!Ot(e) || !i) continue;
+		let a = i.x * o, c = i.y * s, l = Math.max(i.r * wt, Tt) * o, u = d.createRadialGradient(a, c, 0, a, c, l), [f, p, m] = Z(t).map((e) => Math.round(e * 255)), h = Ct * Math.max(r ?? 1, .5);
+		u.addColorStop(0, `rgba(${f},${p},${m},${h})`), u.addColorStop(.55, `rgba(${f},${p},${m},${h * .65})`), u.addColorStop(1, `rgba(${f},${p},${m},0)`), d.fillStyle = u, d.fillRect(a - l, c - l, l * 2, l * 2);
 	}
-	u.globalCompositeOperation = "destination-in", u.imageSmoothingEnabled = !0, u.drawImage(n.paper, 0, 0, a, o), s.drawImage(l, 0, 0);
-	let d = bt(a, o), f = d.getContext("2d");
-	f.imageSmoothingEnabled = !0;
-	for (let { piece: e, fill: t } of c) {
-		let r = n.pieces.get(e.n);
-		r && (f.globalCompositeOperation = "source-over", f.clearRect(0, 0, a, o), f.drawImage(r, 0, 0, a, o), f.globalCompositeOperation = "source-in", f.fillStyle = t, f.fillRect(0, 0, a, o), s.drawImage(d, 0, 0));
+	d.globalCompositeOperation = "destination-in", d.imageSmoothingEnabled = !0, d.drawImage(r.paper, 0, 0, o, s), c.drawImage(u, 0, 0);
+	let f = Et(o, s), p = f.getContext("2d");
+	p.imageSmoothingEnabled = !0;
+	for (let { piece: e, fill: t } of l) {
+		let n = r.pieces.get(e.n);
+		n && (p.globalCompositeOperation = "source-over", p.clearRect(0, 0, o, s), p.drawImage(n, 0, 0, o, s), p.globalCompositeOperation = "source-in", p.fillStyle = t, p.fillRect(0, 0, o, s), c.drawImage(f, 0, 0));
 	}
 }
-var Tt = 6;
-function Et(e, t, n, r) {
+var jt = 6;
+function Mt(e, t, n, r) {
 	let i = t.paper.width, a = t.paper.height, o = Math.floor(n * i), s = Math.floor(r * a), c = 0, l = Infinity;
-	for (let e = -6; e <= Tt; e++) for (let n = -6; n <= Tt; n++) {
+	for (let e = -6; e <= jt; e++) for (let n = -6; n <= jt; n++) {
 		let r = o + n, u = s + e;
 		if (r < 0 || u < 0 || r >= i || u >= a) continue;
 		let d = t.numbers[u * i + r], f = n * n + e * e;
@@ -1113,207 +1187,216 @@ function Et(e, t, n, r) {
 	return c ? e.pieces.find((e) => e.n === c) : void 0;
 }
 //#endregion
-//#region src/constants.ts
-var Dt = "16 / 9";
-//#endregion
 //#region src/lib/aspect.ts
-function Ot(e, t = Dt) {
+function Nt(e, t = ye) {
 	let n = e?.match(/^\s*(\d+(?:\.\d+)?)\s*[:/]\s*(\d+(?:\.\d+)?)\s*$/);
 	return n ? `${n[1]} / ${n[2]}` : t;
 }
 //#endregion
 //#region src/theme.ts
-var kt = 10, Q = 32, At = (e) => e * e * (3 - 2 * e), jt = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><mask id="m"><rect width="100%" height="100%" rx="${kt}vmin" fill="#fff"/>${Array.from({ length: Q }, (e, t) => {
-	let n = t === 31 ? 1 : At((t + 1.5) / Q);
-	return `<rect width="100%" height="100%" rx="${kt}vmin" fill="none" stroke="#000" stroke-opacity="${(1 - (t === 0 ? 0 : At((t + .5) / Q)) / n).toFixed(4)}" stroke-width="${(14 * (t + 1) / Q).toFixed(3)}vmin"/>`;
-}).join("")}</mask><rect width="100%" height="100%" mask="url(#m)"/></svg>`, Mt = `url("data:image/svg+xml,${encodeURIComponent(jt)}") center / 100% 100% no-repeat`, Nt = 500, Pt = 10, Ft = 4e3;
-function It({ hass: e, meta: t, ink: n, mask: r, aspect: i, callouts: a, host: o }) {
-	let s = K(null), c = K(null), [l, u] = De({
+var Pt = 10, Q = 32, Ft = (e) => e * e * (3 - 2 * e), It = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><mask id="m"><rect width="100%" height="100%" rx="${Pt}vmin" fill="#fff"/>${Array.from({ length: Q }, (e, t) => {
+	let n = t === 31 ? 1 : Ft((t + 1.5) / Q);
+	return `<rect width="100%" height="100%" rx="${Pt}vmin" fill="none" stroke="#000" stroke-opacity="${(1 - (t === 0 ? 0 : Ft((t + .5) / Q)) / n).toFixed(4)}" stroke-width="${(14 * (t + 1) / Q).toFixed(3)}vmin"/>`;
+}).join("")}</mask><rect width="100%" height="100%" mask="url(#m)"/></svg>`, Lt = `url("data:image/svg+xml,${encodeURIComponent(It)}") center / 100% 100% no-repeat`, Rt = 500, zt = 10, Bt = 4e3;
+function Vt({ hass: e, meta: t, ink: n, mask: r, view: i, onTurn: a, aspect: o, callouts: s, host: c }) {
+	let l = t.views[i] ?? t.views[0], u = K(null), d = K(null), [f, p] = Ne({
 		width: 0,
 		height: 0
-	}), [d, f] = De(/* @__PURE__ */ new Map()), p = q(() => xt(r, t.pieces.map((e) => e.n)), [r, t]);
+	}), [m, h] = Ne(/* @__PURE__ */ new Map()), g = q(() => Dt(r, t.pieces.map((e) => e.n)), [r, t]);
 	G(() => {
-		let e = s.current;
+		let e = u.current;
 		if (!e) return;
-		let t = new ResizeObserver(() => u({
+		let t = new ResizeObserver(() => p({
 			width: e.clientWidth,
 			height: e.clientHeight
 		}));
 		return t.observe(e), () => t.disconnect();
 	}, []);
-	let m = q(() => new Map([...d].filter(([n, r]) => {
+	let _ = q(() => new Map([...m].filter(([n, r]) => {
 		let i = t.pieces.find((e) => e.entity === n);
-		return !i || Ct(e, i).on !== r;
+		return !i || kt(e, i).on !== r;
 	})), [
-		d,
+		m,
 		e,
 		t
 	]);
 	G(() => {
-		if (d.size === 0) return;
-		let e = setTimeout(() => f(/* @__PURE__ */ new Map()), Ft);
+		if (m.size === 0) return;
+		let e = setTimeout(() => h(/* @__PURE__ */ new Map()), Bt);
 		return () => clearTimeout(e);
-	}, [d]), G(() => {
-		c.current && wt(c.current, t, p, e, m);
+	}, [m]), G(() => {
+		d.current && At(d.current, t, l, g, e, _);
 	}, [
 		e,
 		t,
-		p,
-		m
+		l,
+		g,
+		_
 	]);
-	let h = t.width / t.height, g = (() => {
-		let { width: e, height: t } = l;
+	let v = t.width / t.height, y = (() => {
+		let { width: e, height: t } = f;
 		if (!e || !t) return {
 			left: 0,
 			top: 0,
 			width: 0,
 			height: 0
 		};
-		let n = Math.min(e, t * h), r = n / h;
+		let n = Math.min(e, t * v), r = n / v;
 		return {
 			left: (e - n) / 2,
 			top: (t - r) / 2,
 			width: n,
 			height: r
 		};
-	})(), _ = q(() => !a || !g.width ? {} : Object.fromEntries(Object.entries(t.anchors).map(([e, t]) => [e, {
-		x: g.left + t.x * g.width,
-		y: g.top + t.y * g.height
+	})(), b = q(() => !s || !y.width ? {} : Object.fromEntries(Object.entries(l.anchors).map(([e, t]) => [e, {
+		x: y.left + t.x * y.width,
+		y: y.top + t.y * y.height
 	}])), [
-		a,
-		t.anchors,
-		g.left,
-		g.top,
-		g.width,
-		g.height
-	]), v = q(() => {
+		s,
+		l.anchors,
+		y.left,
+		y.top,
+		y.width,
+		y.height
+	]), x = q(() => {
 		let n = t.name.trim().toLowerCase(), r = {};
-		for (let i of Object.keys(t.anchors)) {
-			let t = tt(e, i);
-			r[i] = n && t.toLowerCase().startsWith(`${n} `) ? t.slice(n.length + 1) : t;
+		for (let t of Object.keys(l.anchors)) {
+			let i = st(e, t);
+			r[t] = n && i.toLowerCase().startsWith(`${n} `) ? i.slice(n.length + 1) : i;
 		}
 		return r;
-	}, [e, t]), y = (e) => o()?.dispatchEvent(new CustomEvent("hass-more-info", {
+	}, [
+		e,
+		t,
+		l
+	]), S = (e) => c()?.dispatchEvent(new CustomEvent("hass-more-info", {
 		detail: { entityId: e },
 		bubbles: !0,
 		composed: !0
-	})), b = (n) => {
-		let r = e.states[n], i = mt(n, r?.state, r?.attributes);
-		if (!i) return y(n);
+	})), C = (n) => {
+		let r = e.states[n], i = bt(n, r?.state, r?.attributes);
+		if (!i) return S(n);
 		let a = t.pieces.find((e) => e.entity === n);
 		if (a && (i.service === "toggle" || i.service.startsWith("turn_"))) {
-			let t = m.get(n) ?? Ct(e, a).on;
-			f(new Map(d).set(n, !t));
+			let t = _.get(n) ?? kt(e, a).on;
+			h(new Map(m).set(n, !t));
 		}
 		e.callService(i.domain, i.service, { entity_id: n }, void 0, !1).catch(() => {});
-	}, x = K(null), S = (e) => {
-		let n = s.current.getBoundingClientRect();
-		return Et(t, p, (e.clientX - n.left - g.left) / g.width, (e.clientY - n.top - g.top) / g.height);
+	}, w = K(null), T = (e) => {
+		let n = u.current.getBoundingClientRect();
+		return Mt(t, g, (e.clientX - n.left - y.left) / y.width, (e.clientY - n.top - y.top) / y.height);
 	};
 	return /* @__PURE__ */ z("div", {
-		ref: s,
+		ref: u,
 		className: "relative w-full overflow-hidden select-none",
-		style: { aspectRatio: i ? Ot(i) : `${t.width} / ${t.height}` },
+		style: { aspectRatio: o ? Nt(o) : `${t.width} / ${t.height}` },
 		onPointerDown: (e) => {
-			x.current = {
+			w.current = {
 				x: e.clientX,
 				y: e.clientY,
 				at: e.timeStamp
 			};
 		},
 		onPointerUp: (e) => {
-			let t = x.current;
-			if (x.current = null, !t || Math.hypot(e.clientX - t.x, e.clientY - t.y) > Pt) return;
-			let n = S(e)?.entity;
-			n && (e.timeStamp - t.at > Nt ? y(n) : b(n));
+			let t = w.current;
+			if (w.current = null, !t || Math.hypot(e.clientX - t.x, e.clientY - t.y) > zt) return;
+			let n = T(e)?.entity;
+			n && (e.timeStamp - t.at > Rt ? S(n) : C(n));
 		},
 		onPointerMove: (e) => {
-			e.pointerType === "mouse" && (s.current.style.cursor = S(e)?.entity ? "pointer" : "");
+			e.pointerType === "mouse" && (u.current.style.cursor = T(e)?.entity ? "pointer" : "");
 		},
 		onContextMenu: (e) => {
-			let t = S(e)?.entity;
-			t && (e.preventDefault(), y(t));
+			let t = T(e)?.entity;
+			t && (e.preventDefault(), S(t));
 		},
-		children: [/* @__PURE__ */ z("div", {
-			className: "absolute",
-			style: {
-				left: g.left,
-				top: g.top,
-				width: g.width,
-				height: g.height,
-				mask: Mt,
-				WebkitMask: Mt
-			},
-			children: [/* @__PURE__ */ z("canvas", {
-				ref: c,
-				width: Math.round(t.width * 2),
-				height: Math.round(t.height * 2),
-				className: "absolute inset-0 size-full"
-			}), /* @__PURE__ */ z("img", {
-				src: n,
-				alt: "",
-				draggable: !1,
-				className: "pointer-events-none absolute inset-0 size-full"
-			})]
-		}), a && /* @__PURE__ */ z(et, {
-			hass: e,
-			anchors: _,
-			names: v,
-			host: o
-		})]
+		children: [
+			/* @__PURE__ */ z("div", {
+				className: "absolute",
+				style: {
+					left: y.left,
+					top: y.top,
+					width: y.width,
+					height: y.height,
+					mask: Lt,
+					WebkitMask: Lt
+				},
+				children: [/* @__PURE__ */ z("canvas", {
+					ref: d,
+					width: Math.round(t.width * 2),
+					height: Math.round(t.height * 2),
+					className: "absolute inset-0 size-full"
+				}), /* @__PURE__ */ z("img", {
+					src: n,
+					alt: "",
+					draggable: !1,
+					className: "pointer-events-none absolute inset-0 size-full"
+				})]
+			}),
+			s && /* @__PURE__ */ z(ot, {
+				hass: e,
+				anchors: b,
+				names: x,
+				host: c
+			}),
+			/* @__PURE__ */ z(Se, {
+				view: i,
+				onTurn: a
+			})
+		]
 	});
 }
 //#endregion
 //#region src/flat/flat.css?inline
-var Lt = "/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */\n@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:inline))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-border-style:solid;--tw-leading:initial;--tw-font-weight:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000}}}@layer theme{:root,:host{--font-sans:-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\";--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace;--spacing:.25rem;--font-weight-semibold:600;--leading-tight:1.25;--radius-lg:.5rem;--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono);--font-sims:Barlow, system-ui, sans-serif}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}}@layer components;@layer utilities{.pointer-events-auto{pointer-events:auto}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.flex{display:flex}.grid{display:grid}.size-8{width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8)}.size-full{width:100%;height:100%}.w-full{width:100%}.min-w-0{min-width:0}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.flex-col{flex-direction:column}.place-items-center{place-items:center}.items-start{align-items:flex-start}.gap-2{gap:calc(var(--spacing) * 2)}.truncate{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.overflow-hidden{overflow:hidden}.rounded-full{border-radius:2147483647px}.rounded-lg{border-radius:var(--radius-lg)}.border{border-style:var(--tw-border-style);border-width:1px}.border-0{border-style:var(--tw-border-style);border-width:0}.border-current{border-color:currentColor}.bg-\\(--card-background-color\\,\\#1c1c1c\\)\\/80{background-color:var(--card-background-color,#1c1c1c)}@supports (color:color-mix(in lab, red, red)){.bg-\\(--card-background-color\\,\\#1c1c1c\\)\\/80{background-color:color-mix(in oklab, var(--card-background-color,#1c1c1c) 80%, transparent)}}.bg-transparent{background-color:#0000}.p-1{padding:var(--spacing)}.text-left{text-align:left}.font-sims{font-family:var(--font-sims)}.text-\\[11px\\]{font-size:11px}.text-\\[12px\\]{font-size:12px}.text-\\[13px\\]{font-size:13px}.leading-tight{--tw-leading:var(--leading-tight);line-height:var(--leading-tight)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.text-\\(--primary-text-color\\,\\#e1e1e1\\){color:var(--primary-text-color,#e1e1e1)}.opacity-85{opacity:.85}.shadow{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a), 0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.select-none{-webkit-user-select:none;user-select:none}}:host{display:block}@property --tw-border-style{syntax:\"*\";inherits:false;initial-value:solid}@property --tw-leading{syntax:\"*\";inherits:false}@property --tw-font-weight{syntax:\"*\";inherits:false}@property --tw-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:\"*\";inherits:false}@property --tw-shadow-alpha{syntax:\"<percentage>\";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:\"*\";inherits:false}@property --tw-inset-shadow-alpha{syntax:\"<percentage>\";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:\"*\";inherits:false}@property --tw-ring-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:\"*\";inherits:false}@property --tw-inset-ring-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:\"*\";inherits:false}@property --tw-ring-offset-width{syntax:\"<length>\";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:\"*\";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}", Rt = "fe2f8653_sims", zt = 6e4;
-function Bt(e, t) {
+var Ht = "/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */\n@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:inline))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-border-style:solid;--tw-leading:initial;--tw-font-weight:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000;--tw-backdrop-blur:initial;--tw-backdrop-brightness:initial;--tw-backdrop-contrast:initial;--tw-backdrop-grayscale:initial;--tw-backdrop-hue-rotate:initial;--tw-backdrop-invert:initial;--tw-backdrop-opacity:initial;--tw-backdrop-saturate:initial;--tw-backdrop-sepia:initial;--tw-scale-x:1;--tw-scale-y:1;--tw-scale-z:1}}}@layer theme{:root,:host{--font-sans:-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\";--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace;--color-black:#000;--color-white:#fff;--spacing:.25rem;--text-xs:.75rem;--text-xs--line-height:calc(1 / .75);--font-weight-semibold:600;--leading-tight:1.25;--radius-lg:.5rem;--blur-sm:8px;--default-transition-duration:.15s;--default-transition-timing-function:cubic-bezier(.4, 0, .2, 1);--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono);--font-sims:Barlow, system-ui, sans-serif}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}}@layer components;@layer utilities{.pointer-events-auto{pointer-events:auto}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.inset-x-0{inset-inline:0}.bottom-2\\.5{bottom:calc(var(--spacing) * 2.5)}.z-10{z-index:10}.flex{display:flex}.grid{display:grid}.size-8{width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8)}.size-9{width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9)}.size-full{width:100%;height:100%}.w-full{width:100%}.min-w-0{min-width:0}.min-w-24{min-width:calc(var(--spacing) * 24)}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.flex-col{flex-direction:column}.place-items-center{place-items:center}.items-center{align-items:center}.items-start{align-items:flex-start}.justify-center{justify-content:center}.gap-2{gap:calc(var(--spacing) * 2)}.truncate{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.overflow-hidden{overflow:hidden}.rounded-full{border-radius:2147483647px}.rounded-lg{border-radius:var(--radius-lg)}.border{border-style:var(--tw-border-style);border-width:1px}.border-0{border-style:var(--tw-border-style);border-width:0}.border-none{--tw-border-style:none;border-style:none}.border-current{border-color:currentColor}.bg-\\(--card-background-color\\,\\#1c1c1c\\)\\/80{background-color:var(--card-background-color,#1c1c1c)}@supports (color:color-mix(in lab, red, red)){.bg-\\(--card-background-color\\,\\#1c1c1c\\)\\/80{background-color:color-mix(in oklab, var(--card-background-color,#1c1c1c) 80%, transparent)}}.bg-black\\/35{background-color:#00000059}@supports (color:color-mix(in lab, red, red)){.bg-black\\/35{background-color:color-mix(in oklab, var(--color-black) 35%, transparent)}}.bg-transparent{background-color:#0000}.p-0{padding:0}.p-1{padding:var(--spacing)}.px-3{padding-inline:calc(var(--spacing) * 3)}.py-1{padding-block:var(--spacing)}.text-center{text-align:center}.text-left{text-align:left}.font-sims{font-family:var(--font-sims)}.text-xs{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.text-\\[11px\\]{font-size:11px}.text-\\[12px\\]{font-size:12px}.text-\\[13px\\]{font-size:13px}.leading-tight{--tw-leading:var(--leading-tight);line-height:var(--leading-tight)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.text-\\(--primary-text-color\\,\\#e1e1e1\\){color:var(--primary-text-color,#e1e1e1)}.text-white\\/85{color:#ffffffd9}@supports (color:color-mix(in lab, red, red)){.text-white\\/85{color:color-mix(in oklab, var(--color-white) 85%, transparent)}}.opacity-85{opacity:.85}.shadow{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a), 0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(var(--blur-sm));-webkit-backdrop-filter:var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);backdrop-filter:var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,)}.transition{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to,opacity,box-shadow,transform,translate,scale,rotate,filter,-webkit-backdrop-filter,backdrop-filter,display,content-visibility,overlay,pointer-events;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.select-none{-webkit-user-select:none;user-select:none}.\\[-webkit-tap-highlight-color\\:transparent\\]{-webkit-tap-highlight-color:transparent}@media (hover:hover){.hover\\:bg-black\\/55:hover{background-color:#0000008c}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-black\\/55:hover{background-color:color-mix(in oklab, var(--color-black) 55%, transparent)}}}.active\\:scale-90:active{--tw-scale-x:90%;--tw-scale-y:90%;--tw-scale-z:90%;scale:var(--tw-scale-x) var(--tw-scale-y)}}:host{display:block}@property --tw-border-style{syntax:\"*\";inherits:false;initial-value:solid}@property --tw-leading{syntax:\"*\";inherits:false}@property --tw-font-weight{syntax:\"*\";inherits:false}@property --tw-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:\"*\";inherits:false}@property --tw-shadow-alpha{syntax:\"<percentage>\";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:\"*\";inherits:false}@property --tw-inset-shadow-alpha{syntax:\"<percentage>\";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:\"*\";inherits:false}@property --tw-ring-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:\"*\";inherits:false}@property --tw-inset-ring-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:\"*\";inherits:false}@property --tw-ring-offset-width{syntax:\"<length>\";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:\"*\";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-backdrop-blur{syntax:\"*\";inherits:false}@property --tw-backdrop-brightness{syntax:\"*\";inherits:false}@property --tw-backdrop-contrast{syntax:\"*\";inherits:false}@property --tw-backdrop-grayscale{syntax:\"*\";inherits:false}@property --tw-backdrop-hue-rotate{syntax:\"*\";inherits:false}@property --tw-backdrop-invert{syntax:\"*\";inherits:false}@property --tw-backdrop-opacity{syntax:\"*\";inherits:false}@property --tw-backdrop-saturate{syntax:\"*\";inherits:false}@property --tw-backdrop-sepia{syntax:\"*\";inherits:false}@property --tw-scale-x{syntax:\"*\";inherits:false;initial-value:1}@property --tw-scale-y{syntax:\"*\";inherits:false;initial-value:1}@property --tw-scale-z{syntax:\"*\";inherits:false;initial-value:1}", Ut = "fe2f8653_sims", Wt = 6e4;
+function Gt(e, t) {
 	return e.callWS ? e.callWS(t) : Promise.reject(/* @__PURE__ */ Error("This dashboard cannot talk to Home Assistant"));
 }
-var Vt = null;
-function Ht(e) {
+var Kt = null;
+function qt(e) {
 	let t = globalThis.__SIMS_APP?.ingress;
-	return t ? Promise.resolve(t.endsWith("/") ? t : `${t}/`) : (Vt ??= Bt(e, {
+	return t ? Promise.resolve(t.endsWith("/") ? t : `${t}/`) : (Kt ??= Gt(e, {
 		type: "supervisor/api",
-		endpoint: `/addons/${globalThis.__SIMS_APP?.slug ?? Rt}/info`,
+		endpoint: `/addons/${globalThis.__SIMS_APP?.slug ?? Ut}/info`,
 		method: "get"
 	}).then((e) => e.ingress_url, (e) => {
-		throw Vt = null, e;
-	}), Vt);
+		throw Kt = null, e;
+	}), Kt);
 }
-var $ = null, Ut = 0;
-async function Wt(e) {
-	if ($ && Date.now() - Ut < zt) return;
+var $ = null, Jt = 0;
+async function Yt(e) {
+	if ($ && Date.now() - Jt < Wt) return;
 	if ($) try {
-		await Bt(e, {
+		await Gt(e, {
 			type: "supervisor/api",
 			endpoint: "/ingress/validate_session",
 			method: "post",
 			data: { session: $ }
-		}), Ut = Date.now();
+		}), Jt = Date.now();
 		return;
 	} catch {
 		$ = null;
 	}
-	$ = (await Bt(e, {
+	$ = (await Gt(e, {
 		type: "supervisor/api",
 		endpoint: "/ingress/session",
 		method: "post"
-	})).session, Ut = Date.now();
+	})).session, Jt = Date.now();
 	let t = location.protocol === "https:" ? ";Secure" : "";
 	document.cookie = `ingress_session=${$};path=/api/hassio_ingress/;SameSite=Strict${t}`;
 }
-async function Gt(e, t) {
-	let n = await Ht(e);
-	return await Wt(e), n + t;
+async function Xt(e, t) {
+	let n = await qt(e);
+	return await Yt(e), n + t;
 }
-async function Kt(e, t) {
-	let n = await Ht(e);
-	await Wt(e);
+async function Zt(e, t) {
+	let n = await qt(e);
+	await Yt(e);
 	let r = await fetch(n + t, {
 		credentials: "same-origin",
 		cache: "no-store"
 	});
-	if ((r.status === 401 || r.status === 403) && ($ = null, await Wt(e), r = await fetch(n + t, {
+	if ((r.status === 401 || r.status === 403) && ($ = null, await Yt(e), r = await fetch(n + t, {
 		credentials: "same-origin",
 		cache: "no-store"
 	})), !r.ok) throw Error(`The S.I.M.S. app answered ${r.status}`);
@@ -1321,48 +1404,50 @@ async function Kt(e, t) {
 }
 //#endregion
 //#region node_modules/.pnpm/preact@11.3.0/node_modules/preact/compat/client.mjs
-function qt(e) {
+function Qt(e) {
 	return {
 		render: function(t) {
-			We(t, e);
+			Xe(t, e);
 		},
 		unmount: function() {
-			Je(e);
+			et(e);
 		}
 	};
 }
 //#endregion
 //#region src/flat/main.tsx
-var Jt = 3e4, Yt = "sims-room-card-full";
-function Xt() {
+var $t = 3e4, en = "sims-room-card-full";
+function tn() {
 	let e = new URL(import.meta.url);
 	return e.pathname = e.pathname.replace(/[^/]*$/, "sims-card-full.js"), e.href;
 }
-async function Zt(e) {
+async function nn(e) {
 	let t = await (await fetch(e, { credentials: "same-origin" })).blob(), n = await createImageBitmap(t), r = document.createElement("canvas");
 	r.width = n.width, r.height = n.height;
 	let i = r.getContext("2d", { willReadFrequently: !0 });
 	return i.drawImage(n, 0, 0), i.getImageData(0, 0, n.width, n.height);
 }
-var Qt = class extends HTMLElement {
+var rn = class extends HTMLElement {
 	config = null;
 	connection = null;
 	root = null;
 	mount;
 	drawn = null;
+	view = null;
+	shownView = 0;
 	full = null;
 	timer;
 	loading = !1;
 	constructor() {
 		super();
 		let e = this.attachShadow({ mode: "open" }), t = document.createElement("style");
-		t.textContent = Lt, this.mount = document.createElement("div"), e.append(t, this.mount, document.createElement("slot"));
+		t.textContent = Ht, this.mount = document.createElement("div"), e.append(t, this.mount, document.createElement("slot"));
 	}
 	setConfig(e) {
 		let t = this.config?.room;
 		if (this.config = e, this.full) return this.full.setConfig(e);
 		if (e.style !== "drawing") return void this.handOver();
-		t !== void 0 && t !== e.room && (this.drawn = null), this.load(), this.paint();
+		t !== void 0 && t !== e.room && (this.drawn = null, this.view = null), this.load(), this.paint();
 	}
 	set hass(e) {
 		if (this.connection = e, this.full) {
@@ -1372,7 +1457,7 @@ var Qt = class extends HTMLElement {
 		this.drawn || this.load(), this.paint();
 	}
 	connectedCallback() {
-		this.timer = setInterval(() => void this.load(!0), Jt), this.load();
+		this.timer = setInterval(() => void this.load(!0), $t), this.load();
 	}
 	disconnectedCallback() {
 		clearInterval(this.timer), setTimeout(() => {
@@ -1386,27 +1471,52 @@ var Qt = class extends HTMLElement {
 		if (!r) return this.handOver();
 		this.loading = !0;
 		try {
-			let e = await Kt(t, `api/pictures/room?room=${encodeURIComponent(r)}`), n = this.drawn?.meta;
+			let e = await Zt(t, `api/pictures/room?room=${encodeURIComponent(r)}`), n = this.drawn?.meta;
 			if (n && n.digest === e.digest && n.room === e.room) return;
-			let i = (n) => Gt(t, `api/pictures/${encodeURIComponent(e.room)}/${n}?d=${e.digest ?? ""}`), [a, o] = await Promise.all([i("ink.png"), i("mask.png").then(Zt)]);
+			if (!Array.isArray(e.views) || e.views.length === 0) throw Error("Drawn the old way");
 			this.drawn = {
 				meta: e,
-				ink: a,
-				mask: o
-			}, this.paint();
+				views: /* @__PURE__ */ new Map(),
+				loaded: /* @__PURE__ */ new Map()
+			}, (this.view === null || this.view >= e.views.length) && (this.view = e.start ?? 0), await this.turn(this.view);
 		} catch {
-			this.drawn || this.handOver();
+			this.drawn?.loaded.size || (this.drawn = null, this.handOver());
 		} finally {
 			this.loading = !1;
 		}
 	}
+	pictures(e) {
+		let t = this.drawn, n = t.views.get(e);
+		if (!n) {
+			let r = this.connection, i = (e) => Xt(r, `api/pictures/${encodeURIComponent(t.meta.room)}/${e}?d=${t.meta.digest ?? ""}`);
+			n = Promise.all([i(`ink-${e}.png`), i(`mask-${e}.png`).then(nn)]).then(([n, r]) => {
+				let i = {
+					ink: n,
+					mask: r
+				};
+				return t.loaded.set(e, i), i;
+			}), n.catch(() => t.views.delete(e)), t.views.set(e, n);
+		}
+		return n;
+	}
+	async turn(e) {
+		let t = this.drawn;
+		if (!t) return;
+		let n = t.meta.views.length;
+		if (this.view = e, this.paint(), await this.pictures(e), this.view === e && this.drawn === t) {
+			this.shownView = e, this.paint();
+			for (let t of [(e + 1) % n, (e + n - 1) % n]) this.pictures(t).catch(() => {});
+		}
+	}
 	paint() {
-		let e = this.connection, t = this.config;
-		this.drawn && e && t && !this.full && (this.root ??= qt(this.mount), this.root.render(/* @__PURE__ */ z(It, {
+		let e = this.connection, t = this.config, n = this.drawn?.loaded.get(this.shownView);
+		this.drawn && n && e && t && !this.full && (this.root ??= Qt(this.mount), this.root.render(/* @__PURE__ */ z(Vt, {
 			hass: e,
 			meta: this.drawn.meta,
-			ink: this.drawn.ink,
-			mask: this.drawn.mask,
+			ink: n.ink,
+			mask: n.mask,
+			view: this.shownView,
+			onTurn: (e) => void this.turn(e).catch(() => {}),
 			aspect: t.aspect_ratio,
 			callouts: t.callouts !== !1,
 			host: () => this
@@ -1415,9 +1525,9 @@ var Qt = class extends HTMLElement {
 	async handOver() {
 		if (this.full || !this.config || (clearInterval(this.timer), await import(
 			/* @vite-ignore */
-			Xt()
-), await customElements.whenDefined(Yt), this.full || !this.config)) return;
-		let e = document.createElement(Yt);
+			tn()
+), await customElements.whenDefined(en), this.full || !this.config)) return;
+		let e = document.createElement(en);
 		e.setConfig(this.config), this.connection && (e.hass = this.connection), this.full = e, this.root?.unmount(), this.root = null, this.append(e);
 	}
 	getCardSize() {
@@ -1429,6 +1539,6 @@ var Qt = class extends HTMLElement {
 			rows: "auto"
 		};
 	}
-}, $t = "sims-room-card-flat";
-customElements.get($t) || customElements.define($t, Qt);
+}, an = "sims-room-card-flat";
+customElements.get(an) || customElements.define(an, rn);
 //#endregion
