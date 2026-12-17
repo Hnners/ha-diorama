@@ -9,6 +9,12 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.49.1] - 2026-12-17
+
+### Fixed
+
+- A piece with a light behind it, such as a Christmas tree on a light, now fills and glows like a light in a line drawing.
+
 ## [1.49.0] - 2026-12-17
 
 ### Added
@@ -1164,7 +1170,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.49.0...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.49.1...HEAD
+[1.49.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.49.0...v1.49.1
 [1.49.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.7...v1.49.0
 [1.48.7]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.6...v1.48.7
 [1.48.6]: https://github.com/CarlesRojas/ha-diorama/compare/v1.48.5...v1.48.6

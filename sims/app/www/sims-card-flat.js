@@ -179,7 +179,7 @@ function I(e) {
 }
 function ee() {
 	try {
-		for (var e, t, n, r, i, a, o, s = 1; g.length;) if (m.__k && m.__k(), g.length > s && g.sort(y), e = g.shift(), s = g.length, e && 8 & e.__g && (i = e.__P) && (r = (t = e.__v).__e, a = [], o = [], (n = A({ constructor: w }, t)).__v = t.__v + 1, m.vnode && m.vnode(n), R(i, n, t, e.__n, i.namespaceURI, 32 & t.__u ? [r] : null, a, r || F(t), 32 & t.__u, o), n.__v = t.__v, n.__.__k[n.__i] = n, le(a, n, o), t.__ = t.__e = null, n.__e != r)) for (; (n = n.__) && n.__c && !n.props.__P;) n.__e = null, n.__k.some(function(e) {
+		for (var e, t, n, r, i, a, o, s = 1; g.length;) if (m.__k && m.__k(), g.length > s && g.sort(y), e = g.shift(), s = g.length, e && 8 & e.__g && (i = e.__P) && (r = (t = e.__v).__e, a = [], o = [], (n = A({ constructor: w }, t)).__v = t.__v + 1, m.vnode && m.vnode(n), ce(i, n, t, e.__n, i.namespaceURI, 32 & t.__u ? [r] : null, a, r || F(t), 32 & t.__u, o), n.__v = t.__v, n.__.__k[n.__i] = n, ue(a, n, o), t.__ = t.__e = null, n.__e != r)) for (; (n = n.__) && n.__c && !n.props.__P;) n.__e = null, n.__k.some(function(e) {
 			return e && (n.__e = e.__e);
 		});
 	} finally {
@@ -188,7 +188,7 @@ function ee() {
 }
 function te(e, t, n, r, i, a, o, s, c, l, u) {
 	var d, f, p, m, h, g, _, v = r.__k || E;
-	for (O(t) || (t = [t]), c = ne(n, t, v, c, g = t.length), d = 0; d < g; d++) (p = n.__k[d]) != null && (f = ~p.__i && v[p.__i] || T, p.__i = d, _ = R(e, p, f, i, a, o, s, c, l, u), m = p.__e, (f.ref != p.ref || 8 & f.__u) && (f.ref && de(f.ref, null, p, f), p.ref && u.push(p.ref, p.__c || m, p)), h ||= m, !(4 & p.__u) || p.__v && c && c == f.__e && typeof p.type == "function" ? typeof p.type == "function" && _ !== void 0 ? c = _ : m && (c = m.nextSibling) : c = re(p, c, e, !f.__v), f.__ && (f.__ = f.__e = null), p.__u &= -21);
+	for (O(t) || (t = [t]), c = ne(n, t, v, c, g = t.length), d = 0; d < g; d++) (p = n.__k[d]) != null && (f = ~p.__i && v[p.__i] || T, p.__i = d, _ = ce(e, p, f, i, a, o, s, c, l, u), m = p.__e, (f.ref != p.ref || 8 & f.__u) && (f.ref && fe(f.ref, null, p, f), p.ref && u.push(p.ref, p.__c || m, p)), h ||= m, !(4 & p.__u) || p.__v && c && c == f.__e && typeof p.type == "function" ? typeof p.type == "function" && _ !== void 0 ? c = _ : m && (c = m.nextSibling) : c = re(p, c, e, !f.__v), f.__ && (f.__ = f.__e = null), p.__u &= -21);
 	return n.__e = h, c;
 }
 function ne(e, t, n, r, i) {
@@ -201,7 +201,7 @@ function ne(e, t, n, r, i) {
 		}
 		for (g = u.length; a--;) d[a] && (d[a] == g ? g-- : v[a].__u |= 4);
 	}
-	if (h) for (a = 0; a < m; a++) !(s = n[a]) || 2 & s.__u || (s.__e == r && (r = F(s)), fe(s, s));
+	if (h) for (a = 0; a < m; a++) !(s = n[a]) || 2 & s.__u || (s.__e == r && (r = F(s)), pe(s, s));
 	return r;
 }
 function re(e, t, n, r) {
@@ -261,14 +261,14 @@ function se(e) {
 		}
 	};
 }
-function R(e, t, n, r, i, a, o, s, c, l) {
+function ce(e, t, n, r, i, a, o, s, c, l) {
 	var u, d, f, p, h, g, _, v, y, b, x, S, C, T, D, O, k, M, I = t.type;
 	if (t.constructor !== w) return null;
-	128 & n.__u && (c = 32 & n.__u, u = n.__c.__z) && (t.__u |= c, d = a = [], u.nodeType == 8 ? s = z(u, a) : a.push(u), s = a[0] || s), (u = m.__b) && u(t);
+	128 & n.__u && (c = 32 & n.__u, u = n.__c.__z) && (t.__u |= c, d = a = [], u.nodeType == 8 ? s = R(u, a) : a.push(u), s = a[0] || s), (u = m.__b) && u(t);
 	n: if (typeof I == "function") {
 		f = o.length;
 		try {
-			if (v = t.props, y = (u = I.prototype) && u.render, b = (u = I.contextType) && r[u.__c], x = u ? b ? b.props.value : u.__ : r, (p = n.__c) ? (t.__c = p, 2 & p.__g && (p.__g |= 1)) : (y ? t.__c = p = new I(v, x) : (t.__c = p = new P(v, x), p.constructor = I, p.render = pe), b && b.sub(p), p.state || (p.state = {}), p.__n = r, p.__g |= 8, p.__h = [], p.__k = []), y && (p.__s || (p.__s = p.state), I.getDerivedStateFromProps && (p.__s == p.state && (p.__s = A({}, p.__s)), A(p.__s, I.getDerivedStateFromProps(v, p.__s)))), h = p.props, g = p.state, p.__v = t, n.__c) {
+			if (v = t.props, y = (u = I.prototype) && u.render, b = (u = I.contextType) && r[u.__c], x = u ? b ? b.props.value : u.__ : r, (p = n.__c) ? (t.__c = p, 2 & p.__g && (p.__g |= 1)) : (y ? t.__c = p = new I(v, x) : (t.__c = p = new P(v, x), p.constructor = I, p.render = me), b && b.sub(p), p.state || (p.state = {}), p.__n = r, p.__g |= 8, p.__h = [], p.__k = []), y && (p.__s || (p.__s = p.state), I.getDerivedStateFromProps && (p.__s == p.state && (p.__s = A({}, p.__s)), A(p.__s, I.getDerivedStateFromProps(v, p.__s)))), h = p.props, g = p.state, p.__v = t, n.__c) {
 				if (v !== h && y && !I.getDerivedStateFromProps && p.componentWillReceiveProps && p.componentWillReceiveProps(v, x), t.__v == n.__v && !(8 & p.__g) || !(4 & p.__g) && p.shouldComponentUpdate && !1 === p.shouldComponentUpdate(v, p.__s, x)) {
 					t.__v != n.__v && (p.props = v, p.state = p.__s, p.__g &= -9), t.__e = n.__e, t.__k = n.__k, t.__k.some(function(e) {
 						e && (e.__ = t);
@@ -284,7 +284,7 @@ function R(e, t, n, r, i, a, o, s, c, l) {
 				p.__g &= -9, S && S(t), u = p.render(p.props, p.state = p.__s, p.context);
 			while (8 & p.__g && --C);
 			y && (E.push.apply(p.__h, p.__k), p.__k = []), p.state = p.__s, p.getChildContext && (r = A({}, r, p.getChildContext())), y && n.__c && p.getSnapshotBeforeUpdate && (_ = p.getSnapshotBeforeUpdate(h, g)), T = u && u.type === N && u.key == null ? u.props.children : u, v.__P && (u = s, i = (e = v.__P).namespaceURI, c = a = null, n.props && n.props.__P != e && (n.__k.some(function(e) {
-				e && fe(e, e);
+				e && pe(e, e);
 			}), n.__k = null), s = n.__k && F(n, 0)), s = te(e, T, t, n, r, i, a, o, s, c, l), v.__P && (t.__e = null, s = u), t.__u &= -161, d && d.some(j), p.__h.length && o.push(p), 1 & p.__g && (p.__g &= -4);
 		} catch (e) {
 			if (o.length = f, t.__v = null, c || a) {
@@ -296,7 +296,7 @@ function R(e, t, n, r, i, a, o, s, c, l) {
 								if (M == O) break;
 							} else {
 								if (M.nodeType != 8) break;
-								M.data.startsWith("$s") && (O = z(D = M));
+								M.data.startsWith("$s") && (O = R(D = M));
 							}
 						}
 					}
@@ -304,17 +304,17 @@ function R(e, t, n, r, i, a, o, s, c, l) {
 						for (; s && s.nodeType == 8 && s.nextSibling;) s = s.nextSibling;
 						D = s;
 					}
-					(u = z(D = t.__c.__z || (t.__c.__z = D))) ? (t.__e = D, s = u) : t.__e = s, s &&= s.nextSibling;
+					(u = R(D = t.__c.__z || (t.__c.__z = D))) ? (t.__e = D, s = u) : t.__e = s, s &&= s.nextSibling;
 				} else a && a.some(j);
 			} else t.__e = n.__e;
 			t.__k ||= n.__k || [], t.__k.some(function(e) {
 				e && (e.__ = t);
-			}), e && e.then || ce(t), (u = n.__c) && u.__v != t && ((t.__c = u).__v = t), m.__e(e, t, n);
+			}), e && e.then || le(t), (u = n.__c) && u.__v != t && ((t.__c = u).__v = t), m.__e(e, t, n);
 		}
-	} else s = t.__e = ue(n.__e, t, n, r, i, a, o, c, l, e);
+	} else s = t.__e = de(n.__e, t, n, r, i, a, o, c, l, e);
 	return (u = m.diffed) && u(t), s;
 }
-function z(e, t) {
+function R(e, t) {
 	if (e && e.nodeType == 8 && e.data.startsWith("$s")) for (var n = 1; e = e.nextSibling;) {
 		if (e.nodeType == 8) {
 			if (e.data.startsWith("$s")) n++;
@@ -323,11 +323,11 @@ function z(e, t) {
 		t && t.push(e);
 	}
 }
-function ce(e) {
-	e && (e.__c && (e.__c.__g |= 4), e.__k && e.__k.some(ce));
+function le(e) {
+	e && (e.__c && (e.__c.__g |= 4), e.__k && e.__k.some(le));
 }
-function le(e, t, n) {
-	for (var r = 0; r < n.length;) de(n[r++], n[r++], n[r++]);
+function ue(e, t, n) {
+	for (var r = 0; r < n.length;) fe(n[r++], n[r++], n[r++]);
 	m.__c && m.__c(t, e), e.some(function(t) {
 		try {
 			e = t.__h, t.__h = [], e.some(function(e) {
@@ -338,7 +338,7 @@ function le(e, t, n) {
 		}
 	});
 }
-function ue(e, t, n, r, i, a, o, s, c, l) {
+function de(e, t, n, r, i, a, o, s, c, l) {
 	var u, d, f, p, h, g, _, v, y = n.props || T, b = t.props, x = t.type;
 	if (x == "svg" ? i = "http://www.w3.org/2000/svg" : x == "math" ? i = "http://www.w3.org/1998/Math/MathML" : i ||= "http://www.w3.org/1999/xhtml", a) {
 		for (u = 0; u < a.length; u++) if ((h = a[u]) && (x ? h.localName == x : h.nodeType == 3)) {
@@ -358,16 +358,16 @@ function ue(e, t, n, r, i, a, o, s, c, l) {
 	} else y === b || s && e.data == b || (e.data = b);
 	return e;
 }
-function de(e, t, n, r) {
+function fe(e, t, n, r) {
 	try {
 		typeof e == "function" ? t ? t.__x = e(t) || 1 : (r &&= r.__c || r.__e) && (t = r.__x) && (r.__x = null, typeof t == "function" ? t() : e(null)) : e.current = t;
 	} catch (e) {
 		m.__e(e, n);
 	}
 }
-function fe(e, t, n) {
+function pe(e, t, n) {
 	var r, i, a, o;
-	if (m.unmount && m.unmount(e), !(r = e.ref) || r.current && r.current != e.__e || de(r, null, t, e), r = e.__c) {
+	if (m.unmount && m.unmount(e), !(r = e.ref) || r.current && r.current != e.__e || fe(r, null, t, e), r = e.__c) {
 		if (r.componentWillUnmount) try {
 			r.componentWillUnmount();
 		} catch (e) {
@@ -375,15 +375,15 @@ function fe(e, t, n) {
 		}
 		r.__P = r.__n = null;
 	}
-	if (r = e.__k) for (o = 0; o < r.length; o++) r[o] && fe(r[o], t, typeof e.type != "function" || n && !e.props.__P);
-	n || ((r = e.__c) && (r = r.__z) && (i = z(r, a = [])) && (r == e.__e && a.some(j), j(i), j(r)), j(e.__e)), e.__e = e.__c = e.__ = null;
+	if (r = e.__k) for (o = 0; o < r.length; o++) r[o] && pe(r[o], t, typeof e.type != "function" || n && !e.props.__P);
+	n || ((r = e.__c) && (r = r.__z) && (i = R(r, a = [])) && (r == e.__e && a.some(j), j(i), j(r)), j(e.__e)), e.__e = e.__c = e.__ = null;
 }
-function pe(e, t, n) {
+function me(e, t, n) {
 	return this.constructor(e, n);
 }
-function me(e, t) {
+function he(e, t) {
 	var n, r, i, a;
-	m.__ && m.__(e, t), t.nodeType == 9 && (t = t.documentElement), r = (n = e && 32 & e.__u) ? null : t.__k, t.__k = M(N, { children: [e] }), i = [], a = [], R(t, t.__k, r || T, T, t.namespaceURI, r ? null : t.firstChild ? k.call(t.childNodes) : null, i, r ? r.__e : t.firstChild, n, a), le(i, t.__k, a), t.__k.props.children = null;
+	m.__ && m.__(e, t), t.nodeType == 9 && (t = t.documentElement), r = (n = e && 32 & e.__u) ? null : t.__k, t.__k = M(N, { children: [e] }), i = [], a = [], ce(t, t.__k, r || T, T, t.namespaceURI, r ? null : t.firstChild ? k.call(t.childNodes) : null, i, r ? r.__e : t.firstChild, n, a), ue(i, t.__k, a), t.__k.props.children = null;
 }
 m = { __e: function(e, t, n, r) {
 	for (var i, a, o; t = t.__;) if ((i = t.__c) && (t = i.__v) && !(1 & i.__g)) {
@@ -405,9 +405,9 @@ m = { __e: function(e, t, n, r) {
 }, b = Symbol(), x = /(PointerCapture)$|Capture$/i, S = 0, C = {};
 //#endregion
 //#region node_modules/.pnpm/preact@11.3.0/node_modules/preact/jsx-runtime/dist/jsxRuntime.mjs
-var he = Symbol.for("pv"), ge = 0;
+var ge = Symbol.for("pv"), _e = 0;
 Array.isArray;
-function B(e, t, n, r, i, a) {
+function z(e, t, n, r, i, a) {
 	t ||= {};
 	var o, s, c = t;
 	if ("ref" in c && typeof e != "function") for (s in c = {}, t) s == "ref" ? o = t[s] : c[s] = t[s];
@@ -421,8 +421,8 @@ function B(e, t, n, r, i, a) {
 		__b: 0,
 		__e: null,
 		__c: null,
-		constructor: he,
-		__v: --ge,
+		constructor: ge,
+		__v: --_e,
 		__i: -1,
 		__u: 0
 	};
@@ -430,9 +430,9 @@ function B(e, t, n, r, i, a) {
 }
 //#endregion
 //#region src/flat/icon.tsx
-function _e({ icon: e, className: t }) {
+function ve({ icon: e, className: t }) {
 	let [n, r, , , i] = e.icon;
-	return /* @__PURE__ */ B("svg", {
+	return /* @__PURE__ */ z("svg", {
 		viewBox: `0 0 ${n} ${r}`,
 		className: t,
 		style: {
@@ -442,7 +442,7 @@ function _e({ icon: e, className: t }) {
 			overflow: "visible"
 		},
 		"aria-hidden": !0,
-		children: (Array.isArray(i) ? i : [i]).map((e) => /* @__PURE__ */ B("path", {
+		children: (Array.isArray(i) ? i : [i]).map((e) => /* @__PURE__ */ z("path", {
 			d: e,
 			fill: "currentColor"
 		}, e))
@@ -450,11 +450,11 @@ function _e({ icon: e, className: t }) {
 }
 //#endregion
 //#region node_modules/.pnpm/preact@11.3.0/node_modules/preact/hooks/dist/hooks.mjs
-var ve, V, ye, be = Object.is, H = 0, xe = [], U = [], W = m, Se = W.__r, Ce = W.diffed, we = W.__c, Te = W.unmount;
+var ye, B, be, V = Object.is, H = 0, xe = [], U = [], W = m, Se = W.__r, Ce = W.diffed, we = W.__c, Te = W.unmount;
 function Ee(e) {
-	var t = ve++;
-	W.__h && W.__h(V, t, H || e), H = 0;
-	var n = V.__H || (V.__H = {
+	var t = ye++;
+	W.__h && W.__h(B, t, H || e), H = 0;
+	var n = B.__H || (B.__H = {
 		__: [],
 		__h: []
 	});
@@ -467,13 +467,13 @@ function Oe(e, t, n) {
 	var r, i = Ee(2);
 	return i.t = e, i.__c || (i.__ = [n ? n(t) : Ie(void 0, t), function(e) {
 		var t = (i.__N || i.__)[0], n = i.t(t, e);
-		be(t, n) || (i.__N = [n, i.__[1]], i.__c.setState({}));
-	}], i.__c = V, V.__f || (V.__f = !0, V.shouldComponentUpdate = (r = V.shouldComponentUpdate, function(e, t, n) {
+		V(t, n) || (i.__N = [n, i.__[1]], i.__c.setState({}));
+	}], i.__c = B, B.__f || (B.__f = !0, B.shouldComponentUpdate = (r = B.shouldComponentUpdate, function(e, t, n) {
 		var i = this.__H;
 		if (!i) return !0;
 		var a = !1, o = this.props != e;
 		if (i.__.some(function(e) {
-			e.__N && (a = !0, be(e.__[0], e.__N[0]) || (o = !0));
+			e.__N && (a = !0, V(e.__[0], e.__N[0]) || (o = !0));
 		}), r) {
 			var s = r.call(this, e, t, n);
 			return a ? s || o : s;
@@ -483,7 +483,7 @@ function Oe(e, t, n) {
 }
 function G(e, t) {
 	var n = Ee(3);
-	!W.__s && Fe(n.__H, t) && (n.__P = !0, n.__ = e, n.u = t, V.__H.__h.push(n));
+	!W.__s && Fe(n.__H, t) && (n.__P = !0, n.__ = e, n.u = t, B.__H.__h.push(n));
 }
 function K(e) {
 	return H = 5, q(function() {
@@ -522,15 +522,15 @@ function Ae() {
 W.__k = ke, W.__r = function(e) {
 	Se && Se(e);
 	var t = e.__c, n = t.__H;
-	n && (V == t ? t.__h = [] : (n.__h.some(J), n.__h.some(Pe)), n.__h = [], n.__.some(function(e) {
+	n && (B == t ? t.__h = [] : (n.__h.some(J), n.__h.some(Pe)), n.__h = [], n.__.some(function(e) {
 		e.__N && (e.__ = e.__N), e.u = e.__N = void 0;
-	})), V = t, ve = 0;
+	})), B = t, ye = 0;
 }, W.diffed = function(e) {
 	Ce && Ce(e);
 	var t = e.__c;
 	t && t.__H && (t.__H.__h.length && Ne(xe.push(t)), t.__H.__.some(function(e) {
 		e.u && (e.__H = e.u);
-	})), V = null;
+	})), B = null;
 }, W.__c = function(e, t) {
 	t.some(function(e) {
 		try {
@@ -567,7 +567,7 @@ function Me(e) {
 	}, n = setTimeout(t, 35), r = je && requestAnimationFrame(t);
 }
 function Ne(e) {
-	e != 1 && ye == W.requestAnimationFrame || ((ye = W.requestAnimationFrame) || Me)(Ae);
+	e != 1 && be == W.requestAnimationFrame || ((be = W.requestAnimationFrame) || Me)(Ae);
 }
 function J(e) {
 	var t = e.__c;
@@ -578,7 +578,7 @@ function Pe(e) {
 }
 function Fe(e, t) {
 	return !e || e.length != t.length || t.some(function(t, n) {
-		return !be(t, e[n]);
+		return !V(t, e[n]);
 	});
 }
 function Ie(e, t) {
@@ -590,7 +590,7 @@ var Le = Object.assign, Re = /^(-|f[lo].*[^se]$|g.{5,}[^ps]$|z|o[pr]|(W.{5})?[lL
 	return /fil|che|rad/.test(e);
 };
 function We(e, t, n) {
-	return t.__k ?? (t.textContent = ""), me(e, t), typeof n == "function" && n(), e ? e.__c : null;
+	return t.__k ?? (t.textContent = ""), he(e, t), typeof n == "function" && n(), e ? e.__c : null;
 }
 P.prototype.isReactComponent = !0, [
 	"componentWillMount",
@@ -663,7 +663,7 @@ m.vnode = function(e) {
 	}), e.$$typeof = ze, qe && qe(e);
 };
 function Je(e) {
-	return !!e.__k && (me(null, e), !0);
+	return !!e.__k && (he(null, e), !0);
 }
 //#endregion
 //#region src/Callouts.tsx
@@ -749,23 +749,23 @@ function et({ hass: e, anchors: t, names: n, host: r }) {
 		bubbles: !0,
 		composed: !0
 	}));
-	return /* @__PURE__ */ B("div", {
+	return /* @__PURE__ */ z("div", {
 		ref: i,
 		className: "font-sims pointer-events-none absolute inset-0 overflow-hidden text-(--primary-text-color,#e1e1e1)",
-		children: [/* @__PURE__ */ B("svg", {
+		children: [/* @__PURE__ */ z("svg", {
 			className: "absolute inset-0 size-full",
 			"aria-hidden": !0,
 			children: s.map(({ entity: e, anchor: t, left: n, top: r }) => {
 				let i = n ? 160 : a.width - X - Ye, o = r + 16, s = n ? i + 14 : i - 14;
-				return /* @__PURE__ */ B("g", {
+				return /* @__PURE__ */ z("g", {
 					className: "callout-line",
-					children: [/* @__PURE__ */ B("polyline", {
+					children: [/* @__PURE__ */ z("polyline", {
 						points: `${t.x},${t.y} ${s},${o} ${i},${o}`,
 						fill: "none",
 						stroke: "currentColor",
 						strokeWidth: 1,
 						opacity: .75
-					}), /* @__PURE__ */ B("circle", {
+					}), /* @__PURE__ */ z("circle", {
 						cx: t.x,
 						cy: t.y,
 						r: 2.5,
@@ -775,7 +775,7 @@ function et({ hass: e, anchors: t, names: n, host: r }) {
 			})
 		}), s.map(({ entity: t, left: r, top: i }) => {
 			let a = e.states[t], o = Xe[t.split(".")[0]] ?? f;
-			return /* @__PURE__ */ B("button", {
+			return /* @__PURE__ */ z("button", {
 				type: "button",
 				onClick: () => c(t),
 				className: "callout-label pointer-events-auto absolute flex cursor-pointer items-start gap-2 rounded-lg border-0 bg-transparent p-1 text-left",
@@ -784,20 +784,20 @@ function et({ hass: e, anchors: t, names: n, host: r }) {
 					width: Ye,
 					...r ? { left: X } : { right: X }
 				},
-				children: [/* @__PURE__ */ B("span", {
+				children: [/* @__PURE__ */ z("span", {
 					className: "callout-icon grid size-8 shrink-0 place-items-center rounded-full border border-current bg-(--card-background-color,#1c1c1c)/80 text-[13px]",
-					children: /* @__PURE__ */ B(_e, { icon: o })
-				}), /* @__PURE__ */ B("span", {
+					children: /* @__PURE__ */ z(ve, { icon: o })
+				}), /* @__PURE__ */ z("span", {
 					className: "flex min-w-0 flex-col text-[11px] leading-tight",
-					children: [/* @__PURE__ */ B("span", {
+					children: [/* @__PURE__ */ z("span", {
 						className: "truncate text-[12px] font-semibold",
 						children: n[t] ?? t
-					}), Qe(e, a).map(([e, t]) => /* @__PURE__ */ B("span", {
+					}), Qe(e, a).map(([e, t]) => /* @__PURE__ */ z("span", {
 						className: "truncate opacity-85",
 						children: [
 							e,
 							": ",
-							/* @__PURE__ */ B("b", { children: t })
+							/* @__PURE__ */ z("b", { children: t })
 						]
 					}, e))]
 				})]
@@ -1054,7 +1054,8 @@ function Z(e) {
 		1
 	];
 }
-function St(e, t, n) {
+var St = (e) => e.light || (e.entity?.startsWith("light.") ?? !1);
+function Ct(e, t, n) {
 	if (t.entity) {
 		let r = ut(e, t.entity);
 		return {
@@ -1074,11 +1075,11 @@ function St(e, t, n) {
 		level: void 0
 	};
 }
-function Ct(e, t, n, r, i) {
+function wt(e, t, n, r, i) {
 	let { width: a, height: o } = e, s = e.getContext("2d");
 	s.clearRect(0, 0, a, o), s.imageSmoothingEnabled = !0, s.imageSmoothingQuality = "high", s.globalCompositeOperation = "source-over", s.drawImage(n.paper, 0, 0, a, o), s.globalCompositeOperation = "source-in", s.fillStyle = gt, s.fillRect(0, 0, a, o), s.globalCompositeOperation = "source-over";
 	let c = t.pieces.flatMap((e) => {
-		let t = St(r, e, e.entity ? i.get(e.entity) : void 0), n = rt(e.fill, e.light, t.on, t.lit);
+		let t = Ct(r, e, e.entity ? i.get(e.entity) : void 0), n = rt(e.fill, St(e), t.on, t.lit);
 		return n ? [{
 			piece: e,
 			fill: n,
@@ -1088,7 +1089,7 @@ function Ct(e, t, n, r, i) {
 	if (c.length === 0) return;
 	let l = bt(a, o), u = l.getContext("2d");
 	for (let { piece: e, fill: t, level: n } of c) {
-		if (!e.light) continue;
+		if (!St(e)) continue;
 		let r = e.x * a, i = e.y * o, s = Math.max(e.r * vt, yt) * a, c = u.createRadialGradient(r, i, 0, r, i, s), [l, d, f] = Z(t).map((e) => Math.round(e * 255)), p = _t * Math.max(n ?? 1, .35);
 		c.addColorStop(0, `rgba(${l},${d},${f},${p})`), c.addColorStop(.45, `rgba(${l},${d},${f},${p * .45})`), c.addColorStop(1, `rgba(${l},${d},${f},0)`), u.fillStyle = c, u.fillRect(r - s, i - s, s * 2, s * 2);
 	}
@@ -1100,10 +1101,10 @@ function Ct(e, t, n, r, i) {
 		r && (f.globalCompositeOperation = "source-over", f.clearRect(0, 0, a, o), f.drawImage(r, 0, 0, a, o), f.globalCompositeOperation = "source-in", f.fillStyle = t, f.fillRect(0, 0, a, o), s.drawImage(d, 0, 0));
 	}
 }
-var wt = 6;
-function Tt(e, t, n, r) {
+var Tt = 6;
+function Et(e, t, n, r) {
 	let i = t.paper.width, a = t.paper.height, o = Math.floor(n * i), s = Math.floor(r * a), c = 0, l = Infinity;
-	for (let e = -6; e <= wt; e++) for (let n = -6; n <= wt; n++) {
+	for (let e = -6; e <= Tt; e++) for (let n = -6; n <= Tt; n++) {
 		let r = o + n, u = s + e;
 		if (r < 0 || u < 0 || r >= i || u >= a) continue;
 		let d = t.numbers[u * i + r], f = n * n + e * e;
@@ -1113,20 +1114,20 @@ function Tt(e, t, n, r) {
 }
 //#endregion
 //#region src/constants.ts
-var Et = "16 / 9";
+var Dt = "16 / 9";
 //#endregion
 //#region src/lib/aspect.ts
-function Dt(e, t = Et) {
+function Ot(e, t = Dt) {
 	let n = e?.match(/^\s*(\d+(?:\.\d+)?)\s*[:/]\s*(\d+(?:\.\d+)?)\s*$/);
 	return n ? `${n[1]} / ${n[2]}` : t;
 }
 //#endregion
 //#region src/theme.ts
-var Ot = 10, Q = 32, kt = (e) => e * e * (3 - 2 * e), At = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><mask id="m"><rect width="100%" height="100%" rx="${Ot}vmin" fill="#fff"/>${Array.from({ length: Q }, (e, t) => {
-	let n = t === 31 ? 1 : kt((t + 1.5) / Q);
-	return `<rect width="100%" height="100%" rx="${Ot}vmin" fill="none" stroke="#000" stroke-opacity="${(1 - (t === 0 ? 0 : kt((t + .5) / Q)) / n).toFixed(4)}" stroke-width="${(14 * (t + 1) / Q).toFixed(3)}vmin"/>`;
-}).join("")}</mask><rect width="100%" height="100%" mask="url(#m)"/></svg>`, jt = `url("data:image/svg+xml,${encodeURIComponent(At)}") center / 100% 100% no-repeat`, Mt = 500, Nt = 10, Pt = 4e3;
-function Ft({ hass: e, meta: t, ink: n, mask: r, aspect: i, callouts: a, host: o }) {
+var kt = 10, Q = 32, At = (e) => e * e * (3 - 2 * e), jt = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><mask id="m"><rect width="100%" height="100%" rx="${kt}vmin" fill="#fff"/>${Array.from({ length: Q }, (e, t) => {
+	let n = t === 31 ? 1 : At((t + 1.5) / Q);
+	return `<rect width="100%" height="100%" rx="${kt}vmin" fill="none" stroke="#000" stroke-opacity="${(1 - (t === 0 ? 0 : At((t + .5) / Q)) / n).toFixed(4)}" stroke-width="${(14 * (t + 1) / Q).toFixed(3)}vmin"/>`;
+}).join("")}</mask><rect width="100%" height="100%" mask="url(#m)"/></svg>`, Mt = `url("data:image/svg+xml,${encodeURIComponent(jt)}") center / 100% 100% no-repeat`, Nt = 500, Pt = 10, Ft = 4e3;
+function It({ hass: e, meta: t, ink: n, mask: r, aspect: i, callouts: a, host: o }) {
 	let s = K(null), c = K(null), [l, u] = De({
 		width: 0,
 		height: 0
@@ -1142,7 +1143,7 @@ function Ft({ hass: e, meta: t, ink: n, mask: r, aspect: i, callouts: a, host: o
 	}, []);
 	let m = q(() => new Map([...d].filter(([n, r]) => {
 		let i = t.pieces.find((e) => e.entity === n);
-		return !i || St(e, i).on !== r;
+		return !i || Ct(e, i).on !== r;
 	})), [
 		d,
 		e,
@@ -1150,10 +1151,10 @@ function Ft({ hass: e, meta: t, ink: n, mask: r, aspect: i, callouts: a, host: o
 	]);
 	G(() => {
 		if (d.size === 0) return;
-		let e = setTimeout(() => f(/* @__PURE__ */ new Map()), Pt);
+		let e = setTimeout(() => f(/* @__PURE__ */ new Map()), Ft);
 		return () => clearTimeout(e);
 	}, [d]), G(() => {
-		c.current && Ct(c.current, t, p, e, m);
+		c.current && wt(c.current, t, p, e, m);
 	}, [
 		e,
 		t,
@@ -1201,18 +1202,18 @@ function Ft({ hass: e, meta: t, ink: n, mask: r, aspect: i, callouts: a, host: o
 		if (!i) return y(n);
 		let a = t.pieces.find((e) => e.entity === n);
 		if (a && (i.service === "toggle" || i.service.startsWith("turn_"))) {
-			let t = m.get(n) ?? St(e, a).on;
+			let t = m.get(n) ?? Ct(e, a).on;
 			f(new Map(d).set(n, !t));
 		}
 		e.callService(i.domain, i.service, { entity_id: n }, void 0, !1).catch(() => {});
 	}, x = K(null), S = (e) => {
 		let n = s.current.getBoundingClientRect();
-		return Tt(t, p, (e.clientX - n.left - g.left) / g.width, (e.clientY - n.top - g.top) / g.height);
+		return Et(t, p, (e.clientX - n.left - g.left) / g.width, (e.clientY - n.top - g.top) / g.height);
 	};
-	return /* @__PURE__ */ B("div", {
+	return /* @__PURE__ */ z("div", {
 		ref: s,
 		className: "relative w-full overflow-hidden select-none",
-		style: { aspectRatio: i ? Dt(i) : `${t.width} / ${t.height}` },
+		style: { aspectRatio: i ? Ot(i) : `${t.width} / ${t.height}` },
 		onPointerDown: (e) => {
 			x.current = {
 				x: e.clientX,
@@ -1222,9 +1223,9 @@ function Ft({ hass: e, meta: t, ink: n, mask: r, aspect: i, callouts: a, host: o
 		},
 		onPointerUp: (e) => {
 			let t = x.current;
-			if (x.current = null, !t || Math.hypot(e.clientX - t.x, e.clientY - t.y) > Nt) return;
+			if (x.current = null, !t || Math.hypot(e.clientX - t.x, e.clientY - t.y) > Pt) return;
 			let n = S(e)?.entity;
-			n && (e.timeStamp - t.at > Mt ? y(n) : b(n));
+			n && (e.timeStamp - t.at > Nt ? y(n) : b(n));
 		},
 		onPointerMove: (e) => {
 			e.pointerType === "mouse" && (s.current.style.cursor = S(e)?.entity ? "pointer" : "");
@@ -1233,28 +1234,28 @@ function Ft({ hass: e, meta: t, ink: n, mask: r, aspect: i, callouts: a, host: o
 			let t = S(e)?.entity;
 			t && (e.preventDefault(), y(t));
 		},
-		children: [/* @__PURE__ */ B("div", {
+		children: [/* @__PURE__ */ z("div", {
 			className: "absolute",
 			style: {
 				left: g.left,
 				top: g.top,
 				width: g.width,
 				height: g.height,
-				mask: jt,
-				WebkitMask: jt
+				mask: Mt,
+				WebkitMask: Mt
 			},
-			children: [/* @__PURE__ */ B("canvas", {
+			children: [/* @__PURE__ */ z("canvas", {
 				ref: c,
 				width: Math.round(t.width * 2),
 				height: Math.round(t.height * 2),
 				className: "absolute inset-0 size-full"
-			}), /* @__PURE__ */ B("img", {
+			}), /* @__PURE__ */ z("img", {
 				src: n,
 				alt: "",
 				draggable: !1,
 				className: "pointer-events-none absolute inset-0 size-full"
 			})]
-		}), a && /* @__PURE__ */ B(et, {
+		}), a && /* @__PURE__ */ z(et, {
 			hass: e,
 			anchors: _,
 			names: v,
@@ -1264,55 +1265,55 @@ function Ft({ hass: e, meta: t, ink: n, mask: r, aspect: i, callouts: a, host: o
 }
 //#endregion
 //#region src/flat/flat.css?inline
-var It = "/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */\n@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:inline))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-border-style:solid;--tw-leading:initial;--tw-font-weight:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000}}}@layer theme{:root,:host{--font-sans:-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\";--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace;--spacing:.25rem;--font-weight-semibold:600;--leading-tight:1.25;--radius-lg:.5rem;--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono);--font-sims:Barlow, system-ui, sans-serif}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}}@layer components;@layer utilities{.pointer-events-auto{pointer-events:auto}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.flex{display:flex}.grid{display:grid}.size-8{width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8)}.size-full{width:100%;height:100%}.w-full{width:100%}.min-w-0{min-width:0}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.flex-col{flex-direction:column}.place-items-center{place-items:center}.items-start{align-items:flex-start}.gap-2{gap:calc(var(--spacing) * 2)}.truncate{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.overflow-hidden{overflow:hidden}.rounded-full{border-radius:2147483647px}.rounded-lg{border-radius:var(--radius-lg)}.border{border-style:var(--tw-border-style);border-width:1px}.border-0{border-style:var(--tw-border-style);border-width:0}.border-current{border-color:currentColor}.bg-\\(--card-background-color\\,\\#1c1c1c\\)\\/80{background-color:var(--card-background-color,#1c1c1c)}@supports (color:color-mix(in lab, red, red)){.bg-\\(--card-background-color\\,\\#1c1c1c\\)\\/80{background-color:color-mix(in oklab, var(--card-background-color,#1c1c1c) 80%, transparent)}}.bg-transparent{background-color:#0000}.p-1{padding:var(--spacing)}.text-left{text-align:left}.font-sims{font-family:var(--font-sims)}.text-\\[11px\\]{font-size:11px}.text-\\[12px\\]{font-size:12px}.text-\\[13px\\]{font-size:13px}.leading-tight{--tw-leading:var(--leading-tight);line-height:var(--leading-tight)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.text-\\(--primary-text-color\\,\\#e1e1e1\\){color:var(--primary-text-color,#e1e1e1)}.opacity-85{opacity:.85}.shadow{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a), 0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.select-none{-webkit-user-select:none;user-select:none}}:host{display:block}@property --tw-border-style{syntax:\"*\";inherits:false;initial-value:solid}@property --tw-leading{syntax:\"*\";inherits:false}@property --tw-font-weight{syntax:\"*\";inherits:false}@property --tw-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:\"*\";inherits:false}@property --tw-shadow-alpha{syntax:\"<percentage>\";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:\"*\";inherits:false}@property --tw-inset-shadow-alpha{syntax:\"<percentage>\";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:\"*\";inherits:false}@property --tw-ring-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:\"*\";inherits:false}@property --tw-inset-ring-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:\"*\";inherits:false}@property --tw-ring-offset-width{syntax:\"<length>\";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:\"*\";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}", Lt = "fe2f8653_sims", Rt = 6e4;
-function zt(e, t) {
+var Lt = "/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */\n@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:inline))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-border-style:solid;--tw-leading:initial;--tw-font-weight:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000}}}@layer theme{:root,:host{--font-sans:-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\";--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace;--spacing:.25rem;--font-weight-semibold:600;--leading-tight:1.25;--radius-lg:.5rem;--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono);--font-sims:Barlow, system-ui, sans-serif}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}}@layer components;@layer utilities{.pointer-events-auto{pointer-events:auto}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.flex{display:flex}.grid{display:grid}.size-8{width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8)}.size-full{width:100%;height:100%}.w-full{width:100%}.min-w-0{min-width:0}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.flex-col{flex-direction:column}.place-items-center{place-items:center}.items-start{align-items:flex-start}.gap-2{gap:calc(var(--spacing) * 2)}.truncate{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.overflow-hidden{overflow:hidden}.rounded-full{border-radius:2147483647px}.rounded-lg{border-radius:var(--radius-lg)}.border{border-style:var(--tw-border-style);border-width:1px}.border-0{border-style:var(--tw-border-style);border-width:0}.border-current{border-color:currentColor}.bg-\\(--card-background-color\\,\\#1c1c1c\\)\\/80{background-color:var(--card-background-color,#1c1c1c)}@supports (color:color-mix(in lab, red, red)){.bg-\\(--card-background-color\\,\\#1c1c1c\\)\\/80{background-color:color-mix(in oklab, var(--card-background-color,#1c1c1c) 80%, transparent)}}.bg-transparent{background-color:#0000}.p-1{padding:var(--spacing)}.text-left{text-align:left}.font-sims{font-family:var(--font-sims)}.text-\\[11px\\]{font-size:11px}.text-\\[12px\\]{font-size:12px}.text-\\[13px\\]{font-size:13px}.leading-tight{--tw-leading:var(--leading-tight);line-height:var(--leading-tight)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.text-\\(--primary-text-color\\,\\#e1e1e1\\){color:var(--primary-text-color,#e1e1e1)}.opacity-85{opacity:.85}.shadow{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a), 0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.select-none{-webkit-user-select:none;user-select:none}}:host{display:block}@property --tw-border-style{syntax:\"*\";inherits:false;initial-value:solid}@property --tw-leading{syntax:\"*\";inherits:false}@property --tw-font-weight{syntax:\"*\";inherits:false}@property --tw-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:\"*\";inherits:false}@property --tw-shadow-alpha{syntax:\"<percentage>\";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:\"*\";inherits:false}@property --tw-inset-shadow-alpha{syntax:\"<percentage>\";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:\"*\";inherits:false}@property --tw-ring-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:\"*\";inherits:false}@property --tw-inset-ring-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:\"*\";inherits:false}@property --tw-ring-offset-width{syntax:\"<length>\";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:\"*\";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}", Rt = "fe2f8653_sims", zt = 6e4;
+function Bt(e, t) {
 	return e.callWS ? e.callWS(t) : Promise.reject(/* @__PURE__ */ Error("This dashboard cannot talk to Home Assistant"));
 }
-var Bt = null;
-function Vt(e) {
+var Vt = null;
+function Ht(e) {
 	let t = globalThis.__SIMS_APP?.ingress;
-	return t ? Promise.resolve(t.endsWith("/") ? t : `${t}/`) : (Bt ??= zt(e, {
+	return t ? Promise.resolve(t.endsWith("/") ? t : `${t}/`) : (Vt ??= Bt(e, {
 		type: "supervisor/api",
-		endpoint: `/addons/${globalThis.__SIMS_APP?.slug ?? Lt}/info`,
+		endpoint: `/addons/${globalThis.__SIMS_APP?.slug ?? Rt}/info`,
 		method: "get"
 	}).then((e) => e.ingress_url, (e) => {
-		throw Bt = null, e;
-	}), Bt);
+		throw Vt = null, e;
+	}), Vt);
 }
-var $ = null, Ht = 0;
-async function Ut(e) {
-	if ($ && Date.now() - Ht < Rt) return;
+var $ = null, Ut = 0;
+async function Wt(e) {
+	if ($ && Date.now() - Ut < zt) return;
 	if ($) try {
-		await zt(e, {
+		await Bt(e, {
 			type: "supervisor/api",
 			endpoint: "/ingress/validate_session",
 			method: "post",
 			data: { session: $ }
-		}), Ht = Date.now();
+		}), Ut = Date.now();
 		return;
 	} catch {
 		$ = null;
 	}
-	$ = (await zt(e, {
+	$ = (await Bt(e, {
 		type: "supervisor/api",
 		endpoint: "/ingress/session",
 		method: "post"
-	})).session, Ht = Date.now();
+	})).session, Ut = Date.now();
 	let t = location.protocol === "https:" ? ";Secure" : "";
 	document.cookie = `ingress_session=${$};path=/api/hassio_ingress/;SameSite=Strict${t}`;
 }
-async function Wt(e, t) {
-	let n = await Vt(e);
-	return await Ut(e), n + t;
-}
 async function Gt(e, t) {
-	let n = await Vt(e);
-	await Ut(e);
+	let n = await Ht(e);
+	return await Wt(e), n + t;
+}
+async function Kt(e, t) {
+	let n = await Ht(e);
+	await Wt(e);
 	let r = await fetch(n + t, {
 		credentials: "same-origin",
 		cache: "no-store"
 	});
-	if ((r.status === 401 || r.status === 403) && ($ = null, await Ut(e), r = await fetch(n + t, {
+	if ((r.status === 401 || r.status === 403) && ($ = null, await Wt(e), r = await fetch(n + t, {
 		credentials: "same-origin",
 		cache: "no-store"
 	})), !r.ok) throw Error(`The S.I.M.S. app answered ${r.status}`);
@@ -1320,7 +1321,7 @@ async function Gt(e, t) {
 }
 //#endregion
 //#region node_modules/.pnpm/preact@11.3.0/node_modules/preact/compat/client.mjs
-function Kt(e) {
+function qt(e) {
 	return {
 		render: function(t) {
 			We(t, e);
@@ -1332,18 +1333,18 @@ function Kt(e) {
 }
 //#endregion
 //#region src/flat/main.tsx
-var qt = 3e4, Jt = "sims-room-card-full";
-function Yt() {
+var Jt = 3e4, Yt = "sims-room-card-full";
+function Xt() {
 	let e = new URL(import.meta.url);
 	return e.pathname = e.pathname.replace(/[^/]*$/, "sims-card-full.js"), e.href;
 }
-async function Xt(e) {
+async function Zt(e) {
 	let t = await (await fetch(e, { credentials: "same-origin" })).blob(), n = await createImageBitmap(t), r = document.createElement("canvas");
 	r.width = n.width, r.height = n.height;
 	let i = r.getContext("2d", { willReadFrequently: !0 });
 	return i.drawImage(n, 0, 0), i.getImageData(0, 0, n.width, n.height);
 }
-var Zt = class extends HTMLElement {
+var Qt = class extends HTMLElement {
 	config = null;
 	connection = null;
 	root = null;
@@ -1355,7 +1356,7 @@ var Zt = class extends HTMLElement {
 	constructor() {
 		super();
 		let e = this.attachShadow({ mode: "open" }), t = document.createElement("style");
-		t.textContent = It, this.mount = document.createElement("div"), e.append(t, this.mount, document.createElement("slot"));
+		t.textContent = Lt, this.mount = document.createElement("div"), e.append(t, this.mount, document.createElement("slot"));
 	}
 	setConfig(e) {
 		let t = this.config?.room;
@@ -1371,7 +1372,7 @@ var Zt = class extends HTMLElement {
 		this.drawn || this.load(), this.paint();
 	}
 	connectedCallback() {
-		this.timer = setInterval(() => void this.load(!0), qt), this.load();
+		this.timer = setInterval(() => void this.load(!0), Jt), this.load();
 	}
 	disconnectedCallback() {
 		clearInterval(this.timer), setTimeout(() => {
@@ -1385,9 +1386,9 @@ var Zt = class extends HTMLElement {
 		if (!r) return this.handOver();
 		this.loading = !0;
 		try {
-			let e = await Gt(t, `api/pictures/room?room=${encodeURIComponent(r)}`), n = this.drawn?.meta;
+			let e = await Kt(t, `api/pictures/room?room=${encodeURIComponent(r)}`), n = this.drawn?.meta;
 			if (n && n.digest === e.digest && n.room === e.room) return;
-			let i = (n) => Wt(t, `api/pictures/${encodeURIComponent(e.room)}/${n}?d=${e.digest ?? ""}`), [a, o] = await Promise.all([i("ink.png"), i("mask.png").then(Xt)]);
+			let i = (n) => Gt(t, `api/pictures/${encodeURIComponent(e.room)}/${n}?d=${e.digest ?? ""}`), [a, o] = await Promise.all([i("ink.png"), i("mask.png").then(Zt)]);
 			this.drawn = {
 				meta: e,
 				ink: a,
@@ -1401,7 +1402,7 @@ var Zt = class extends HTMLElement {
 	}
 	paint() {
 		let e = this.connection, t = this.config;
-		this.drawn && e && t && !this.full && (this.root ??= Kt(this.mount), this.root.render(/* @__PURE__ */ B(Ft, {
+		this.drawn && e && t && !this.full && (this.root ??= qt(this.mount), this.root.render(/* @__PURE__ */ z(It, {
 			hass: e,
 			meta: this.drawn.meta,
 			ink: this.drawn.ink,
@@ -1414,9 +1415,9 @@ var Zt = class extends HTMLElement {
 	async handOver() {
 		if (this.full || !this.config || (clearInterval(this.timer), await import(
 			/* @vite-ignore */
-			Yt()
-), await customElements.whenDefined(Jt), this.full || !this.config)) return;
-		let e = document.createElement(Jt);
+			Xt()
+), await customElements.whenDefined(Yt), this.full || !this.config)) return;
+		let e = document.createElement(Yt);
 		e.setConfig(this.config), this.connection && (e.hass = this.connection), this.full = e, this.root?.unmount(), this.root = null, this.append(e);
 	}
 	getCardSize() {
@@ -1428,6 +1429,6 @@ var Zt = class extends HTMLElement {
 			rows: "auto"
 		};
 	}
-}, Qt = "sims-room-card-flat";
-customElements.get(Qt) || customElements.define(Qt, Zt);
+}, $t = "sims-room-card-flat";
+customElements.get($t) || customElements.define($t, Qt);
 //#endregion
