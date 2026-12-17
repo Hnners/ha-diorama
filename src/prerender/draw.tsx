@@ -24,6 +24,7 @@ const OFF: Record<string, string> = {
 
 // How long a room may take to come in before it is left undrawn.
 const ROOM_MS = 60_000
+const TICK_MS = 250
 
 type Job = { config: CardConfig; take: (three: RootState) => void }
 
@@ -170,15 +171,22 @@ export async function drawRoom(hass: HomeAssistant, house: CardConfig, roomId: s
   let layers: Layers
   try {
     layers = await new Promise<Layers>((done, fail) => {
-      const timer = setTimeout(() => {
+      // Only time the page is in sight counts: a browser draws nothing on a
+      // page that is not, so a room waits rather than runs out of time.
+      let spent = 0
+      const timer = setInterval(() => {
+        if (document.visibilityState !== 'visible') return
+        spent += TICK_MS
+        if (spent < ROOM_MS) return
+        clearInterval(timer)
         clearInterval(refused)
         fail(new Error(`The room took too long to draw (${stateOf(host)})`))
-      }, ROOM_MS)
+      }, TICK_MS)
       // A view the browser would not start is given up on at once.
       const refused = setInterval(() => {
         if (!seen.some(m => /WebGL context/i.test(m))) return
         clearInterval(refused)
-        clearTimeout(timer)
+        clearInterval(timer)
         fail(new Error(NO_3D))
       }, 250)
       const stop = () => clearInterval(refused)
@@ -196,7 +204,7 @@ export async function drawRoom(hass: HomeAssistant, house: CardConfig, roomId: s
           const settle =
             <T,>(then: (value: T) => void) =>
             (value: T) => {
-              clearTimeout(timer)
+              clearInterval(timer)
               then(value)
             }
           try {
