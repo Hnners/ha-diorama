@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- The app no longer throws away every room's drawing as out of date, so line drawing room cards finally get their pictures.
+
 ## [1.48.6] - 2026-12-17
 
 ### Fixed
