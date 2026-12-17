@@ -17,6 +17,7 @@ export type Drawings = { rooms: RoomDrawing[]; busy: boolean; paused?: boolean }
 
 let current: Drawings | null = null
 let redrawAll: (() => void) | null = null
+let redrawOne: ((room: string) => void) | null = null
 const listeners = new Set<() => void>()
 
 export function setDrawings(next: Drawings) {
@@ -31,6 +32,15 @@ export function onRedrawAll(run: () => void) {
 
 export function askRedrawAll() {
   redrawAll?.()
+}
+
+// The app's page says how to draw one room again, changed or not.
+export function onRedrawRoom(run: (room: string) => void) {
+  redrawOne = run
+}
+
+export function askRedrawRoom(room: string) {
+  redrawOne?.(room)
 }
 
 const subscribe = (listener: () => void) => {

@@ -8,7 +8,7 @@ import { setPreviewRoom } from '#/lib/previewRoom.ts'
 import { screenName, thisScreen, withScreen } from '#/lib/screen.ts'
 import { cn } from '#/lib/utils.ts'
 import { field, group, groupTitle, note, plainButton } from '#/editor/look.ts'
-import { askRedrawAll, useDrawings } from '#/prerender/progress.ts'
+import { askRedrawAll, askRedrawRoom, useDrawings } from '#/prerender/progress.ts'
 import ControlsGuide from '#/editor/ControlsGuide.tsx'
 import { ResetButton, Slider, Switch } from '#/editor/panel.tsx'
 import { SUN_DIRECTION_DEG } from '#/constants.ts'
@@ -969,15 +969,26 @@ function RoomDrawingsSection() {
                   <span className="text-label-2 truncate text-[11px]">{room.reason}</span>
                 )}
               </span>
-              <span
-                className={cn(
-                  'shrink-0 text-xs',
-                  room.state === 'drawn' && 'text-success',
-                  room.state === 'failed' && 'text-(--error-color,#db4437)',
-                  (room.state === 'waiting' || room.state === 'drawing') && 'text-label-2',
-                )}
-              >
-                {LABELS[room.state]}
+              <span className="flex shrink-0 items-center gap-2">
+                <span
+                  className={cn(
+                    'shrink-0 text-xs',
+                    room.state === 'drawn' && 'text-success',
+                    room.state === 'failed' && 'text-(--error-color,#db4437)',
+                    (room.state === 'waiting' || room.state === 'drawing') && 'text-label-2',
+                  )}
+                >
+                  {LABELS[room.state]}
+                </span>
+                <button
+                  type="button"
+                  className="text-label-2 hover:bg-fill-stronger rounded-md border border-current/25 px-2 py-0.5 text-[11px] disabled:opacity-40"
+                  disabled={room.state === 'drawing' || room.state === 'waiting'}
+                  onClick={() => askRedrawRoom(room.id)}
+                  aria-label={`Redraw ${room.name}`}
+                >
+                  Redraw
+                </button>
               </span>
             </li>
           ))}
