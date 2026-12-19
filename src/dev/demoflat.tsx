@@ -53,6 +53,14 @@ if (!light) {
 }
 const states = structuredClone(DEMO_STATES)
 for (const id of (params.get('flip') ?? '').split(',')) if (states[id]) flip(states[id])
+// `tint=r,g,b` gives every light the demo starts on that color, to judge
+// fills and glows by.
+const tint = params.get('tint')?.split(',').map(Number)
+if (tint)
+  for (const id of (params.get('flip') ?? '').split(','))
+    if (id.startsWith('light.') && states[id])
+      states[id] = { ...states[id], attributes: { ...states[id].attributes, rgb_color: tint, color_mode: 'rgb' } }
+// `walls=<height>` stands walls that high round the rooms; just `walls`, 1.2 m.
 const sun = Number(params.get('sun'))
 if (params.has('sun') && Number.isFinite(sun)) {
   const now = new Date().toISOString()
@@ -98,7 +106,7 @@ if (params.has('drawing')) config.drawing = true
 // (the last two) by hand: lines, then spacing.
 const roomHatch = params.get('roomhatch')?.split(',').map(Number)
 // `walls` stands walls round the rooms.
-if (params.has('walls')) config.walls = { height: 1.2 }
+if (params.has('walls')) config.walls = { height: Number(params.get('walls')) || 1.2 }
 if (roomHatch)
   config.rooms = config.rooms?.map(room => ({
     ...room,

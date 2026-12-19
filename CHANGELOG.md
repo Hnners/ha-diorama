@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- On line drawing room cards, a light that is on glows softly round its own outline, instead of a patch of glow beside it.
+
 ## [1.50.0] - 2026-12-17
 
 ### Added

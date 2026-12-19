@@ -1,7 +1,7 @@
 import { fillOf } from '#/scene/fill.ts'
 import { kelvinToRgb, signalValues } from '#/signals.ts'
 import type { HomeAssistant } from '#/types.ts'
-import type { FlatMeta, FlatPiece, FlatView } from '#/flat/meta.ts'
+import type { FlatMeta, FlatPiece } from '#/flat/meta.ts'
 
 // The pre-drawn room put back together: the paper, a soft glow round each
 // light that is on, each piece that is on filled with its color, and the ink
@@ -11,9 +11,9 @@ import type { FlatMeta, FlatPiece, FlatView } from '#/flat/meta.ts'
 const PAPER = '#fbfbf9'
 // How strong a light's glow is at its middle, and how far it reaches, as
 // many times the light's own reach, and at least a share of the width.
-const GLOW_ALPHA = 0.8
-const GLOW_REACH = 0.54
-const GLOW_LEAST = 0.012
+const GLOW_ALPHA = 0.9
+// How far the halo round a light's outline spreads, in the card's own pixels.
+const GLOW_BLUR = 10
 
 // The mask taken apart: the paper alone, and each numbered piece alone, both
 // as white shapes on nothing, at the mask's size.
@@ -78,7 +78,6 @@ export function pieceState(hass: HomeAssistant, piece: FlatPiece, guess?: boolea
 export function paint(
   target: HTMLCanvasElement,
   meta: FlatMeta,
-  view: FlatView,
   cut: Cutouts,
   hass: HomeAssistant,
   guesses: ReadonlyMap<string, boolean>,
@@ -104,28 +103,30 @@ export function paint(
   })
   if (lit.length === 0) return
 
-  // The glows, on the paper only.
-  const glows = canvasOf(width, height)
-  const g = glows.getContext('2d')!
+  // The glows: a soft halo round each light's own outline, in its color,
+  // under its fill and its lines.
+  const halo = canvasOf(width, height)
+  const h = halo.getContext('2d')!
+  h.imageSmoothingEnabled = true
   for (const { piece, fill, level } of lit) {
-    const spot = view.at[piece.n]
-    if (!lightLike(piece) || !spot) continue
-    const x = spot.x * width
-    const y = spot.y * height
-    const reach = Math.max(spot.r * GLOW_REACH, GLOW_LEAST) * width
-    const gradient = g.createRadialGradient(x, y, 0, x, y, reach)
-    const [r, gr, b] = rgbOf(fill).map(v => Math.round(v * 255))
+    const cutout = cut.pieces.get(piece.n)
+    if (!lightLike(piece) || !cutout) continue
+    h.globalCompositeOperation = 'source-over'
+    h.clearRect(0, 0, width, height)
+    h.drawImage(cutout, 0, 0, width, height)
+    h.globalCompositeOperation = 'source-in'
+    h.fillStyle = fill
+    h.fillRect(0, 0, width, height)
+    const [r, g, b] = rgbOf(fill).map(v => Math.round(v * 255))
     const strength = GLOW_ALPHA * Math.max(level ?? 1, 0.5)
-    gradient.addColorStop(0, `rgba(${r},${gr},${b},${strength})`)
-    gradient.addColorStop(0.55, `rgba(${r},${gr},${b},${strength * 0.65})`)
-    gradient.addColorStop(1, `rgba(${r},${gr},${b},0)`)
-    g.fillStyle = gradient
-    g.fillRect(x - reach, y - reach, reach * 2, reach * 2)
+    ctx.save()
+    ctx.shadowColor = `rgba(${r},${g},${b},${strength})`
+    ctx.shadowBlur = GLOW_BLUR * (width / meta.width)
+    // Twice over, for a halo that holds its color close to the outline.
+    ctx.drawImage(halo, 0, 0)
+    ctx.drawImage(halo, 0, 0)
+    ctx.restore()
   }
-  g.globalCompositeOperation = 'destination-in'
-  g.imageSmoothingEnabled = true
-  g.drawImage(cut.paper, 0, 0, width, height)
-  ctx.drawImage(glows, 0, 0)
 
   // Each piece that is on, filled with its color.
   const shape = canvasOf(width, height)
