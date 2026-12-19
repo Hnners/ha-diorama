@@ -1198,8 +1198,25 @@ function Mt(e, t = ye) {
 var Nt = 10, Q = 32, Pt = (e) => e * e * (3 - 2 * e), Ft = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><mask id="m"><rect width="100%" height="100%" rx="${Nt}vmin" fill="#fff"/>${Array.from({ length: Q }, (e, t) => {
 	let n = t === 31 ? 1 : Pt((t + 1.5) / Q);
 	return `<rect width="100%" height="100%" rx="${Nt}vmin" fill="none" stroke="#000" stroke-opacity="${(1 - (t === 0 ? 0 : Pt((t + .5) / Q)) / n).toFixed(4)}" stroke-width="${(14 * (t + 1) / Q).toFixed(3)}vmin"/>`;
-}).join("")}</mask><rect width="100%" height="100%" mask="url(#m)"/></svg>`, It = `url("data:image/svg+xml,${encodeURIComponent(Ft)}") center / 100% 100% no-repeat`, Lt = 500, Rt = 10, zt = 4e3;
-function Bt({ hass: e, meta: t, ink: n, mask: r, view: i, onTurn: a, aspect: o, callouts: s, host: c }) {
+}).join("")}</mask><rect width="100%" height="100%" mask="url(#m)"/></svg>`, It = `url("data:image/svg+xml,${encodeURIComponent(Ft)}") center / 100% 100% no-repeat`, Lt = 500, Rt = 10, zt = 4e3, Bt = .04;
+function Vt(e) {
+	let { width: t, height: n, data: r } = e, i = t, a = n, o = -1, s = -1;
+	for (let e = 0; e < n; e++) for (let n = 0; n < t; n++) r[(e * t + n) * 4 + 1] < 128 || (n < i && (i = n), n > o && (o = n), e < a && (a = e), e > s && (s = e));
+	if (o < 0) return {
+		x: 0,
+		y: 0,
+		w: 1,
+		h: 1
+	};
+	let c = (o - i) * Bt, l = (s - a) * Bt, u = Math.max(i - c, 0), d = Math.max(a - l, 0), f = Math.min(o + 1 + c, t), p = Math.min(s + 1 + l, n);
+	return {
+		x: u / t,
+		y: d / n,
+		w: (f - u) / t,
+		h: (p - d) / n
+	};
+}
+function Ht({ hass: e, meta: t, ink: n, mask: r, view: i, onTurn: a, aspect: o, callouts: s, host: c }) {
 	let l = t.views[i] ?? t.views[0], u = K(null), d = K(null), [f, p] = Ne({
 		width: 0,
 		height: 0
@@ -1233,20 +1250,20 @@ function Bt({ hass: e, meta: t, ink: n, mask: r, view: i, onTurn: a, aspect: o, 
 		g,
 		_
 	]);
-	let v = t.width / t.height, y = (() => {
-		let { width: e, height: t } = f;
-		if (!e || !t) return {
+	let v = q(() => Vt(r), [r]), y = (() => {
+		let { width: e, height: n } = f;
+		if (!e || !n) return {
 			left: 0,
 			top: 0,
 			width: 0,
 			height: 0
 		};
-		let n = Math.min(e, t * v), r = n / v;
+		let r = Math.min(e / (v.w * t.width), n / (v.h * t.height)), i = t.width * r, a = t.height * r;
 		return {
-			left: (e - n) / 2,
-			top: (t - r) / 2,
-			width: n,
-			height: r
+			left: (e - v.w * i) / 2 - v.x * i,
+			top: (n - v.h * a) / 2 - v.y * a,
+			width: i,
+			height: a
 		};
 	})(), b = q(() => !s || !y.width ? {} : Object.fromEntries(Object.entries(l.anchors).map(([e, t]) => [e, {
 		x: y.left + t.x * y.width,
@@ -1286,10 +1303,10 @@ function Bt({ hass: e, meta: t, ink: n, mask: r, view: i, onTurn: a, aspect: o, 
 		let n = u.current.getBoundingClientRect();
 		return jt(t, g, (e.clientX - n.left - y.left) / y.width, (e.clientY - n.top - y.top) / y.height);
 	};
-	return /* @__PURE__ */ z("div", {
+	return /* @__PURE__ */ z("div", { children: [/* @__PURE__ */ z("div", {
 		ref: u,
 		className: "relative w-full overflow-hidden select-none",
-		style: { aspectRatio: o ? Mt(o) : `${t.width} / ${t.height}` },
+		style: { aspectRatio: o ? Mt(o) : `${v.w * t.width} / ${v.h * t.height}` },
 		onPointerDown: (e) => {
 			w.current = {
 				x: e.clientX,
@@ -1310,93 +1327,92 @@ function Bt({ hass: e, meta: t, ink: n, mask: r, view: i, onTurn: a, aspect: o, 
 			let t = T(e)?.entity;
 			t && (e.preventDefault(), S(t));
 		},
-		children: [
-			/* @__PURE__ */ z("div", {
-				className: "absolute",
-				style: {
-					left: y.left,
-					top: y.top,
-					width: y.width,
-					height: y.height,
-					mask: It,
-					WebkitMask: It
-				},
-				children: [/* @__PURE__ */ z("canvas", {
-					ref: d,
-					width: Math.round(t.width * 2),
-					height: Math.round(t.height * 2),
-					className: "absolute inset-0 size-full"
-				}), /* @__PURE__ */ z("img", {
-					src: n,
-					alt: "",
-					draggable: !1,
-					className: "pointer-events-none absolute inset-0 size-full"
-				})]
-			}),
-			s && /* @__PURE__ */ z(ot, {
-				hass: e,
-				anchors: b,
-				names: x,
-				host: c
-			}),
-			/* @__PURE__ */ z(Se, {
-				view: i,
-				onTurn: a
-			})
-		]
-	});
+		children: [/* @__PURE__ */ z("div", {
+			className: "absolute",
+			style: {
+				left: y.left,
+				top: y.top,
+				width: y.width,
+				height: y.height,
+				mask: It,
+				WebkitMask: It
+			},
+			children: [/* @__PURE__ */ z("canvas", {
+				ref: d,
+				width: Math.round(t.width * 2),
+				height: Math.round(t.height * 2),
+				className: "absolute inset-0 size-full"
+			}), /* @__PURE__ */ z("img", {
+				src: n,
+				alt: "",
+				draggable: !1,
+				className: "pointer-events-none absolute inset-0 size-full"
+			})]
+		}), s && /* @__PURE__ */ z(ot, {
+			hass: e,
+			anchors: b,
+			names: x,
+			host: c
+		})]
+	}), /* @__PURE__ */ z("div", {
+		className: "relative h-14",
+		children: /* @__PURE__ */ z(Se, {
+			view: i,
+			onTurn: a
+		})
+	})] });
 }
 //#endregion
 //#region src/flat/flat.css?inline
-var Vt = "/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */\n@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:inline))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-border-style:solid;--tw-leading:initial;--tw-font-weight:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000;--tw-outline-style:solid;--tw-backdrop-blur:initial;--tw-backdrop-brightness:initial;--tw-backdrop-contrast:initial;--tw-backdrop-grayscale:initial;--tw-backdrop-hue-rotate:initial;--tw-backdrop-invert:initial;--tw-backdrop-opacity:initial;--tw-backdrop-saturate:initial;--tw-backdrop-sepia:initial;--tw-scale-x:1;--tw-scale-y:1;--tw-scale-z:1}}}@layer theme{:root,:host{--font-sans:-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\";--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace;--color-black:#000;--color-white:#fff;--spacing:.25rem;--text-xs:.75rem;--text-xs--line-height:calc(1 / .75);--font-weight-semibold:600;--leading-tight:1.25;--radius-lg:.5rem;--blur-sm:8px;--default-transition-duration:.15s;--default-transition-timing-function:cubic-bezier(.4, 0, .2, 1);--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono);--font-sims:Barlow, system-ui, sans-serif}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}}@layer components;@layer utilities{.pointer-events-auto{pointer-events:auto}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.inset-x-0{inset-inline:0}.bottom-2\\.5{bottom:calc(var(--spacing) * 2.5)}.z-10{z-index:10}.flex{display:flex}.grid{display:grid}.size-8{width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8)}.size-9{width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9)}.size-full{width:100%;height:100%}.w-full{width:100%}.min-w-0{min-width:0}.min-w-24{min-width:calc(var(--spacing) * 24)}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.flex-col{flex-direction:column}.place-items-center{place-items:center}.items-center{align-items:center}.items-start{align-items:flex-start}.justify-center{justify-content:center}.gap-2{gap:calc(var(--spacing) * 2)}.truncate{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.overflow-hidden{overflow:hidden}.rounded-full{border-radius:2147483647px}.rounded-lg{border-radius:var(--radius-lg)}.border{border-style:var(--tw-border-style);border-width:1px}.border-0{border-style:var(--tw-border-style);border-width:0}.border-none{--tw-border-style:none;border-style:none}.border-current{border-color:currentColor}.bg-\\(--card-background-color\\,\\#1c1c1c\\)\\/80{background-color:var(--card-background-color,#1c1c1c)}@supports (color:color-mix(in lab, red, red)){.bg-\\(--card-background-color\\,\\#1c1c1c\\)\\/80{background-color:color-mix(in oklab, var(--card-background-color,#1c1c1c) 80%, transparent)}}.bg-black\\/35{background-color:#00000059}@supports (color:color-mix(in lab, red, red)){.bg-black\\/35{background-color:color-mix(in oklab, var(--color-black) 35%, transparent)}}.bg-transparent{background-color:#0000}.p-0{padding:0}.p-1{padding:var(--spacing)}.px-3{padding-inline:calc(var(--spacing) * 3)}.py-1{padding-block:var(--spacing)}.text-center{text-align:center}.text-left{text-align:left}.font-sims{font-family:var(--font-sims)}.text-xs{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.text-\\[11px\\]{font-size:11px}.text-\\[12px\\]{font-size:12px}.text-\\[13px\\]{font-size:13px}.leading-tight{--tw-leading:var(--leading-tight);line-height:var(--leading-tight)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.text-\\(--primary-text-color\\,\\#e1e1e1\\){color:var(--primary-text-color,#e1e1e1)}.text-white\\/85{color:#ffffffd9}@supports (color:color-mix(in lab, red, red)){.text-white\\/85{color:color-mix(in oklab, var(--color-white) 85%, transparent)}}.opacity-85{opacity:.85}.shadow{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a), 0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.outline{outline-style:var(--tw-outline-style);outline-width:1px}.backdrop-blur-sm{--tw-backdrop-blur:blur(var(--blur-sm));-webkit-backdrop-filter:var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);backdrop-filter:var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,)}.transition{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to,opacity,box-shadow,transform,translate,scale,rotate,filter,-webkit-backdrop-filter,backdrop-filter,display,content-visibility,overlay,pointer-events;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.select-none{-webkit-user-select:none;user-select:none}.\\[-webkit-tap-highlight-color\\:transparent\\]{-webkit-tap-highlight-color:transparent}@media (hover:hover){.hover\\:bg-black\\/55:hover{background-color:#0000008c}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-black\\/55:hover{background-color:color-mix(in oklab, var(--color-black) 55%, transparent)}}}.active\\:scale-90:active{--tw-scale-x:90%;--tw-scale-y:90%;--tw-scale-z:90%;scale:var(--tw-scale-x) var(--tw-scale-y)}}:host{display:block}@property --tw-border-style{syntax:\"*\";inherits:false;initial-value:solid}@property --tw-leading{syntax:\"*\";inherits:false}@property --tw-font-weight{syntax:\"*\";inherits:false}@property --tw-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:\"*\";inherits:false}@property --tw-shadow-alpha{syntax:\"<percentage>\";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:\"*\";inherits:false}@property --tw-inset-shadow-alpha{syntax:\"<percentage>\";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:\"*\";inherits:false}@property --tw-ring-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:\"*\";inherits:false}@property --tw-inset-ring-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:\"*\";inherits:false}@property --tw-ring-offset-width{syntax:\"<length>\";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:\"*\";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-outline-style{syntax:\"*\";inherits:false;initial-value:solid}@property --tw-backdrop-blur{syntax:\"*\";inherits:false}@property --tw-backdrop-brightness{syntax:\"*\";inherits:false}@property --tw-backdrop-contrast{syntax:\"*\";inherits:false}@property --tw-backdrop-grayscale{syntax:\"*\";inherits:false}@property --tw-backdrop-hue-rotate{syntax:\"*\";inherits:false}@property --tw-backdrop-invert{syntax:\"*\";inherits:false}@property --tw-backdrop-opacity{syntax:\"*\";inherits:false}@property --tw-backdrop-saturate{syntax:\"*\";inherits:false}@property --tw-backdrop-sepia{syntax:\"*\";inherits:false}@property --tw-scale-x{syntax:\"*\";inherits:false;initial-value:1}@property --tw-scale-y{syntax:\"*\";inherits:false;initial-value:1}@property --tw-scale-z{syntax:\"*\";inherits:false;initial-value:1}", Ht = "fe2f8653_sims", Ut = 6e4;
-function Wt(e, t) {
+var Ut = "/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */\n@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:inline))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-border-style:solid;--tw-leading:initial;--tw-font-weight:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000;--tw-outline-style:solid;--tw-backdrop-blur:initial;--tw-backdrop-brightness:initial;--tw-backdrop-contrast:initial;--tw-backdrop-grayscale:initial;--tw-backdrop-hue-rotate:initial;--tw-backdrop-invert:initial;--tw-backdrop-opacity:initial;--tw-backdrop-saturate:initial;--tw-backdrop-sepia:initial;--tw-scale-x:1;--tw-scale-y:1;--tw-scale-z:1}}}@layer theme{:root,:host{--font-sans:-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\";--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace;--color-black:#000;--color-white:#fff;--spacing:.25rem;--text-xs:.75rem;--text-xs--line-height:calc(1 / .75);--font-weight-semibold:600;--leading-tight:1.25;--radius-lg:.5rem;--blur-sm:8px;--default-transition-duration:.15s;--default-transition-timing-function:cubic-bezier(.4, 0, .2, 1);--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono);--font-sims:Barlow, system-ui, sans-serif}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}}@layer components;@layer utilities{.pointer-events-auto{pointer-events:auto}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.inset-x-0{inset-inline:0}.bottom-2\\.5{bottom:calc(var(--spacing) * 2.5)}.z-10{z-index:10}.flex{display:flex}.grid{display:grid}.size-8{width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8)}.size-9{width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9)}.size-full{width:100%;height:100%}.h-14{height:calc(var(--spacing) * 14)}.w-full{width:100%}.min-w-0{min-width:0}.min-w-24{min-width:calc(var(--spacing) * 24)}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.flex-col{flex-direction:column}.place-items-center{place-items:center}.items-center{align-items:center}.items-start{align-items:flex-start}.justify-center{justify-content:center}.gap-2{gap:calc(var(--spacing) * 2)}.truncate{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.overflow-hidden{overflow:hidden}.rounded-full{border-radius:2147483647px}.rounded-lg{border-radius:var(--radius-lg)}.border{border-style:var(--tw-border-style);border-width:1px}.border-0{border-style:var(--tw-border-style);border-width:0}.border-none{--tw-border-style:none;border-style:none}.border-current{border-color:currentColor}.bg-\\(--card-background-color\\,\\#1c1c1c\\)\\/80{background-color:var(--card-background-color,#1c1c1c)}@supports (color:color-mix(in lab, red, red)){.bg-\\(--card-background-color\\,\\#1c1c1c\\)\\/80{background-color:color-mix(in oklab, var(--card-background-color,#1c1c1c) 80%, transparent)}}.bg-black\\/35{background-color:#00000059}@supports (color:color-mix(in lab, red, red)){.bg-black\\/35{background-color:color-mix(in oklab, var(--color-black) 35%, transparent)}}.bg-transparent{background-color:#0000}.p-0{padding:0}.p-1{padding:var(--spacing)}.px-3{padding-inline:calc(var(--spacing) * 3)}.py-1{padding-block:var(--spacing)}.text-center{text-align:center}.text-left{text-align:left}.font-sims{font-family:var(--font-sims)}.text-xs{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.text-\\[11px\\]{font-size:11px}.text-\\[12px\\]{font-size:12px}.text-\\[13px\\]{font-size:13px}.leading-tight{--tw-leading:var(--leading-tight);line-height:var(--leading-tight)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.text-\\(--primary-text-color\\,\\#e1e1e1\\){color:var(--primary-text-color,#e1e1e1)}.text-white\\/85{color:#ffffffd9}@supports (color:color-mix(in lab, red, red)){.text-white\\/85{color:color-mix(in oklab, var(--color-white) 85%, transparent)}}.opacity-85{opacity:.85}.shadow{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a), 0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.outline{outline-style:var(--tw-outline-style);outline-width:1px}.backdrop-blur-sm{--tw-backdrop-blur:blur(var(--blur-sm));-webkit-backdrop-filter:var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);backdrop-filter:var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,)}.transition{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to,opacity,box-shadow,transform,translate,scale,rotate,filter,-webkit-backdrop-filter,backdrop-filter,display,content-visibility,overlay,pointer-events;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.select-none{-webkit-user-select:none;user-select:none}.\\[-webkit-tap-highlight-color\\:transparent\\]{-webkit-tap-highlight-color:transparent}@media (hover:hover){.hover\\:bg-black\\/55:hover{background-color:#0000008c}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-black\\/55:hover{background-color:color-mix(in oklab, var(--color-black) 55%, transparent)}}}.active\\:scale-90:active{--tw-scale-x:90%;--tw-scale-y:90%;--tw-scale-z:90%;scale:var(--tw-scale-x) var(--tw-scale-y)}}:host{display:block}@property --tw-border-style{syntax:\"*\";inherits:false;initial-value:solid}@property --tw-leading{syntax:\"*\";inherits:false}@property --tw-font-weight{syntax:\"*\";inherits:false}@property --tw-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:\"*\";inherits:false}@property --tw-shadow-alpha{syntax:\"<percentage>\";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:\"*\";inherits:false}@property --tw-inset-shadow-alpha{syntax:\"<percentage>\";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:\"*\";inherits:false}@property --tw-ring-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:\"*\";inherits:false}@property --tw-inset-ring-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:\"*\";inherits:false}@property --tw-ring-offset-width{syntax:\"<length>\";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:\"*\";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:\"*\";inherits:false;initial-value:0 0 #0000}@property --tw-outline-style{syntax:\"*\";inherits:false;initial-value:solid}@property --tw-backdrop-blur{syntax:\"*\";inherits:false}@property --tw-backdrop-brightness{syntax:\"*\";inherits:false}@property --tw-backdrop-contrast{syntax:\"*\";inherits:false}@property --tw-backdrop-grayscale{syntax:\"*\";inherits:false}@property --tw-backdrop-hue-rotate{syntax:\"*\";inherits:false}@property --tw-backdrop-invert{syntax:\"*\";inherits:false}@property --tw-backdrop-opacity{syntax:\"*\";inherits:false}@property --tw-backdrop-saturate{syntax:\"*\";inherits:false}@property --tw-backdrop-sepia{syntax:\"*\";inherits:false}@property --tw-scale-x{syntax:\"*\";inherits:false;initial-value:1}@property --tw-scale-y{syntax:\"*\";inherits:false;initial-value:1}@property --tw-scale-z{syntax:\"*\";inherits:false;initial-value:1}", Wt = "fe2f8653_sims", Gt = 6e4;
+function Kt(e, t) {
 	return e.callWS ? e.callWS(t) : Promise.reject(/* @__PURE__ */ Error("This dashboard cannot talk to Home Assistant"));
 }
-var Gt = null;
-function Kt(e) {
+var qt = null;
+function Jt(e) {
 	let t = globalThis.__SIMS_APP?.ingress;
-	return t ? Promise.resolve(t.endsWith("/") ? t : `${t}/`) : (Gt ??= Wt(e, {
+	return t ? Promise.resolve(t.endsWith("/") ? t : `${t}/`) : (qt ??= Kt(e, {
 		type: "supervisor/api",
-		endpoint: `/addons/${globalThis.__SIMS_APP?.slug ?? Ht}/info`,
+		endpoint: `/addons/${globalThis.__SIMS_APP?.slug ?? Wt}/info`,
 		method: "get"
 	}).then((e) => e.ingress_url, (e) => {
-		throw Gt = null, e;
-	}), Gt);
+		throw qt = null, e;
+	}), qt);
 }
-var $ = null, qt = 0;
-async function Jt(e) {
-	if ($ && Date.now() - qt < Ut) return;
+var $ = null, Yt = 0;
+async function Xt(e) {
+	if ($ && Date.now() - Yt < Gt) return;
 	if ($) try {
-		await Wt(e, {
+		await Kt(e, {
 			type: "supervisor/api",
 			endpoint: "/ingress/validate_session",
 			method: "post",
 			data: { session: $ }
-		}), qt = Date.now();
+		}), Yt = Date.now();
 		return;
 	} catch {
 		$ = null;
 	}
-	$ = (await Wt(e, {
+	$ = (await Kt(e, {
 		type: "supervisor/api",
 		endpoint: "/ingress/session",
 		method: "post"
-	})).session, qt = Date.now();
+	})).session, Yt = Date.now();
 	let t = location.protocol === "https:" ? ";Secure" : "";
 	document.cookie = `ingress_session=${$};path=/api/hassio_ingress/;SameSite=Strict${t}`;
 }
-async function Yt(e, t) {
-	let n = await Kt(e);
-	return await Jt(e), n + t;
+async function Zt(e, t) {
+	let n = await Jt(e);
+	return await Xt(e), n + t;
 }
-async function Xt(e, t) {
-	let n = await Kt(e);
-	await Jt(e);
+async function Qt(e, t) {
+	let n = await Jt(e);
+	await Xt(e);
 	let r = await fetch(n + t, {
 		credentials: "same-origin",
 		cache: "no-store"
 	});
-	if ((r.status === 401 || r.status === 403) && ($ = null, await Jt(e), r = await fetch(n + t, {
+	if ((r.status === 401 || r.status === 403) && ($ = null, await Xt(e), r = await fetch(n + t, {
 		credentials: "same-origin",
 		cache: "no-store"
 	})), !r.ok) throw Error(`The S.I.M.S. app answered ${r.status}`);
@@ -1404,7 +1420,7 @@ async function Xt(e, t) {
 }
 //#endregion
 //#region node_modules/.pnpm/preact@11.3.0/node_modules/preact/compat/client.mjs
-function Zt(e) {
+function $t(e) {
 	return {
 		render: function(t) {
 			Xe(t, e);
@@ -1416,18 +1432,18 @@ function Zt(e) {
 }
 //#endregion
 //#region src/flat/main.tsx
-var Qt = 3e4, $t = "sims-room-card-full";
-function en() {
+var en = 3e4, tn = "sims-room-card-full";
+function nn() {
 	let e = new URL(import.meta.url);
 	return e.pathname = e.pathname.replace(/[^/]*$/, "sims-card-full.js"), e.href;
 }
-async function tn(e) {
+async function rn(e) {
 	let t = await (await fetch(e, { credentials: "same-origin" })).blob(), n = await createImageBitmap(t), r = document.createElement("canvas");
 	r.width = n.width, r.height = n.height;
 	let i = r.getContext("2d", { willReadFrequently: !0 });
 	return i.drawImage(n, 0, 0), i.getImageData(0, 0, n.width, n.height);
 }
-var nn = class extends HTMLElement {
+var an = class extends HTMLElement {
 	config = null;
 	connection = null;
 	root = null;
@@ -1441,7 +1457,7 @@ var nn = class extends HTMLElement {
 	constructor() {
 		super();
 		let e = this.attachShadow({ mode: "open" }), t = document.createElement("style");
-		t.textContent = Vt, this.mount = document.createElement("div"), e.append(t, this.mount, document.createElement("slot"));
+		t.textContent = Ut, this.mount = document.createElement("div"), e.append(t, this.mount, document.createElement("slot"));
 	}
 	setConfig(e) {
 		let t = this.config?.room;
@@ -1457,7 +1473,7 @@ var nn = class extends HTMLElement {
 		this.drawn || this.load(), this.paint();
 	}
 	connectedCallback() {
-		this.timer = setInterval(() => void this.load(!0), Qt), this.load();
+		this.timer = setInterval(() => void this.load(!0), en), this.load();
 	}
 	disconnectedCallback() {
 		clearInterval(this.timer), setTimeout(() => {
@@ -1471,7 +1487,7 @@ var nn = class extends HTMLElement {
 		if (!r) return this.handOver();
 		this.loading = !0;
 		try {
-			let e = await Xt(t, `api/pictures/room?room=${encodeURIComponent(r)}`), n = this.drawn?.meta;
+			let e = await Qt(t, `api/pictures/room?room=${encodeURIComponent(r)}`), n = this.drawn?.meta;
 			if (n && n.digest === e.digest && n.room === e.room) return;
 			if (!Array.isArray(e.views) || e.views.length === 0) throw Error("Drawn the old way");
 			this.drawn = {
@@ -1488,8 +1504,8 @@ var nn = class extends HTMLElement {
 	pictures(e) {
 		let t = this.drawn, n = t.views.get(e);
 		if (!n) {
-			let r = this.connection, i = (e) => Yt(r, `api/pictures/${encodeURIComponent(t.meta.room)}/${e}?d=${t.meta.digest ?? ""}`);
-			n = Promise.all([i(`ink-${e}.png`), i(`mask-${e}.png`).then(tn)]).then(([n, r]) => {
+			let r = this.connection, i = (e) => Zt(r, `api/pictures/${encodeURIComponent(t.meta.room)}/${e}?d=${t.meta.digest ?? ""}`);
+			n = Promise.all([i(`ink-${e}.png`), i(`mask-${e}.png`).then(rn)]).then(([n, r]) => {
 				let i = {
 					ink: n,
 					mask: r
@@ -1510,7 +1526,7 @@ var nn = class extends HTMLElement {
 	}
 	paint() {
 		let e = this.connection, t = this.config, n = this.drawn?.loaded.get(this.shownView);
-		this.drawn && n && e && t && !this.full && (this.root ??= Zt(this.mount), this.root.render(/* @__PURE__ */ z(Bt, {
+		this.drawn && n && e && t && !this.full && (this.root ??= $t(this.mount), this.root.render(/* @__PURE__ */ z(Ht, {
 			hass: e,
 			meta: this.drawn.meta,
 			ink: n.ink,
@@ -1525,9 +1541,9 @@ var nn = class extends HTMLElement {
 	async handOver() {
 		if (this.full || !this.config || (clearInterval(this.timer), await import(
 			/* @vite-ignore */
-			en()
-), await customElements.whenDefined($t), this.full || !this.config)) return;
-		let e = document.createElement($t);
+			nn()
+), await customElements.whenDefined(tn), this.full || !this.config)) return;
+		let e = document.createElement(tn);
 		e.setConfig(this.config), this.connection && (e.hass = this.connection), this.full = e, this.root?.unmount(), this.root = null, this.append(e);
 	}
 	getCardSize() {
@@ -1539,6 +1555,6 @@ var nn = class extends HTMLElement {
 			rows: "auto"
 		};
 	}
-}, rn = "sims-room-card-flat";
-customElements.get(rn) || customElements.define(rn, nn);
+}, on = "sims-room-card-flat";
+customElements.get(on) || customElements.define(on, an);
 //#endregion

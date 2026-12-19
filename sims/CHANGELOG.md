@@ -9,6 +9,12 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.50.2] - 2026-12-19
+
+### Changed
+
+- A line drawing room card is cut down to the room itself, so the room fills the card's width, much bigger on a phone, with the view arrows below it.
+
 ## [1.50.1] - 2026-12-19
 
 ### Changed
@@ -1198,7 +1204,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.1...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.2...HEAD
+[1.50.2]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.1...v1.50.2
 [1.50.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.0...v1.50.1
 [1.50.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.49.3...v1.50.0
 [1.49.3]: https://github.com/CarlesRojas/ha-diorama/compare/v1.49.2...v1.49.3
