@@ -79,8 +79,8 @@ export default function FlatRoom({ hass, meta, ink, mask, view, onTurn, aspect, 
   // Painted again whenever anything it shows may have changed. The
   // connection changes with every state in the house, but painting is quick.
   useEffect(() => {
-    if (canvas.current) paint(canvas.current, meta, seen, cut, hass, guessed)
-  }, [hass, meta, seen, cut, guessed])
+    if (canvas.current) paint(canvas.current, meta, cut, hass, guessed)
+  }, [hass, meta, cut, guessed])
 
   // Where the picture sits in the card, kept whole and in the middle.
   const ratio = meta.width / meta.height
