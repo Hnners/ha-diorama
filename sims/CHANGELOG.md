@@ -9,6 +9,12 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.50.1] - 2026-12-19
+
+### Changed
+
+- On line drawing room cards, a light that is on glows softly round its own outline, instead of a patch of glow beside it.
+
 ## [1.50.0] - 2026-12-17
 
 ### Added
@@ -1192,7 +1198,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.0...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.1...HEAD
+[1.50.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.0...v1.50.1
 [1.50.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.49.3...v1.50.0
 [1.49.3]: https://github.com/CarlesRojas/ha-diorama/compare/v1.49.2...v1.49.3
 [1.49.2]: https://github.com/CarlesRojas/ha-diorama/compare/v1.49.1...v1.49.2
