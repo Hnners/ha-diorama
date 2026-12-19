@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- A line drawing room card is cut down to the room itself, so the room fills the card's width, much bigger on a phone, with the view arrows below it.
+
 ## [1.50.1] - 2026-12-19
 
 ### Changed
