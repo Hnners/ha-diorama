@@ -36,6 +36,36 @@ type Props = {
   host: () => HTMLElement | null
 }
 
+// How much room is left round the room when the picture is cut down to it,
+// as a share of the room's own size.
+const CROP_MARGIN = 0.04
+
+// The part of a picture with paper in it, the room, as shares of the
+// picture, with a little room round it. The paper is the mask's green.
+function roomIn(mask: ImageData) {
+  const { width, height, data } = mask
+  let x0 = width
+  let y0 = height
+  let x1 = -1
+  let y1 = -1
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      if (data[(y * width + x) * 4 + 1] < 128) continue
+      if (x < x0) x0 = x
+      if (x > x1) x1 = x
+      if (y < y0) y0 = y
+      if (y > y1) y1 = y
+    }
+  if (x1 < 0) return { x: 0, y: 0, w: 1, h: 1 }
+  const mx = (x1 - x0) * CROP_MARGIN
+  const my = (y1 - y0) * CROP_MARGIN
+  const left = Math.max(x0 - mx, 0)
+  const top = Math.max(y0 - my, 0)
+  const right = Math.min(x1 + 1 + mx, width)
+  const bottom = Math.min(y1 + 1 + my, height)
+  return { x: left / width, y: top / height, w: (right - left) / width, h: (bottom - top) / height }
+}
+
 export default function FlatRoom({ hass, meta, ink, mask, view, onTurn, aspect, callouts, host }: Props) {
   const seen = meta.views[view] ?? meta.views[0]
   const frame = useRef<HTMLDivElement>(null)
@@ -82,14 +112,24 @@ export default function FlatRoom({ hass, meta, ink, mask, view, onTurn, aspect, 
     if (canvas.current) paint(canvas.current, meta, cut, hass, guessed)
   }, [hass, meta, cut, guessed])
 
-  // Where the picture sits in the card, kept whole and in the middle.
-  const ratio = meta.width / meta.height
+  // The part of the picture the room is in, as shares of it, with a little
+  // room round it: the rest is empty, and left out the room fills the card,
+  // which on a phone makes it far bigger.
+  const crop = useMemo(() => roomIn(mask), [mask])
+  // Where the whole picture sits in the card: as big as keeps the room in
+  // it whole, and the room in the middle.
   const box = (() => {
     const { width, height } = size
     if (!width || !height) return { left: 0, top: 0, width: 0, height: 0 }
-    const w = Math.min(width, height * ratio)
-    const h = w / ratio
-    return { left: (width - w) / 2, top: (height - h) / 2, width: w, height: h }
+    const scale = Math.min(width / (crop.w * meta.width), height / (crop.h * meta.height))
+    const w = meta.width * scale
+    const h = meta.height * scale
+    return {
+      left: (width - crop.w * w) / 2 - crop.x * w,
+      top: (height - crop.h * h) / 2 - crop.y * h,
+      width: w,
+      height: h,
+    }
   })()
 
   const anchors = useMemo(() => {
@@ -141,54 +181,61 @@ export default function FlatRoom({ hass, meta, ink, mask, view, onTurn, aspect, 
   }
 
   return (
-    <div
-      ref={frame}
-      className="relative w-full overflow-hidden select-none"
-      style={{ aspectRatio: aspect ? aspectRatioCss(aspect) : `${meta.width} / ${meta.height}` }}
-      onPointerDown={e => {
-        down.current = { x: e.clientX, y: e.clientY, at: e.timeStamp }
-      }}
-      onPointerUp={e => {
-        const start = down.current
-        down.current = null
-        if (!start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > WANDER_PX) return
-        const entity = pieceUnder(e)?.entity
-        if (!entity) return
-        if (e.timeStamp - start.at > LONG_MS) open(entity)
-        else act(entity)
-      }}
-      onPointerMove={e => {
-        if (e.pointerType !== 'mouse') return
-        frame.current!.style.cursor = pieceUnder(e)?.entity ? 'pointer' : ''
-      }}
-      onContextMenu={e => {
-        const entity = pieceUnder(e as unknown as React.PointerEvent)?.entity
-        if (!entity) return
-        e.preventDefault()
-        open(entity)
-      }}
-    >
+    <div>
       <div
-        className="absolute"
+        ref={frame}
+        className="relative w-full overflow-hidden select-none"
         style={{
-          left: box.left,
-          top: box.top,
-          width: box.width,
-          height: box.height,
-          mask: EDGE_FADE_MASK,
-          WebkitMask: EDGE_FADE_MASK,
+          aspectRatio: aspect ? aspectRatioCss(aspect) : `${crop.w * meta.width} / ${crop.h * meta.height}`,
+        }}
+        onPointerDown={e => {
+          down.current = { x: e.clientX, y: e.clientY, at: e.timeStamp }
+        }}
+        onPointerUp={e => {
+          const start = down.current
+          down.current = null
+          if (!start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > WANDER_PX) return
+          const entity = pieceUnder(e)?.entity
+          if (!entity) return
+          if (e.timeStamp - start.at > LONG_MS) open(entity)
+          else act(entity)
+        }}
+        onPointerMove={e => {
+          if (e.pointerType !== 'mouse') return
+          frame.current!.style.cursor = pieceUnder(e)?.entity ? 'pointer' : ''
+        }}
+        onContextMenu={e => {
+          const entity = pieceUnder(e as unknown as React.PointerEvent)?.entity
+          if (!entity) return
+          e.preventDefault()
+          open(entity)
         }}
       >
-        <canvas
-          ref={canvas}
-          width={Math.round(meta.width * FLAT_SCALE)}
-          height={Math.round(meta.height * FLAT_SCALE)}
-          className="absolute inset-0 size-full"
-        />
-        <img src={ink} alt="" draggable={false} className="pointer-events-none absolute inset-0 size-full" />
+        <div
+          className="absolute"
+          style={{
+            left: box.left,
+            top: box.top,
+            width: box.width,
+            height: box.height,
+            mask: EDGE_FADE_MASK,
+            WebkitMask: EDGE_FADE_MASK,
+          }}
+        >
+          <canvas
+            ref={canvas}
+            width={Math.round(meta.width * FLAT_SCALE)}
+            height={Math.round(meta.height * FLAT_SCALE)}
+            className="absolute inset-0 size-full"
+          />
+          <img src={ink} alt="" draggable={false} className="pointer-events-none absolute inset-0 size-full" />
+        </div>
+        {callouts && <Callouts hass={hass} anchors={anchors} names={names} host={host} />}
       </div>
-      {callouts && <Callouts hass={hass} anchors={anchors} names={names} host={host} />}
-      <ViewArrows view={view} onTurn={onTurn} />
+      {/* The arrows in a strip of their own, below the room. */}
+      <div className="relative h-14">
+        <ViewArrows view={view} onTurn={onTurn} />
+      </div>
     </div>
   )
 }
