@@ -9,6 +9,8 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.50.4] - 2026-12-20
+
 ### Fixed
 
 - A room card's view arrows stay in place as the name of the view between them changes.
@@ -1214,7 +1216,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.3...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.4...HEAD
+[1.50.4]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.3...v1.50.4
 [1.50.3]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.2...v1.50.3
 [1.50.2]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.1...v1.50.2
 [1.50.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.0...v1.50.1
