@@ -9,6 +9,12 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.50.5] - 2026-12-20
+
+### Changed
+
+- With the app open on more than one device, the devices share the drawing of rooms rather than each drawing them all, and the Settings tab shows how far through its views each room being drawn is.
+
 ## [1.50.4] - 2026-12-20
 
 ### Fixed
@@ -1216,7 +1222,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.4...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.5...HEAD
+[1.50.5]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.4...v1.50.5
 [1.50.4]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.3...v1.50.4
 [1.50.3]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.2...v1.50.3
 [1.50.2]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.1...v1.50.2
