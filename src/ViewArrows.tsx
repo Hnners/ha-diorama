@@ -24,7 +24,7 @@ export default function ViewArrows({ view, onTurn }: { view: number; onTurn: (vi
       >
         <FontAwesomeIcon icon={faChevronLeft} />
       </button>
-      <span className="min-w-24 rounded-full bg-black/35 px-3 py-1 text-center text-xs text-white/85 backdrop-blur-sm">
+      <span className="w-36 shrink-0 truncate rounded-full bg-black/35 px-3 py-1 text-center text-xs text-white/85 backdrop-blur-sm">
         Looking {VIEW_NAMES[view].toLowerCase()}
       </span>
       <button

@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- A room card's view arrows stay in place as the name of the view between them changes.
+
 ## [1.50.3] - 2026-12-20
 
 ### Fixed
