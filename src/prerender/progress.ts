@@ -8,7 +8,11 @@ import { useSyncExternalStore } from 'react'
 export type RoomDrawing = {
   id: string
   name: string
-  state: 'drawn' | 'waiting' | 'drawing' | 'failed'
+  // `elsewhere` while another open page of the app is drawing it.
+  state: 'drawn' | 'waiting' | 'drawing' | 'failed' | 'elsewhere'
+  // For one being drawn: the view it is on, from 1, and how many there are.
+  view?: number
+  views?: number
   // What went wrong, for one that failed.
   reason?: string
 }

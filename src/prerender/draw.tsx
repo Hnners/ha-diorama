@@ -97,7 +97,13 @@ function letGo(host: HTMLElement) {
 }
 
 // `house` is ready to draw, as `prepared` leaves it.
-export async function drawRoom(hass: HomeAssistant, house: CardConfig, roomId: string): Promise<Drawn | null> {
+// `onView` is told each view as it is begun, from 0.
+export async function drawRoom(
+  hass: HomeAssistant,
+  house: CardConfig,
+  roomId: string,
+  onView?: (view: number) => void,
+): Promise<Drawn | null> {
   const room = house.rooms?.find(r => r.id === roomId)
   if (!room) return null
   if (!canDraw3d()) throw new Error(NO_3D)
@@ -177,6 +183,7 @@ export async function drawRoom(hass: HomeAssistant, house: CardConfig, roomId: s
     // The room is built once and turned to each view in turn, which is far
     // quicker than building it again for each.
     for (let view = 0; view < ROOM_VIEW_COUNT; view++) {
+      onView?.(view)
       taken.push(
         await new Promise<Layers>((done, fail) => {
           // Only time the page is in sight counts: a browser draws nothing on

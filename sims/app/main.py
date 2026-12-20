@@ -11,6 +11,7 @@ Outside Home Assistant, for development:
   SIMS_DATA=./data uvicorn app.main:app --port 8099
 """
 import asyncio
+import time
 import base64
 import hashlib
 import gzip
@@ -230,6 +231,29 @@ def checked_room(room: str, body: dict):
     return house, room, stamp
 
 
+# Which open page of the app is drawing which room, and until when, so two
+# pages never draw the same room at once. A claim runs out on its own, in
+# case its page is closed part way.
+CLAIMS: dict[str, tuple[str, float]] = {}
+CLAIM_SECONDS = 300
+
+
+@app.post("/api/pictures/{room}/claim")
+async def claim_room(room: str, request: Request):
+    """A page claiming a room to draw: refused while another page holds it."""
+    room = safe_id(room)
+    try:
+        by = str((await request.json()).get("by", ""))[:64]
+    except ValueError:
+        by = ""
+    now = time.monotonic()
+    holder = CLAIMS.get(room)
+    if holder and holder[0] != by and holder[1] > now:
+        raise HTTPException(409, "Another page is drawing it")
+    CLAIMS[room] = (by, now + CLAIM_SECONDS)
+    return {"ok": True}
+
+
 @app.put("/api/pictures/{room}/view/{view}")
 async def put_view(room: str, view: int, request: Request):
     """One of a room's eight views: its ink and its mask."""
@@ -267,6 +291,7 @@ async def put_pictures(room: str, request: Request):
     # The single view of an older version, if there is one.
     for old in ("ink.png", "mask.png", "shown.png"):
         (folder / old).unlink(missing_ok=True)
+    CLAIMS.pop(room, None)
     log.info("Stored the pictures of room %s", room)
     return {"ok": True}
 

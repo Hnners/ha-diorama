@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- With the app open on more than one device, the devices share the drawing of rooms rather than each drawing them all, and the Settings tab shows how far through its views each room being drawn is.
+
 ## [1.50.4] - 2026-12-20
 
 ### Fixed
