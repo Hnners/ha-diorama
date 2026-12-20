@@ -116,6 +116,13 @@ export default function FlatRoom({ hass, meta, ink, mask, view, onTurn, aspect, 
   // room round it: the rest is empty, and left out the room fills the card,
   // which on a phone makes it far bigger.
   const crop = useMemo(() => roomIn(mask), [mask])
+  // The card keeps the shape of the first view it showed of the room, so
+  // turning to another, cut to a slightly different shape, fits it inside
+  // rather than making the card, and the arrows below it, jump.
+  const [shape, setShape] = useState<{ meta: FlatMeta; ratio: number } | null>(null)
+  const ratio = (crop.w * meta.width) / (crop.h * meta.height)
+  if (shape?.meta !== meta) setShape({ meta, ratio })
+  const cardRatio = shape?.meta === meta ? shape.ratio : ratio
   // Where the whole picture sits in the card: as big as keeps the room in
   // it whole, and the room in the middle.
   const box = (() => {
@@ -186,7 +193,7 @@ export default function FlatRoom({ hass, meta, ink, mask, view, onTurn, aspect, 
         ref={frame}
         className="relative w-full overflow-hidden select-none"
         style={{
-          aspectRatio: aspect ? aspectRatioCss(aspect) : `${crop.w * meta.width} / ${crop.h * meta.height}`,
+          aspectRatio: aspect ? aspectRatioCss(aspect) : String(cardRatio),
         }}
         onPointerDown={e => {
           down.current = { x: e.clientX, y: e.clientY, at: e.timeStamp }
