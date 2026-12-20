@@ -996,7 +996,16 @@ function RoomDrawingsSection() {
   const done = rooms.filter(r => r.state === 'drawn').length
   const failed = rooms.filter(r => r.state === 'failed').length
   const share = rooms.length ? done / rooms.length : 0
-  const LABELS: Record<string, string> = { drawn: 'Drawn', waiting: 'Waiting', drawing: 'Drawing…', failed: 'Failed' }
+  const LABELS: Record<string, string> = {
+    drawn: 'Drawn',
+    waiting: 'Waiting',
+    drawing: 'Drawing…',
+    failed: 'Failed',
+    elsewhere: 'On another device',
+  }
+  // A room being drawn says how far through its views it is.
+  const label = (room: (typeof rooms)[number]) =>
+    room.state === 'drawing' && room.view ? `Drawing ${room.view}/${room.views}` : LABELS[room.state]
   return (
     <Section title="Room drawings" subtitle="What line drawing room cards show">
       <div className={cn(group, 'gap-3')}>
@@ -1042,15 +1051,16 @@ function RoomDrawingsSection() {
                     'shrink-0 text-xs',
                     room.state === 'drawn' && 'text-success',
                     room.state === 'failed' && 'text-(--error-color,#db4437)',
-                    (room.state === 'waiting' || room.state === 'drawing') && 'text-label-2',
+                    (room.state === 'waiting' || room.state === 'drawing' || room.state === 'elsewhere') &&
+                      'text-label-2',
                   )}
                 >
-                  {LABELS[room.state]}
+                  {label(room)}
                 </span>
                 <button
                   type="button"
                   className="text-label-2 hover:bg-fill-stronger rounded-md border border-current/25 px-2 py-0.5 text-[11px] disabled:opacity-40"
-                  disabled={room.state === 'drawing' || room.state === 'waiting'}
+                  disabled={room.state === 'drawing' || room.state === 'waiting' || room.state === 'elsewhere'}
                   onClick={() => askRedrawRoom(room.id)}
                   aria-label={`Redraw ${room.name}`}
                 >

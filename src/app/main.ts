@@ -8,6 +8,7 @@ import { HomeConnection } from '#/app/connection.ts'
 import { openMoreInfo, updateMoreInfo } from '#/app/moreInfo.ts'
 import { defineShims } from '#/app/shims.ts'
 import { prepared } from '#/main.tsx'
+import { ROOM_VIEW_COUNT } from '#/lib/roomViews.ts'
 import { drawRoom, NO_3D } from '#/prerender/draw.tsx'
 import { onRedrawAll, onRedrawRoom, setDrawings, type RoomDrawing } from '#/prerender/progress.ts'
 import { backgroundOf } from '#/lib/background.ts'
@@ -101,10 +102,18 @@ function whenInSight(): Promise<void> {
 document.addEventListener('visibilitychange', () => tell(shown, busyNow))
 function mark(id: string, state: RoomDrawing['state'], reason?: string) {
   tell(
-    shown.map(r => (r.id === id ? { ...r, state, reason } : r)),
+    shown.map(r => (r.id === id ? { id: r.id, name: r.name, state, reason } : r)),
     true,
   )
 }
+
+// This page, to the app, which shares the drawing between open pages so two
+// never draw the same room at once.
+const DRAWER = Math.random().toString(36).slice(2)
+// Whether a room was left to another page this round, to look again after.
+let leftToOthers = false
+// How long to wait before looking again at rooms another page is drawing.
+const OTHERS_MS = 60_000
 
 onRedrawAll(() => {
   everyRoom = true
@@ -176,10 +185,27 @@ async function redraw() {
       if (again) break
       await whenInSight()
       if (again) break
+      // Another open page of the app drawing it already: that one does it,
+      // and this one looks again once its own round is done.
+      const claimed = await fetch(`api/pictures/${encodeURIComponent(room)}/claim`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ by: DRAWER }),
+      }).catch(() => null)
+      if (claimed?.status === 409) {
+        mark(room, 'elsewhere')
+        leftToOthers = true
+        continue
+      }
       mark(room, 'drawing')
       let reason = 'The room is no longer in the house'
       let detail = ''
-      const drawn = await drawRoom(hass, ready, room).catch((error: unknown) => {
+      const drawn = await drawRoom(hass, ready, room, view =>
+        tell(
+          shown.map(r => (r.id === room ? { ...r, view: view + 1, views: ROOM_VIEW_COUNT } : r)),
+          true,
+        ),
+      ).catch((error: unknown) => {
         reason = error instanceof Error ? error.message : String(error)
         detail = error instanceof Error ? (error.stack ?? '') : ''
         return null
@@ -252,6 +278,11 @@ async function redraw() {
     drawing = false
     tell(shown, false)
     if (again) redrawSoon()
+    else if (leftToOthers) {
+      leftToOthers = false
+      clearTimeout(redrawTimer)
+      redrawTimer = setTimeout(() => void redraw(), OTHERS_MS)
+    }
   }
 }
 
