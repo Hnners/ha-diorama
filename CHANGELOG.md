@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- Turning a line drawing room card to another view no longer makes the card, and its arrows, jump up and down.
+
 ## [1.50.2] - 2026-12-19
 
 ### Changed
