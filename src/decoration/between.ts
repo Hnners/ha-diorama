@@ -3,7 +3,7 @@ import type { DecorationConfig, Point, RoomConfig } from '#/types.ts'
 
 // The pieces that stand in a wall between two rooms and are seen from both:
 // a door is as much the hall's as the bedroom's.
-const BETWEEN_KINDS = new Set(['door', 'sliding_door', 'garage_door', 'window', 'blind', 'curtain', 'awning'])
+export const BETWEEN_KINDS = new Set(['door', 'sliding_door', 'garage_door', 'window', 'blind', 'curtain', 'awning'])
 // How near a room's outline has to pass for the piece to be in its wall
 // too, in meters. Wider than a wall is thick, narrower than a door is wide.
 const BETWEEN_REACH_M = 0.3

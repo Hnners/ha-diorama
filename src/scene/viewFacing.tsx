@@ -22,7 +22,7 @@ export default function WallHeightsProvider({
     return u
   }, [tall?.low, tall?.high])
   const look = useRef(new Vector3())
-  useFrame(({ camera }, dt) => {
+  useFrame(({ camera, invalidate }, dt) => {
     if (!tall) return
     camera.getWorldDirection(look.current)
     // Toward the camera, level, on the plan: against the way it looks, and
@@ -33,7 +33,11 @@ export default function WallHeightsProvider({
     if (l > 1e-6) uniforms.uWallToCamera.value.set(x / l, y / l)
     // Only the tall walls joined to the back of the home stand.
     const to = uniforms.uWallToCamera.value
-    wallRunsOf.get(uniforms)?.update([to.x, to.y], Math.min(dt, 0.1))
+    const runs = wallRunsOf.get(uniforms)
+    // A wall still on its way keeps the frames coming until it is there.
+    if (runs?.update([to.x, to.y], Math.min(dt, 0.1))) invalidate()
+    // The doors and windows go with the walls they are in.
+    for (const follow of runs?.followers ?? []) follow()
   })
   return <WallHeights.Provider value={tall ? uniforms : null}>{children}</WallHeights.Provider>
 }

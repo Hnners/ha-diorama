@@ -32,6 +32,10 @@ function distance(p: Point, a: Point, b: Point) {
 const near = (r: Run, s: Run) =>
   Math.min(distance(r.a, s.a, s.b), distance(r.b, s.a, s.b), distance(s.a, r.a, r.b), distance(s.b, r.a, r.b)) <= JOIN_M
 
+// How far from a run a door or window may stand and still be in its wall:
+// the wall itself, the gap between two rooms and a little either side.
+const IN_WALL_M = 0.4
+
 export class WallRuns {
   private runs: Run[] = []
   private byKey = new Map<string, number>()
@@ -39,6 +43,10 @@ export class WallRuns {
   // The runs of a wall shorter than this have no say of their own and only
   // join the tall ones at their ends, as in roomWalls.ts.
   short = 0
+
+  // The doors, windows and what hangs over them, which take their height from
+  // the wall they are in once the runs are settled, in the same frame.
+  readonly followers = new Set<() => void>()
 
   private uniforms: WallUniforms
   constructor(uniforms: WallUniforms) {
@@ -63,20 +71,50 @@ export class WallRuns {
     return this.runs.length - 1
   }
 
+  private rise(r: Run) {
+    const to = this.uniforms.uWallToCamera.value
+    return 1 - smoothstep(FACING - SPREAD, FACING + SPREAD, r.out[0] * to.x + r.out[1] * to.y)
+  }
+
+  // How high the outside wall at `p` stands now, facing along `n` either
+  // way, as the shader draws it. Null where no wall there can stand tall,
+  // as between two rooms.
+  heightAt(floor: string, p: Point, n: Point): number | null {
+    let at = -1
+    let best = IN_WALL_M
+    this.runs.forEach((r, i) => {
+      if (r.floor !== floor || Math.abs(r.out[0] * n[0] + r.out[1] * n[1]) < 0.7) return
+      const d = distance(p, r.a, r.b)
+      if (d > best) return
+      best = d
+      at = i
+    })
+    if (at < 0) return null
+    const run = this.runs[at]
+    const joins = (r: Run) => r.joins || r.len < this.short
+    const share = (i: number) => this.rise(this.runs[i]) * this.allow[i]
+    let up = share(at)
+    if (joins(run)) {
+      // A return stands only as tall as the lower of the walls it joins.
+      const ends = this.runs.flatMap((r, i) => (r.floor === floor && !joins(r) && near(run, r) ? [share(i)] : []))
+      up = ends.length ? Math.min(...ends) : 0
+    }
+    const low = this.uniforms.uWallLow.value
+    return low + (this.uniforms.uWallHigh.value - low) * up
+  }
+
   // Settles which runs stand for the camera looking toward `toCamera`, on
-  // the plan, and eases each run's allowance toward it.
+  // the plan, and eases each run's allowance toward it. Says whether any is still on its way.
   update(toCamera: Point, dt: number) {
     const n = this.runs.length
-    if (!n) return
+    if (!n) return false
     const want = new Float32Array(n)
     const floors = new Map<string, number[]>()
     this.runs.forEach((r, i) => floors.set(r.floor, [...(floors.get(r.floor) ?? []), i]))
-    const rise = (r: Run) =>
-      1 - smoothstep(FACING - SPREAD, FACING + SPREAD, r.out[0] * toCamera[0] + r.out[1] * toCamera[1])
     for (const list of floors.values()) {
       // The runs standing tall now, and the short ones that join them.
       const joins = (r: Run) => r.joins || r.len < this.short
-      const tall = list.filter(i => !joins(this.runs[i]) && rise(this.runs[i]) > 0.25)
+      const tall = list.filter(i => !joins(this.runs[i]) && this.rise(this.runs[i]) > 0.25)
       const bridges = list.filter(i => joins(this.runs[i]))
       const nodes = [...tall, ...bridges]
       const parent = new Map(nodes.map(i => [i, i]))
@@ -105,10 +143,14 @@ export class WallRuns {
     }
     const step = clamp01(dt * EASE)
     const vectors = this.uniforms.uWallAllow.value
+    let moving = false
     for (let i = 0; i < n; i++) {
-      this.allow[i] += (want[i] - this.allow[i]) * step
+      const next = this.allow[i] + (want[i] - this.allow[i]) * step
+      this.allow[i] = Math.abs(want[i] - next) < 0.002 ? want[i] : next
+      if (this.allow[i] !== want[i]) moving = true
       vectors[i >> 2].setComponent(i & 3, this.allow[i])
     }
+    return moving
   }
 }
 
