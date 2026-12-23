@@ -84,6 +84,10 @@ export class WallRuns {
     let best = IN_WALL_M
     this.runs.forEach((r, i) => {
       if (r.floor !== floor || Math.abs(r.out[0] * n[0] + r.out[1] * n[1]) < 0.7) return
+      // Beside the run and not past its ends, where the wall carries on
+      // inside the home.
+      const along = (p[0] - r.a[0]) * (r.b[0] - r.a[0]) + (p[1] - r.a[1]) * (r.b[1] - r.a[1])
+      if (along < 0 || along > r.len * r.len) return
       const d = distance(p, r.a, r.b)
       if (d > best) return
       best = d
