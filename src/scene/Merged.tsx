@@ -2,6 +2,7 @@ import { betweenOf, coversOver } from '#/decoration/between.ts'
 import { decorationKind } from '#/decoration/catalog.ts'
 import { showOnly } from '#/scene/focus.ts'
 import { ghostCandidates } from '#/scene/ghosts.tsx'
+import { sinksWithWall } from '#/scene/walls.ts'
 import { comingAndGoing } from '#/scene/shownWhen.ts'
 import type { CardConfig } from '#/types.ts'
 import { useThree } from '@react-three/fiber'
@@ -72,6 +73,8 @@ function staticIds(config: CardConfig, keep?: ReadonlySet<string>) {
     // A piece in a wall between two rooms stays its own, so it can stay
     // when either room is focused and say which side it was pressed from.
     if (betweenOf(item, config.rooms ?? [])) continue
+    // A door or window that goes up and down with its wall moves on its own.
+    if (config.walls?.tall && sinksWithWall(kind.like ?? kind.id)) continue
     // So does a window with a blind over it, which takes the blind's presses.
     if (coversOver(item, items, id => bound.has(id)).length > 0) continue
     let raised = false

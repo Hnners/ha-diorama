@@ -1,7 +1,8 @@
 import { Drawing, Hatches } from '#/scene/hatch.ts'
 import { FILL_MARK, fillOf } from '#/scene/fill.ts'
 import type { Hatching } from '#/types.ts'
-import { inWall, WallClearance, WallInset } from '#/scene/walls.ts'
+import SunkInWall from '#/scene/SunkInWall.tsx'
+import { inWall, sinksWithWall, WallClearance, WallInset } from '#/scene/walls.ts'
 import type { Between } from '#/decoration/between.ts'
 import { decorationKind, paramValue, colorValue } from '#/decoration/catalog.ts'
 import { usePressActions, type PressAction } from '#/scene/decor/press.ts'
@@ -228,6 +229,22 @@ function DecorationModel({
   // piece on the other side of its wall is already off it.
   const off = kind.mount === 'wall' && !outside && !inWall(kind.like ?? kind.id) ? wallInset : 0
 
+  // A door or window, and what hangs over it, is as tall as its wall lets it be.
+  const inItsWall = (model: ReactNode) =>
+    sinksWithWall(kind.like ?? kind.id) ? (
+      <SunkInWall
+        room={room}
+        at={item.position}
+        turn={rotation}
+        base={standHeight(item, all)}
+        height={paramValue(kind, item.params, 'height', item.variant)}
+      >
+        {model}
+      </SunkInWall>
+    ) : (
+      model
+    )
+
   return (
     <group
       // Named so the editor's outline can find the piece that is picked.
@@ -262,22 +279,22 @@ function DecorationModel({
     >
       <group ref={frame} rotation={[0, outside ? Math.PI : 0, 0]}>
         <Hatches.Provider value={hatches}>
-          <Faded fade={fade}>
-            <Model kind={kind} item={item} state={state} room={room} all={all} />
-          </Faded>
+          <Faded fade={fade}>{inItsWall(<Model kind={kind} item={item} state={state} room={room} all={all} />)}</Faded>
         </Hatches.Provider>
         {travel && state && (
           // The ghost is where the finger takes it, with no easing.
           <DragGhost level={dragged ?? sent}>
-            {open => (
-              <Model
-                kind={kind}
-                item={item}
-                state={{ ...state, on: open > 0, level: open, levels: { ...state.levels, open }, dragged: true }}
-                room={room}
-                all={all}
-              />
-            )}
+            {open =>
+              inItsWall(
+                <Model
+                  kind={kind}
+                  item={item}
+                  state={{ ...state, on: open > 0, level: open, levels: { ...state.levels, open }, dragged: true }}
+                  room={room}
+                  all={all}
+                />,
+              )
+            }
           </DragGhost>
         )}
         {travel && <DragBadge travel={travel} dragged={dragged} />}

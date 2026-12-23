@@ -654,8 +654,8 @@ export default function CardPanel({ hass, config, onChange, opening, onOpen }: P
                 <span className="flex min-w-0 flex-col">
                   <span className="text-[13px]">Tall back walls</span>
                   <span className="text-label-2 text-xs">
-                    The outside walls away from the camera stand to full height and follow the view as it turns; the
-                    rest stay low
+                    The outside walls away from the camera stand to full height and follow the view as it turns, with
+                    their doors and windows; the rest, and the doors inside, stay low
                   </span>
                 </span>
                 <Switch

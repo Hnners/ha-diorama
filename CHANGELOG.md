@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- With tall back walls on, the doors and windows in the outside walls, and the blinds, curtains and awnings over them, now go down and come back up with their wall as the view turns, and doors inside the home stay as low as the walls around them.
+
 ## [1.50.5] - 2026-12-20
 
 ### Changed

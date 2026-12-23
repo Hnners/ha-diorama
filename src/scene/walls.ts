@@ -11,6 +11,7 @@ import {
   WALL_THICKNESS_M,
 } from '#/theme.ts'
 import { ensureCounterClockwise, inset } from '#/geometry/polygon.ts'
+import { BETWEEN_KINDS } from '#/decoration/between.ts'
 import type { CardConfig, DecorationConfig, Point, RoomConfig } from '#/types.ts'
 import type { WallUniforms } from '#/scene/wallShader.ts'
 import { createContext } from 'react'
@@ -82,6 +83,10 @@ export const WallInset = createContext(0)
 
 // Doors and windows sit in the wall, so they are not moved off it.
 export const inWall = (kindId: string) => kindId === 'window' || DOORS.has(kindId)
+
+// Doors and windows, and the blinds, curtains and awnings over them, rise and
+// sink with a tall wall they are in. See SunkInWall.tsx.
+export const sinksWithWall = (kindId: string) => BETWEEN_KINDS.has(kindId)
 
 // What the walls take their heights from on the graphics card, the way the
 // camera looks among it, while some walls stand tall. See wallShader.ts.

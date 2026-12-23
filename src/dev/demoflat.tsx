@@ -107,6 +107,8 @@ if (params.has('drawing')) config.drawing = true
 const roomHatch = params.get('roomhatch')?.split(',').map(Number)
 // `walls` stands walls round the rooms.
 if (params.has('walls')) config.walls = { height: Number(params.get('walls')) || 1.2 }
+// `tall` with it stands the ones at the back of the home to full height.
+if (config.walls && params.has('tall')) config.walls.tall = {}
 if (roomHatch)
   config.rooms = config.rooms?.map(room => ({
     ...room,
