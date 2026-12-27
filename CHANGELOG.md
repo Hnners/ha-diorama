@@ -9,6 +9,8 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.50.7] - 2026-12-27
+
 ### Changed
 
 - The app opens faster: the shapes that simplified models were imported with are kept apart from the house and fetched only to restore one, and the browser keeps the page's own files between visits.
@@ -1233,7 +1235,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.6...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.7...HEAD
+[1.50.7]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.6...v1.50.7
 [1.50.6]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.5...v1.50.6
 [1.50.5]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.4...v1.50.5
 [1.50.4]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.3...v1.50.4
