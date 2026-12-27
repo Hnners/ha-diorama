@@ -107,6 +107,20 @@ function mark(id: string, state: RoomDrawing['state'], reason?: string) {
   )
 }
 
+// Drawing a room holds the page up, so rooms are only drawn by themselves
+// once the page has been left alone for a while, and not as it opens.
+const QUIET_MS = 30_000
+let touched = performance.now()
+for (const type of ['pointermove', 'pointerdown', 'wheel', 'touchmove', 'keydown'])
+  window.addEventListener(type, () => (touched = performance.now()), { capture: true, passive: true })
+const quiet = () => performance.now() - touched >= QUIET_MS
+// Ends early when the round is to start over, as for a room asked for by hand.
+async function whenQuiet() {
+  while (!quiet() && !again) await new Promise(done => setTimeout(done, 500))
+}
+// Thrown to leave a room half drawn once the page is in use again.
+class InUse extends Error {}
+
 // This page, to the app, which shares the drawing between open pages so two
 // never draw the same room at once.
 const DRAWER = Math.random().toString(36).slice(2)
@@ -163,18 +177,25 @@ async function redraw() {
   drawing = true
   again = false
   try {
-    const { stale: out } = (await (await fetch('api/pictures')).json()) as { stale: string[] }
+    const { stale: out, wanted } = (await (await fetch('api/pictures')).json()) as {
+      stale: string[]
+      wanted: string[]
+    }
     const rooms = from.rooms ?? []
-    const stale = everyRoom
-      ? rooms.map(r => r.id)
-      : rooms.map(r => r.id).filter(id => out.includes(id) || asked.has(id))
+    // Rooms asked for by hand come first and wait for nothing. Of the rest,
+    // only those a line drawing card shows are worth drawing.
+    const byHand = new Set(rooms.map(r => r.id).filter(id => everyRoom || asked.has(id)))
+    const stale = [
+      ...byHand,
+      ...rooms.map(r => r.id).filter(id => !byHand.has(id) && out.includes(id) && wanted.includes(id)),
+    ]
     everyRoom = false
     asked.clear()
     tell(
       rooms.map(r => ({
         id: r.id,
         name: r.name ?? r.id,
-        state: stale.includes(r.id) ? 'waiting' : 'drawn',
+        state: stale.includes(r.id) ? 'waiting' : out.includes(r.id) ? 'unused' : 'drawn',
       })),
       stale.length > 0,
     )
@@ -182,6 +203,8 @@ async function redraw() {
     const { stamp } = (await (await fetch('api/house/stamp')).json()) as { stamp: number }
     const ready = prepared(from)
     for (const room of stale) {
+      if (again) break
+      if (!byHand.has(room)) await whenQuiet()
       if (again) break
       await whenInSight()
       if (again) break
@@ -200,16 +223,24 @@ async function redraw() {
       mark(room, 'drawing')
       let reason = 'The room is no longer in the house'
       let detail = ''
-      const drawn = await drawRoom(hass, ready, room, view =>
+      let left = false
+      const drawn = await drawRoom(hass, ready, room, view => {
+        if (!byHand.has(room) && !quiet()) throw new InUse()
         tell(
           shown.map(r => (r.id === room ? { ...r, view: view + 1, views: ROOM_VIEW_COUNT } : r)),
           true,
-        ),
-      ).catch((error: unknown) => {
+        )
+      }).catch((error: unknown) => {
+        left = error instanceof InUse
         reason = error instanceof Error ? error.message : String(error)
         detail = error instanceof Error ? (error.stack ?? '') : ''
         return null
       })
+      if (left) {
+        mark(room, 'waiting')
+        again = true
+        break
+      }
       if (!drawn) {
         mark(room, 'failed', reason)
         // With no 3D views to be had, no other room can be drawn either.
@@ -428,6 +459,8 @@ window.addEventListener('hass-notification', event => {
 // ------------------------------------------------------------ start
 
 async function start() {
+  // Asked for at once, to come in while the page connects.
+  const asking = fetch('api/house').catch(() => null)
   const connection = new HomeConnection()
   try {
     await connection.start()
@@ -440,8 +473,8 @@ async function start() {
     for (const element of live) element.hass = next
     updateMoreInfo(next)
   })
-  const r = await fetch('api/house')
-  if (!r.ok) {
+  const r = await asking
+  if (!r?.ok) {
     status.textContent = 'S.I.M.S. could not load the house.'
     return
   }

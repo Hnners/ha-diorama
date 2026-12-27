@@ -299,8 +299,14 @@ export type ModelConfig = {
   // with any of them can stand for a light, and glows with it.
   glow?: string[]
   // The shape as it was imported, kept after it is simplified until the
-  // simpler one is confirmed, so it can be had back.
-  original?: { parts: { name: string; vertices?: string; triangles?: string }[]; triangles: number }
+  // simpler one is confirmed, so it can be had back. The S.I.M.S. app keeps
+  // its parts in a file of their own, named by `stored`, so the house does
+  // not carry them every time it is opened.
+  original?: {
+    parts?: { name: string; vertices?: string; triangles?: string }[]
+    triangles: number
+    stored?: string
+  }
   // What color each glowing part lights up in, by part name: 'body' for the
   // part's own color, or a color of its own. A part not named takes the
   // light's color, as the light is set in Home Assistant.

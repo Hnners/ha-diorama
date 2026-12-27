@@ -232,6 +232,17 @@ function StartingLook({ id, model, onUpdateModel }: Props) {
   )
 }
 
+// The parts of a model as it was imported, from the app's own storage, or
+// nothing when they cannot be had.
+async function fetchOriginal(stored: string): Promise<ModelConfig['parts'] | undefined> {
+  try {
+    const r = await fetch(`api/originals/${stored}`)
+    return r.ok ? ((await r.json()) as ModelConfig['parts']) : undefined
+  } catch {
+    return undefined
+  }
+}
+
 // How detailed the shape is, and making it simpler: a shape made for close
 // up renders is far finer than a room seen whole needs, and every triangle is
 // drawn on every screen that shows the card.
@@ -243,6 +254,25 @@ function Detail({ id, model, onUpdateModel }: Props) {
   const [error, setError] = useState<string | null>(null)
   // Asking before the original shape is let go.
   const [confirming, setConfirming] = useState(false)
+  // While the original is fetched from the app, which keeps it apart.
+  const [restoring, setRestoring] = useState(false)
+  const restore = async () => {
+    const original = model.original
+    if (!original) return
+    setError(null)
+    let parts = original.parts
+    if (!parts && original.stored) {
+      setRestoring(true)
+      parts = await fetchOriginal(original.stored)
+      setRestoring(false)
+    }
+    if (!parts) {
+      setError('The original could not be fetched. Try again in a moment.')
+      return
+    }
+    onUpdateModel(id, { parts, triangles: original.triangles, original: undefined })
+    setKeep(original.triangles > 20000 ? 10 : 50)
+  }
   const stored = model.parts.some(p => p.vertices && p.triangles)
   const bytes = model.parts.reduce((s, p) => s + (p.vertices?.length ?? 0) + (p.triangles?.length ?? 0), 0)
   const heavy = heavyNote(model)
@@ -285,17 +315,8 @@ function Detail({ id, model, onUpdateModel }: Props) {
                 Simplified from {thousands(model.original.triangles)} triangles. The original is kept until you choose.
               </p>
               <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  className={plainButton}
-                  onClick={() => {
-                    const original = model.original
-                    if (!original) return
-                    onUpdateModel(id, { parts: original.parts, triangles: original.triangles, original: undefined })
-                    setKeep(original.triangles > 20000 ? 10 : 50)
-                  }}
-                >
-                  Restore original
+                <button type="button" className={plainButton} disabled={restoring} onClick={() => void restore()}>
+                  {restoring ? 'Restoring...' : 'Restore original'}
                 </button>
                 <button type="button" className={plainButton} onClick={() => setConfirming(true)}>
                   Keep simplified
@@ -339,8 +360,8 @@ function Detail({ id, model, onUpdateModel }: Props) {
             Simplify to {result ? thousands(result.triangles) : '...'} triangles
           </button>
           <p className={note}>
-            Every piece of the model changes. Until you keep the simplified shape, the original stays in the card too,
-            so the card is larger meanwhile.
+            Every piece of the model changes. Until you keep the simplified shape, the original is kept too, so it can
+            be restored.
           </p>
           <AlertDialog open={confirming} onOpenChange={open => !open && setConfirming(false)}>
             <AlertDialogHeader>

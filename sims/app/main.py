@@ -37,6 +37,8 @@ DATA = Path(os.environ.get("SIMS_DATA") or ("/data" if Path("/data").is_dir() el
 DATA.mkdir(parents=True, exist_ok=True)
 HOUSE = DATA / "house.json"
 PREVIOUS = DATA / "house.previous.json"
+ORIGINALS = DATA / "originals"
+WANTED = DATA / "wanted.json"
 
 TOKEN = os.environ.get("SUPERVISOR_TOKEN") or os.environ.get("HA_TOKEN")
 HA_URL = os.environ.get("HA_URL", "http://supervisor/core").rstrip("/")
@@ -76,6 +78,55 @@ def read_house():
         return json.loads(HOUSE.read_text())
     except (OSError, ValueError):
         return None
+
+
+def set_originals_aside(config: dict) -> bool:
+    """Moves the shape a simplified model was imported with out of the house and into a
+    file of its own, named by what is in it, leaving its name behind. Only the editor
+    wants it, and only to put it back, while it can be most of a house's size."""
+    moved = False
+    models = config.get("models")
+    for model in models.values() if isinstance(models, dict) else []:
+        original = model.get("original") if isinstance(model, dict) else None
+        if not isinstance(original, dict) or not original.get("parts"):
+            continue
+        data = json.dumps(original["parts"], sort_keys=True, separators=(",", ":")).encode()
+        name = hashlib.sha256(data).hexdigest()
+        ORIGINALS.mkdir(parents=True, exist_ok=True)
+        write_if_changed(ORIGINALS / f"{name}.json", data)
+        model["original"] = {"triangles": original.get("triangles", 0), "stored": name}
+        moved = True
+    return moved
+
+
+def tidy_originals():
+    """Lets go of the originals neither the house nor its spare names any more. Done only
+    as the app starts, so an undo in an open editor always finds its shape."""
+    if not ORIGINALS.is_dir():
+        return
+    try:
+        houses = [json.loads(HOUSE.read_text())]
+        if PREVIOUS.exists():
+            houses.append(json.loads(PREVIOUS.read_text()))
+    except (OSError, ValueError):
+        return
+    named = {
+        (model.get("original") or {}).get("stored")
+        for house in houses
+        for model in (house.get("models") or {}).values()
+    }
+    for path in ORIGINALS.glob("*.json"):
+        if path.stem not in named:
+            path.unlink(missing_ok=True)
+
+
+def lighten_house():
+    """A house saved by an older version still holds its originals: moved out once."""
+    house = read_house()
+    if isinstance(house, dict) and set_originals_aside(house):
+        write_house(house)
+        log.info("Moved the originals of simplified models out of the house")
+    tidy_originals()
 
 
 def write_house(config):
@@ -142,8 +193,18 @@ async def put_house(request: Request):
         raise HTTPException(400, "Not JSON")
     if not isinstance(config, dict) or not isinstance(config.get("rooms", []), list):
         raise HTTPException(400, "That does not look like a house")
+    set_originals_aside(config)
     write_house(config)
     return {"ok": True}
+
+
+@app.get("/api/originals/{name}")
+async def get_original(name: str):
+    """The parts of a model as it was imported, for the editor to put back."""
+    path = ORIGINALS / f"{name}.json"
+    if len(name) != 64 or not all(c in "0123456789abcdef" for c in name) or not path.exists():
+        raise HTTPException(404, "That original is no longer kept")
+    return FileResponse(path, media_type="application/json")
 
 
 # --------------------------------------------------------------- pre-drawn rooms
@@ -180,7 +241,12 @@ def room_digest(house: dict, room_id: str) -> str:
     ]
     devices = [d for d in house.get("devices") or [] if ids & set(d.get("decorations") or [])]
     used = {str(d.get("kind", ""))[len(MODEL_PREFIX):] for d in own}
-    models = {k: v for k, v in (house.get("models") or {}).items() if k in used}
+    # The shape a model had before it was simplified is never drawn.
+    models = {
+        k: {key: value for key, value in v.items() if key != "original"}
+        for k, v in (house.get("models") or {}).items()
+        if k in used
+    }
     settings = {k: v for k, v in house.items() if k not in ("rooms", "decorations", "devices", "models", "floors")}
     floors = [{k: v for k, v in f.items() if k != "camera"} for f in house.get("floors") or []]
     whole = {"rooms": rooms, "own": own, "shared": shared, "devices": devices, "models": models,
@@ -195,9 +261,33 @@ def picture_meta(room_id: str):
         return None
 
 
+# How long after a line drawing card last asked for a room its drawing is kept
+# up to date. Drawing a room is slow, so one no dashboard shows is left alone.
+WANTED_SECONDS = 60 * 24 * 3600
+
+
+def read_wanted() -> dict:
+    try:
+        wanted = json.loads(WANTED.read_text())
+    except (OSError, ValueError):
+        return {}
+    return wanted if isinstance(wanted, dict) else {}
+
+
+def want_room(room_id: str):
+    """Notes that a card shows a room, written down at most once a day."""
+    wanted = read_wanted()
+    now = time.time()
+    if now - wanted.get(room_id, 0) < 24 * 3600:
+        return
+    wanted[room_id] = now
+    write_if_changed(WANTED, json.dumps(wanted).encode())
+
+
 @app.get("/api/pictures")
 async def pictures_status():
-    """The rooms whose pictures are missing or out of date, for the page to draw again."""
+    """The rooms whose pictures are missing or out of date, and the rooms cards show,
+    for the page to draw again the ones that are both."""
     house = read_house() or {}
     stale = []
     for room in house.get("rooms") or []:
@@ -205,7 +295,8 @@ async def pictures_status():
         meta = picture_meta(rid) if rid and all(c.isalnum() or c in "-_" for c in rid) else None
         if not meta or meta.get("digest") != room_digest(house, rid):
             stale.append(rid)
-    return {"stale": stale}
+    since = time.time() - WANTED_SECONDS
+    return {"stale": stale, "wanted": [rid for rid, at in read_wanted().items() if at > since]}
 
 
 def checked_room(room: str, body: dict):
@@ -320,6 +411,7 @@ async def get_picture_meta(room: str):
     if found is None:
         raise HTTPException(404, "No such room")
     rid = safe_id(str(found.get("id", "")))
+    want_room(rid)
     meta = picture_meta(rid)
     if not meta:
         raise HTTPException(404, "Not drawn yet")
@@ -416,9 +508,10 @@ async def websocket_proxy(client: WebSocket):
         pass
     finally:
         await upstream.close()
+        # The page is usually gone already.
         try:
             await client.close()
-        except RuntimeError:
+        except (RuntimeError, WebSocketDisconnect):
             pass
 
 
@@ -528,6 +621,10 @@ async def install_card():
 
 @app.on_event("startup")
 async def startup():
+    try:
+        await asyncio.to_thread(lighten_house)
+    except Exception:  # the house is served as it is
+        log.exception("Could not move the originals out of the house")
     asyncio.create_task(install_card())
 
 
@@ -546,5 +643,16 @@ async def healthz():
     return JSONResponse({"ok": True})
 
 
+class KeptFiles(StaticFiles):
+    """The page's script and fonts carry a digest of themselves in their names, so a
+    browser can keep them for good and never ask again: a new version has new names."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        if response.status_code in (200, 304):
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return response
+
+
 if (WWW / "assets").is_dir():
-    app.mount("/assets", StaticFiles(directory=WWW / "assets"), name="assets")
+    app.mount("/assets", KeptFiles(directory=WWW / "assets"), name="assets")

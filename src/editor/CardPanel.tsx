@@ -993,15 +993,18 @@ function RoomDrawingsSection() {
   const drawings = useDrawings()
   if (!drawings || drawings.rooms.length === 0) return null
   const { rooms, busy, paused } = drawings
+  // Rooms no line drawing card shows are not waited for.
+  const total = rooms.filter(r => r.state !== 'unused').length
   const done = rooms.filter(r => r.state === 'drawn').length
   const failed = rooms.filter(r => r.state === 'failed').length
-  const share = rooms.length ? done / rooms.length : 0
+  const share = total ? done / total : 1
   const LABELS: Record<string, string> = {
     drawn: 'Drawn',
     waiting: 'Waiting',
     drawing: 'Drawing…',
     failed: 'Failed',
     elsewhere: 'On another device',
+    unused: 'Not on a dashboard',
   }
   // A room being drawn says how far through its views it is.
   const label = (room: (typeof rooms)[number]) =>
@@ -1011,14 +1014,16 @@ function RoomDrawingsSection() {
       <div className={cn(group, 'gap-3')}>
         <div className="flex items-center justify-between text-[13px]">
           <span>
-            {done} of {rooms.length} rooms drawn
+            {done} of {total} rooms drawn
             {failed > 0 && <span className="text-label-2"> · {failed} failed</span>}
           </span>
           <span className="text-label-2 text-xs">
             {paused
               ? 'Paused while this page is out of sight'
               : busy
-                ? 'Drawing…'
+                ? rooms.some(r => r.state === 'drawing')
+                  ? 'Drawing…'
+                  : 'Waiting until you pause'
                 : rooms.some(r => r.state === 'waiting')
                   ? 'Starting soon'
                   : 'Up to date'}
@@ -1028,7 +1033,7 @@ function RoomDrawingsSection() {
           className="bg-fill-stronger h-2 w-full overflow-hidden rounded-full"
           role="progressbar"
           aria-valuemin={0}
-          aria-valuemax={rooms.length}
+          aria-valuemax={total}
           aria-valuenow={done}
         >
           <div
@@ -1051,7 +1056,10 @@ function RoomDrawingsSection() {
                     'shrink-0 text-xs',
                     room.state === 'drawn' && 'text-success',
                     room.state === 'failed' && 'text-(--error-color,#db4437)',
-                    (room.state === 'waiting' || room.state === 'drawing' || room.state === 'elsewhere') &&
+                    (room.state === 'waiting' ||
+                      room.state === 'drawing' ||
+                      room.state === 'elsewhere' ||
+                      room.state === 'unused') &&
                       'text-label-2',
                   )}
                 >
@@ -1060,7 +1068,7 @@ function RoomDrawingsSection() {
                 <button
                   type="button"
                   className="text-label-2 hover:bg-fill-stronger rounded-md border border-current/25 px-2 py-0.5 text-[11px] disabled:opacity-40"
-                  disabled={room.state === 'drawing' || room.state === 'waiting' || room.state === 'elsewhere'}
+                  disabled={room.state === 'drawing' || room.state === 'elsewhere'}
                   onClick={() => askRedrawRoom(room.id)}
                   aria-label={`Redraw ${room.name}`}
                 >
@@ -1074,8 +1082,9 @@ function RoomDrawingsSection() {
           Redraw all rooms
         </button>
         <p className={note}>
-          Each room is drawn again a few seconds after it changes. The browser only draws while this page is open and on
-          screen, so drawing pauses while you are on another tab or window and carries on when you come back.
+          Rooms that a line drawing card shows are drawn again after they change, once you have left this page alone for
+          half a minute, so drawing never slows the house down while you use it. The browser only draws while this page
+          is open and on screen. Redraw draws a room straight away.
         </p>
       </div>
     </Section>

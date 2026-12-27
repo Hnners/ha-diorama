@@ -9,6 +9,11 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- The app opens faster: the shapes that simplified models were imported with are kept apart from the house and fetched only to restore one, and the browser keeps the page's own files between visits.
+- Rooms are drawn for line drawing room cards only once you have left the app alone for half a minute, and only rooms a card shows, so opening the app no longer sets off a long round of drawing.
+
 ## [1.50.6] - 2026-12-23
 
 ### Changed
