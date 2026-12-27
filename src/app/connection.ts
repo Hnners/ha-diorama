@@ -61,10 +61,11 @@ export class HomeConnection {
   private reload: ReturnType<typeof setTimeout> | undefined
 
   async start() {
-    this.me = await fetch('api/me')
+    const asking = fetch('api/me')
       .then(r => r.json() as Promise<Me>)
       .catch(() => this.me)
     this.connection = await createConnection({ createSocket })
+    this.me = await asking
     subscribeEntities(this.connection, (states: HassEntities) => {
       this.states = states as unknown as Record<string, EntityState>
       this.ready.states = true
