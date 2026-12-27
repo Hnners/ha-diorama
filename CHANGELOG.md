@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- Simplifying a model no longer leaves holes in it: the editor takes away what can not be seen from outside, offers a few simpler versions to pick from, and keeps more detail wherever a surface would go missing.
+
 ## [1.50.7] - 2026-12-27
 
 ### Changed

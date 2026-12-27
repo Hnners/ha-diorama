@@ -4,8 +4,8 @@ import { FAMILY_LABELS } from '#/decoration/icons.ts'
 import { MODEL_COLOR } from '#/decoration/models.ts'
 import { heavyNote, sizeNote } from '#/editor/importModel.ts'
 import { field, group, groupTitle, note, plainButton, row } from '#/editor/look.ts'
-import { ResetButton, Slider } from '#/editor/panel.tsx'
-import { simplifyModel, type Simplified } from '#/editor/simplify.ts'
+import { ResetButton } from '#/editor/panel.tsx'
+import { LEVELS, simplerModels, type Simplified } from '#/editor/simplify.ts'
 import { Select } from '#/components/ui/select.tsx'
 import {
   AlertDialog,
@@ -18,7 +18,7 @@ import {
 } from '#/components/ui/alert-dialog.tsx'
 import { cn } from '#/lib/utils.ts'
 import type { ModelConfig } from '#/types.ts'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 type Props = {
   id: string
@@ -243,60 +243,80 @@ async function fetchOriginal(stored: string): Promise<ModelConfig['parts'] | und
   }
 }
 
+// The simpler versions last worked out, and the shape they came from, so going
+// to another piece and back does not work them out again.
+let worked: { from: ModelConfig['parts']; levels: Simplified[] } | null = null
+
 // How detailed the shape is, and making it simpler: a shape made for close
 // up renders is far finer than a room seen whole needs, and every triangle is
 // drawn on every screen that shows the card.
 function Detail({ id, model, onUpdateModel }: Props) {
-  // The share of its triangles to keep, from a tenth of a percent up.
-  const [keep, setKeep] = useState(model.triangles > 20000 ? 10 : 50)
-  const [result, setResult] = useState<Simplified | null>(null)
-  const [busy, setBusy] = useState(false)
+  // Each version is made from the shape as imported, however far it has been
+  // simplified since, so any of them can be picked at any time.
+  const [from, setFrom] = useState(() => {
+    const parts = model.original?.parts ?? model.parts
+    return worked?.from === parts ? parts : null
+  })
+  const levels = from && worked?.from === from ? worked.levels : null
+  const [busy, setBusy] = useState<'restoring' | 'working' | null>(null)
   const [error, setError] = useState<string | null>(null)
   // Asking before the original shape is let go.
   const [confirming, setConfirming] = useState(false)
-  // While the original is fetched from the app, which keeps it apart.
-  const [restoring, setRestoring] = useState(false)
-  const restore = async () => {
-    const original = model.original
-    if (!original) return
-    setError(null)
-    let parts = original.parts
-    if (!parts && original.stored) {
-      setRestoring(true)
-      parts = await fetchOriginal(original.stored)
-      setRestoring(false)
+  // Work still going on when the panel closes is dropped.
+  const open = useRef(true)
+  useEffect(() => {
+    open.current = true
+    return () => {
+      open.current = false
     }
-    if (!parts) {
-      setError('The original could not be fetched. Try again in a moment.')
-      return
-    }
-    onUpdateModel(id, { parts, triangles: original.triangles, original: undefined })
-    setKeep(original.triangles > 20000 ? 10 : 50)
-  }
+  }, [])
   const stored = model.parts.some(p => p.vertices && p.triangles)
   const bytes = model.parts.reduce((s, p) => s + (p.vertices?.length ?? 0) + (p.triangles?.length ?? 0), 0)
   const heavy = heavyNote(model)
-  // A new share is tried afresh, and the shape it gives shown before it is
-  // kept. A changed model drops the one tried for the old one.
-  useEffect(() => {
-    if (!stored) return
-    let live = true
-    const t = setTimeout(() => {
-      setBusy(true)
-      setError(null)
-      simplifyModel(model, keep / 100).then(
-        r => live && (setResult(r), setBusy(false)),
-        e => live && (setError(e instanceof Error ? e.message : 'It could not be simplified.'), setBusy(false)),
-      )
-    }, 150)
-    return () => {
-      live = false
-      clearTimeout(t)
+
+  // The shape as imported: kept beside the model, fetched from the app, or
+  // the one it has when it was never simplified.
+  const imported = async () => {
+    const original = model.original
+    if (!original) return model.parts
+    const parts = original.parts ?? (original.stored ? await fetchOriginal(original.stored) : undefined)
+    if (!parts) throw new Error('The original could not be fetched. Try again in a moment.')
+    return parts
+  }
+  const attempt = async (what: 'restoring' | 'working', run: () => Promise<void>) => {
+    setBusy(what)
+    setError(null)
+    try {
+      await run()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'It could not be simplified.')
     }
-  }, [keep, model, stored])
-  const outBytes = result
-    ? result.parts.reduce((s, p) => s + (p.vertices?.length ?? 0) + (p.triangles?.length ?? 0), 0)
-    : 0
+    setBusy(null)
+  }
+  const restore = () =>
+    attempt('restoring', async () => {
+      const parts = await imported()
+      onUpdateModel(id, { parts, triangles: model.original?.triangles ?? model.triangles, original: undefined })
+    })
+  const work = () =>
+    attempt('working', async () => {
+      const parts = await imported()
+      const made = await simplerModels({ ...model, parts }, () => open.current)
+      if (!open.current) return
+      worked = { from: parts, levels: made }
+      setFrom(parts)
+    })
+  const pick = (level: Simplified) => {
+    if (!from) return
+    // The shape as imported stays until the simpler one is kept.
+    const original = model.original ?? { parts: from, triangles: model.triangles }
+    onUpdateModel(id, { parts: level.parts, triangles: level.triangles, original })
+  }
+  const full = model.original?.triangles ?? model.triangles
+  // Two that came out the same are offered once.
+  const offered = (levels ?? [])
+    .map((level, i) => ({ level, name: LEVELS[i] }))
+    .filter(({ level }, i, all) => level.triangles < full && level.triangles !== all[i - 1]?.level.triangles)
   return (
     <div className={group}>
       <p className={groupTitle}>Detail</p>
@@ -315,55 +335,49 @@ function Detail({ id, model, onUpdateModel }: Props) {
                 Simplified from {thousands(model.original.triangles)} triangles. The original is kept until you choose.
               </p>
               <div className="grid grid-cols-2 gap-1.5">
-                <button type="button" className={plainButton} disabled={restoring} onClick={() => void restore()}>
-                  {restoring ? 'Restoring...' : 'Restore original'}
+                <button type="button" className={plainButton} disabled={!!busy} onClick={() => void restore()}>
+                  {busy === 'restoring' ? 'Restoring...' : 'Restore original'}
                 </button>
-                <button type="button" className={plainButton} onClick={() => setConfirming(true)}>
+                <button type="button" className={plainButton} disabled={!!busy} onClick={() => setConfirming(true)}>
                   Keep simplified
                 </button>
               </div>
             </div>
           )}
-          <label className={cn(row, 'grid-cols-[96px_1fr_48px]')}>
-            Keep
-            <Slider
-              aria-label="Share of triangles to keep"
-              min={2}
-              max={100}
-              step={1}
-              value={keep}
-              onChange={e => setKeep(Number(e.target.value))}
-            />
-            <span className="text-right text-[13px] tabular-nums">{keep}%</span>
-          </label>
-          <p className={note}>
-            {busy || !result
-              ? 'Working it out...'
-              : result.triangles >= model.triangles
-                ? 'That keeps it as it is.'
-                : `Simplified: ${thousands(result.triangles)} triangles, ${Math.max(1, Math.round(outBytes / 1000))} kB. Open edges stay where they are, so parts still meet; a shape with many of them keeps more.`}
-          </p>
+          {!levels && (
+            <button type="button" className={cn(plainButton, 'w-full')} disabled={!!busy} onClick={() => void work()}>
+              {busy === 'working' ? 'Working it out...' : 'Find simpler versions'}
+            </button>
+          )}
+          {levels && offered.length === 0 && <p className={note}>It is already as simple as it can be.</p>}
+          {offered.length > 0 && (
+            <div className="flex flex-col gap-1.5" role="group" aria-label="Simpler versions">
+              {offered.map(({ level, name }) => {
+                const chosen = !!model.original && model.triangles === level.triangles
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    className={cn(plainButton, 'flex w-full items-center justify-between gap-3')}
+                    aria-pressed={chosen}
+                    disabled={!!busy || chosen}
+                    onClick={() => pick(level)}
+                  >
+                    <span>{name}</span>
+                    <span className="tabular-nums">
+                      {chosen ? 'In use' : `${thousands(level.triangles)} triangles`}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
           {error && <p className="text-danger text-xs leading-snug">{error}</p>}
-          <button
-            type="button"
-            className={cn(plainButton, 'w-full')}
-            disabled={busy || !result || result.triangles >= model.triangles}
-            onClick={() => {
-              if (!result) return
-              // The shape as imported stays until the simpler one is kept.
-              const original = model.original ?? { parts: model.parts, triangles: model.triangles }
-              onUpdateModel(id, { parts: result.parts, triangles: result.triangles, original })
-              // Back to all of what it now has, so another click asks again.
-              setKeep(100)
-            }}
-          >
-            Simplify to {result ? thousands(result.triangles) : '...'} triangles
-          </button>
           <p className={note}>
-            Every piece of the model changes. Until you keep the simplified shape, the original is kept too, so it can
-            be restored.
+            Faces that can not be seen from outside go first, then each surface is made simpler, and any that would
+            leave a hole keeps more detail. Every piece of the model changes. Light suits most furniture.
           </p>
-          <AlertDialog open={confirming} onOpenChange={open => !open && setConfirming(false)}>
+          <AlertDialog open={confirming} onOpenChange={next => !next && setConfirming(false)}>
             <AlertDialogHeader>
               <AlertDialogTitle>Keep the simplified shape?</AlertDialogTitle>
               <AlertDialogDescription>
