@@ -9,6 +9,8 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.50.8] - 2026-12-27
+
 ### Changed
 
 - Simplifying a model no longer leaves holes in it: the editor takes away what can not be seen from outside, offers a few simpler versions to pick from, and keeps more detail wherever a surface would go missing.
@@ -1239,7 +1241,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.7...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.8...HEAD
+[1.50.8]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.7...v1.50.8
 [1.50.7]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.6...v1.50.7
 [1.50.6]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.5...v1.50.6
 [1.50.5]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.4...v1.50.5
