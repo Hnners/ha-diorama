@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- With tall back walls on, the doors, windows, blinds, curtains and awnings in a low wall are now cut off level with its top instead of being squashed down into it.
+
 ## [1.50.8] - 2026-12-27
 
 ### Changed

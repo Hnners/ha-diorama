@@ -238,6 +238,7 @@ function DecorationModel({
         turn={rotation}
         base={standHeight(item, all)}
         height={paramValue(kind, item.params, 'height', item.variant)}
+        hung={kind.mount === 'wall' && !inWall(kind.like ?? kind.id)}
       >
         {model}
       </SunkInWall>
