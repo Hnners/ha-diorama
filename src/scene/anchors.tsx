@@ -1,3 +1,4 @@
+import { shownBox } from '#/scene/cutAway.ts'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { Box3, Vector3, type Object3D } from 'three'
@@ -54,7 +55,7 @@ export default function DeviceAnchors({
         box.makeEmpty()
         for (const id of device.pieces) {
           const group = named.get(id)
-          if (group) box.union(part.setFromObject(group))
+          if (group) box.union(shownBox(group, part))
         }
         if (box.isEmpty()) continue
         const centre = box.getCenter(new Vector3())

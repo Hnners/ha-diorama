@@ -14,6 +14,7 @@ import {
   type Scene,
   type WebGLRenderer,
 } from 'three'
+import { cutLike } from '#/scene/cutAway.ts'
 import type { Hatching } from '#/types.ts'
 
 // What a line drawing is told about a piece beyond how it looks: the
@@ -112,7 +113,7 @@ export class PaintPass extends Pass {
         if (color) {
           any = true
           kept.set(mesh, mesh.material)
-          mesh.material = plainMaterial(color, materials[0].side)
+          mesh.material = cutLike(materials[0], plainMaterial(color, materials[0].side))
         } else {
           for (const m of materials) if (m.colorWrite) muted.add(m)
         }

@@ -1,5 +1,6 @@
 import { roomLookedFrom, type Between } from '#/decoration/between.ts'
 import { claimedSince, LONG_PRESS_MS } from '#/lib/longPress.ts'
+import { shownBox } from '#/scene/cutAway.ts'
 import type { Grab } from '#/scene/drags.ts'
 import { multiTouchSince } from '#/scene/touches.ts'
 import { useThree } from '@react-three/fiber'
@@ -117,7 +118,7 @@ export default function PickFallback({ onHandled, onRoom }: Props = {}) {
       let found = false
       scene.traverseVisible(node => {
         if (found || !node.userData?.drag) return
-        box.setFromObject(node)
+        shownBox(node, box)
         if (box.isEmpty()) return
         let left = Infinity
         let right = -Infinity

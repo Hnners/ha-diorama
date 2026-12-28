@@ -1,3 +1,4 @@
+import { cutHeight } from '#/scene/cutAway.ts'
 import { beating } from '#/scene/live.ts'
 import { ahead, balance } from '#/scene/pad.ts'
 import { useWarm } from '#/scene/warm.ts'
@@ -97,7 +98,10 @@ function watcher(scene: Scene) {
     const geometry = mesh.geometry
     const instanced = mesh instanceof InstancedMesh
     const version =
-      edits(geometry.attributes.position) + (instanced ? mesh.instanceMatrix.version * 1e6 + mesh.count : 0)
+      edits(geometry.attributes.position) +
+      (instanced ? mesh.instanceMatrix.version * 1e6 + mesh.count : 0) +
+      // A piece cut lower with its wall casts less, though it has not moved.
+      cutHeight(mesh) * 1e3
     const m = mesh.matrixWorld.elements
     let c = casters.get(mesh)
     if (c && c.geometry === geometry.id && c.version === version) {

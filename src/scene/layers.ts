@@ -1,5 +1,6 @@
 import type { RootState } from '@react-three/fiber'
 import { Box3, Color, LinearSRGBColorSpace, Vector2, Vector3, type Object3D } from 'three'
+import { shownBox } from '#/scene/cutAway.ts'
 import { PaintPass } from '#/scene/hatch.ts'
 
 // A room card's view, taken apart for the pre-drawn card, which puts it back
@@ -53,7 +54,7 @@ function anchorsOf(three: RootState, devices: { entity: string; pieces: string[]
     box.makeEmpty()
     for (const id of device.pieces) {
       const group = named.get(id)
-      if (group) box.union(part.setFromObject(group))
+      if (group) box.union(shownBox(group, part))
     }
     if (box.isEmpty()) continue
     const centre = box.getCenter(new Vector3())

@@ -13,6 +13,7 @@ import {
   type Scene,
 } from 'three'
 import { DOOR_KINDS } from '#/geometry/passages.ts'
+import { cutToo, shownBox } from '#/scene/cutAway.ts'
 import type { CardConfig } from '#/types.ts'
 
 // A piece with no device of its own that stands between the camera and one
@@ -63,7 +64,7 @@ export function ghostCandidates(scene: Scene, config: CardConfig): Set<string> {
     }
     const group = groups.get(item.id)
     if (!group) continue
-    box.setFromObject(group)
+    shownBox(group, box)
     if (box.isEmpty()) continue
     // Counted from the floor, so wall cabinets hung up high count too.
     group.getWorldPosition(at)
@@ -123,7 +124,8 @@ function show(mesh: Mesh, seen: number) {
         const copy = m.clone()
         copy.transparent = true
         copy.depthWrite = false
-        return copy
+        // A door cut off with its wall stays cut.
+        return cutToo(m, copy)
       })
       own = {
         material: mesh.material,
@@ -217,8 +219,8 @@ export default function Ghosts({ config }: { config: CardConfig }) {
       scene.traverse(object => {
         if (!object.name.startsWith(DECORATION)) return
         const id = object.name.slice(DECORATION.length)
-        if (ids.has(id)) candidates.push({ id, group: object, box: new Box3().setFromObject(object) })
-        else if (bound.has(id)) targets.push({ id, group: object, box: new Box3().setFromObject(object) })
+        if (ids.has(id)) candidates.push({ id, group: object, box: shownBox(object) })
+        else if (bound.has(id)) targets.push({ id, group: object, box: shownBox(object) })
       })
       // A piece no longer a candidate is solid again.
       const still = new Set(candidates.map(c => c.id))

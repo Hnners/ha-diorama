@@ -250,7 +250,7 @@ def room_digest(house: dict, room_id: str) -> str:
     settings = {k: v for k, v in house.items() if k not in ("rooms", "decorations", "devices", "models", "floors")}
     floors = [{k: v for k, v in f.items() if k != "camera"} for f in house.get("floors") or []]
     whole = {"rooms": rooms, "own": own, "shared": shared, "devices": devices, "models": models,
-             "settings": settings, "floors": floors, "drawn": 3}
+             "settings": settings, "floors": floors, "drawn": 4}
     return hashlib.sha1(json.dumps(whole, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
