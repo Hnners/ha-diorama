@@ -9,6 +9,8 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.50.9] - 2026-12-28
+
 ### Changed
 
 - With tall back walls on, the doors, windows, blinds, curtains and awnings in a low wall are now cut off level with its top instead of being squashed down into it.
@@ -1245,7 +1247,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.8...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.9...HEAD
+[1.50.9]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.8...v1.50.9
 [1.50.8]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.7...v1.50.8
 [1.50.7]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.6...v1.50.7
 [1.50.6]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.5...v1.50.6
