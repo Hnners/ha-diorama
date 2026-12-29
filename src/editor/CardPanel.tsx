@@ -206,6 +206,19 @@ export default function CardPanel({ hass, config, onChange, opening, onOpen }: P
     onChange(percent === 100 ? rest : { ...rest, fill_light: percent / 100 })
   }
 
+  // The whole picture and the lamps in it, as percentages, and the edges of
+  // the shadows, each left out of the YAML at its default.
+  const brightness = Math.round((config.brightness ?? 1) * 100)
+  const lampLight = Math.round((config.lamp_light ?? 1) * 100)
+  const setLevel = (key: 'brightness' | 'lamp_light', percent: number) => {
+    const { [key]: _, ...rest } = config
+    onChange(percent === 100 ? rest : { ...rest, [key]: percent / 100 })
+  }
+  const setSoft = (soft: boolean) => {
+    const { shadows: _, ...rest } = config
+    onChange(soft ? { ...rest, shadows: 'soft' } : rest)
+  }
+
   // How every room card looks at its room, left out of the YAML at its
   // defaults: how far down, in degrees, and how close, in percent.
   const pitch = Math.round(config.room_views?.pitch ?? DEFAULT_PITCH)
@@ -700,6 +713,68 @@ export default function CardPanel({ hass, config, onChange, opening, onOpen }: P
               onChange={e => setSun(Number(e.target.value))}
             />
           </div>
+          <div className="border-separator flex flex-col gap-2 border-t py-3">
+            <div className="flex items-center gap-2">
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-[13px]">Brightness</span>
+                <span className="text-label-2 text-xs">
+                  How bright the whole picture is, with the lamps and the sun
+                </span>
+              </span>
+              <span className="text-label-2 text-xs tabular-nums">{brightness}%</span>
+              <ResetButton
+                label="Brightness"
+                changed={brightness !== 100}
+                onReset={() => setLevel('brightness', 100)}
+              />
+            </div>
+            <Slider
+              aria-label="Brightness"
+              className="w-full"
+              min={50}
+              max={250}
+              step={10}
+              value={brightness}
+              onChange={e => setLevel('brightness', Number(e.target.value))}
+            />
+          </div>
+          <div className="border-separator flex flex-col gap-2 border-t py-3">
+            <div className="flex items-center gap-2">
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-[13px]">Lamp brightness</span>
+                <span className="text-label-2 text-xs">How strongly lamps that are on light the room round them</span>
+              </span>
+              <span className="text-label-2 text-xs tabular-nums">{lampLight}%</span>
+              <ResetButton
+                label="Lamp brightness"
+                changed={lampLight !== 100}
+                onReset={() => setLevel('lamp_light', 100)}
+              />
+            </div>
+            <Slider
+              aria-label="Lamp brightness"
+              className="w-full"
+              min={50}
+              max={250}
+              step={10}
+              value={lampLight}
+              onChange={e => setLevel('lamp_light', Number(e.target.value))}
+            />
+          </div>
+          <label className="border-separator flex cursor-pointer items-center justify-between gap-4 border-t py-3">
+            <span className="flex min-w-0 flex-col">
+              <span className="text-[13px]">Soft shadows</span>
+              <span className="text-label-2 text-xs">
+                Shadows blur at their edges instead of ending in a clear line
+              </span>
+            </span>
+            <Switch
+              checked={config.shadows === 'soft'}
+              accent={EDITOR_TINT_COLOR}
+              label="Soft shadows"
+              onChange={setSoft}
+            />
+          </label>
           <div className="border-separator flex flex-col gap-2 border-t py-3">
             <div className="flex items-center gap-2">
               <span className="flex min-w-0 flex-1 flex-col">

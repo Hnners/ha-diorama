@@ -247,7 +247,9 @@ def room_digest(house: dict, room_id: str) -> str:
         for k, v in (house.get("models") or {}).items()
         if k in used
     }
-    settings = {k: v for k, v in house.items() if k not in ("rooms", "decorations", "devices", "models", "floors")}
+    # Nor does how brightly the 3D view is lit show in a drawing.
+    apart = ("rooms", "decorations", "devices", "models", "floors", "brightness", "lamp_light", "shadows")
+    settings = {k: v for k, v in house.items() if k not in apart}
     floors = [{k: v for k, v in f.items() if k != "camera"} for f in house.get("floors") or []]
     whole = {"rooms": rooms, "own": own, "shared": shared, "devices": devices, "models": models,
              "settings": settings, "floors": floors, "drawn": 4}

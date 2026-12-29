@@ -13,11 +13,12 @@ import TableLamp from '#/scene/decor/TableLamps.tsx'
 import { TABLE_LAMPS } from '#/scene/decor/tableLampSpecs.ts'
 import WallLamp from '#/scene/decor/WallLamps.tsx'
 import { WALL_LAMPS } from '#/scene/decor/wallLampSpecs.ts'
-import { LAMP_SHADOW_MAP_PX, LAMP_SHADOW_RADIUS } from '#/constants.ts'
+import { LAMP_SHADOW_MAP_PX } from '#/constants.ts'
 import { CEILING_HEIGHT_M, LAMP_KEY_SHARE, LAMP_OUTPUT, LAMP_THROUGH_SHARE, LIGHT_POINT_INTENSITY } from '#/theme.ts'
 import type { DecorationConfig } from '#/types.ts'
 
 import { useEased } from '#/scene/decor/ease.ts'
+import { useLook } from '#/scene/look.ts'
 import { useWarmed } from '#/scene/warm.ts'
 import { useLayoutEffect, useRef } from 'react'
 import type { BufferGeometry, Camera, Group, Mesh, PointLight, RectAreaLight } from 'three'
@@ -63,9 +64,10 @@ export function Glow({
   // hidden only once those are ready, and the frame that shows them does
   // not stall.
   const dark = lit < 0.01
+  const { lamps, shadowRadius } = useLook()
   // Close to linear with the level: a lamp at a third still lights the
   // room around it, and still casts, instead of fading away first.
-  const total = dark ? 0 : LIGHT_POINT_INTENSITY * output * (0.25 + 0.75 * lit) * lit
+  const total = dark ? 0 : LIGHT_POINT_INTENSITY * lamps * output * (0.25 + 0.75 * lit) * lit
   // What the bulb is heading for, so the lamps that may cast are ranked by
   // where they will be and not by where the fade has got to. Ranked by the
   // moment's intensity, a lamp coming on stood behind every lamp already
@@ -119,7 +121,7 @@ export function Glow({
         visible={shown}
         userData={{ rank }}
         shadow-mapSize={[LAMP_SHADOW_MAP_PX, LAMP_SHADOW_MAP_PX]}
-        shadow-radius={LAMP_SHADOW_RADIUS}
+        shadow-radius={shadowRadius}
         // Small offsets: a big one pushes the sample past a thin top or
         // panel and lets the light through the middle of it.
         shadow-bias={-0.0012}

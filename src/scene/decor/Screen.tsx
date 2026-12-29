@@ -4,7 +4,8 @@ import { screenTint, showingTint } from '#/scene/decor/tint.ts'
 import { useEased } from '#/scene/decor/ease.ts'
 import { useLive } from '#/scene/live.ts'
 import { useWarmed } from '#/scene/warm.ts'
-import { LAMP_SHADOW_MAP_PX, LAMP_SHADOW_RADIUS } from '#/constants.ts'
+import { LAMP_SHADOW_MAP_PX } from '#/constants.ts'
+import { useLook } from '#/scene/look.ts'
 import { sameShowing, usePicture, useShowingColor, type Showing } from '#/scene/decor/showing.ts'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -351,6 +352,7 @@ export function ScreenGlow({
   showing?: Showing | null
 }) {
   const lit = useEased(on ? 1 : 0, 4)
+  const { shadowRadius } = useLook()
   const light = useRef<PointLight>(null)
   // Ranked for the shadows by where it is heading, the way a lamp is,
   // and casting from the first frame it is lit. Ranked by its fade, it took
@@ -386,7 +388,7 @@ export function ScreenGlow({
       visible={shown}
       userData={{ rank }}
       shadow-mapSize={[LAMP_SHADOW_MAP_PX, LAMP_SHADOW_MAP_PX]}
-      shadow-radius={LAMP_SHADOW_RADIUS}
+      shadow-radius={shadowRadius}
       shadow-bias={-0.0012}
       shadow-normalBias={0.008}
       shadow-camera-near={0.05}

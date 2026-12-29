@@ -375,6 +375,13 @@ export type CardConfig = {
   // does, as a multiple of the usual. 1 when absent. Lamps and the sun are
   // left as they are, so a room with a lamp on still stands out.
   fill_light?: number
+  // How bright the whole picture is, lamps, sun and all, as a multiple of the
+  // usual. 1 when absent.
+  brightness?: number
+  // How strong the lamps are, as a multiple of the usual. 1 when absent.
+  lamp_light?: number
+  // Whether shadows have a clear edge, the default, or a soft one.
+  shadows?: 'crisp' | 'soft'
   // The view the card opens with. Without one the camera frames the plan.
   camera?: CameraView
   // Set by the room card, never saved: the one room it shows, alone, from
