@@ -9,6 +9,16 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.50.10] - 2026-12-29
+
+### Added
+
+- New Brightness, Lamp brightness and Soft shadows settings change how bright the whole picture is, how strongly lamps light a room, and whether shadows blur at their edges.
+
+### Changed
+
+- The home is lit brighter by day and night, lamps reach further into the room, and shadows have a clear edge.
+
 ## [1.50.9] - 2026-12-28
 
 ### Changed
@@ -1247,7 +1257,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.9...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.10...HEAD
+[1.50.10]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.9...v1.50.10
 [1.50.9]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.8...v1.50.9
 [1.50.8]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.7...v1.50.8
 [1.50.7]: https://github.com/CarlesRojas/ha-diorama/compare/v1.50.6...v1.50.7
