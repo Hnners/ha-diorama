@@ -141,7 +141,7 @@ export const LIGHT_GLOW_COLOR = '#ffe8ca'
 // How much light a lamp at full brightness puts into the room. Kept low, so
 // a lamp lights the things around it and a few of them together still
 // leave the room its shadows.
-export const LIGHT_POINT_INTENSITY = 1.5
+export const LIGHT_POINT_INTENSITY = 1.8
 // How a lamp's light divides: the part that leaves the shade and casts
 // shadows, and the part that comes through the shade itself and casts none.
 export const LAMP_KEY_SHARE = 0.7
@@ -183,12 +183,13 @@ export const NIGHT_HEMISPHERE_INTENSITY = 0.24
 // dark one none. The sun and the lamps are left as they are.
 export const LIGHT_BACKDROP_AMBIENT_BOOST = 3
 export const LIGHT_BACKDROP_HEMISPHERE_BOOST = 1.8
-// The sun itself. It is kept gentle, and its shadow map is deliberately
-// coarse, so daylight models the room without cutting hard edges into it.
-// Daytime is kept on the dim side on purpose, so the lamps still read as
-// lit and the model stays moody rather than washed out.
-export const DAY_SUN_INTENSITY = 0.72
-export const NIGHT_SUN_INTENSITY = 0.05
+// How much the finished picture is brightened as it is tone mapped.
+export const EXPOSURE = 1.8
+// The sun itself.
+// Even at night a little of it is left, as from the moon, so a dark room still
+// has light sides and shadows to be made out by.
+export const DAY_SUN_INTENSITY = 1
+export const NIGHT_SUN_INTENSITY = 0.25
 
 // How far from a press the card looks for something to act on, in pixels.
 // A ray hits one point, so a press that lands on nothing is tried again in

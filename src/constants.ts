@@ -57,14 +57,20 @@ export const SUN_DIRECTION_DEG = 145
 export const SUN_ELEVATION_DEG = 50
 // What one press of that button turns the sun by.
 export const SUN_DIRECTION_STEP_DEG = 45
-export const SUN_SHADOW_MAP_PX = 1024
+// The map is fine enough that a shadow keeps the shape of what casts it, but
+// for a phone or tablet. Set to soft, it is coarse on purpose and spread wide.
+export const SUN_SHADOW_MAP_PX = 4096
+export const SUN_SHADOW_MAP_PX_TOUCH = 2048
+export const SUN_SHADOW_MAP_PX_SOFT = 1024
 // How far each shadow's edge is spread, in texels of its map. A little past
 // one softens the edge without washing out the shape of what casts it.
-export const SUN_SHADOW_RADIUS = 2.5
+export const SUN_SHADOW_RADIUS = 0.6
+export const SUN_SHADOW_RADIUS_SOFT = 2.5
 // A lamp lights the room around it and casts shadows from what it stands
 // among. Each one costs six shadow renders, so only the first few get them.
 export const LAMP_SHADOW_MAP_PX = 512
-export const LAMP_SHADOW_RADIUS = 2
+export const LAMP_SHADOW_RADIUS = 0.5
+export const LAMP_SHADOW_RADIUS_SOFT = 2
 // Every shadowed lamp is looked up in every pixel drawn, which a phone or
 // a tablet can afford fewer of. Each one also takes a texture slot, and a
 // pixel has sixteen: with the sun, a surface's two maps and the two the

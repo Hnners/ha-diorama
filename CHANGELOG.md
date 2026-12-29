@@ -9,6 +9,14 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- New Brightness, Lamp brightness and Soft shadows settings change how bright the whole picture is, how strongly lamps light a room, and whether shadows blur at their edges.
+
+### Changed
+
+- The home is lit brighter by day and night, lamps reach further into the room, and shadows have a clear edge.
+
 ## [1.50.9] - 2026-12-28
 
 ### Changed

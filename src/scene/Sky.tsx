@@ -3,12 +3,17 @@ import {
   SUN_DIRECTION_DEG,
   SUN_ELEVATION_DEG,
   SUN_SHADOW_MAP_PX,
+  SUN_SHADOW_MAP_PX_SOFT,
+  SUN_SHADOW_MAP_PX_TOUCH,
   SUN_SHADOW_RADIUS,
+  SUN_SHADOW_RADIUS_SOFT,
 } from '#/constants.ts'
 import { backdropLightness } from '#/scene/backdrop.ts'
+import { coarseOnly } from '#/scene/device.ts'
 import { daylight, sunElevation } from '#/scene/daylight.ts'
 import { planBounds } from '#/scene/framing.ts'
 import {
+  EXPOSURE,
   DAY_AMBIENT_INTENSITY,
   DAY_GROUND_COLOR,
   DAY_HEMISPHERE_INTENSITY,
@@ -38,8 +43,8 @@ import { Color, MathUtils, Object3D, type AmbientLight, type DirectionalLight, t
 export type SkyMode = 'auto' | number
 
 // The light the room sits in, which follows the sun at the user's home. It
-// is one soft warm wash: a sky above and a floor bounce below, with a gentle
-// sun on top of them whose shadows are blurred wide rather than cut sharp.
+// is one soft warm wash: a sky above and a floor bounce below, with a sun on
+// top of them whose shadows are cut clear, or blurred wide when set to soft.
 // At night the wash drops to a dim warm glow and the lamps carry the room.
 // How bright the even light of a line drawing is: enough that a white
 // surface comes out white, and every other as light as its own color.
@@ -51,6 +56,8 @@ export default function Sky({
   mode = 'auto',
   direction = SUN_DIRECTION_DEG,
   fill = 1,
+  brightness = 1,
+  soft = false,
   even = false,
 }: {
   hass: HomeAssistant | null
@@ -60,6 +67,10 @@ export default function Sky({
   direction?: number
   // How bright the fill every room sits in is, as a multiple of the usual.
   fill?: number
+  // How bright the whole picture is, as a multiple of the usual.
+  brightness?: number
+  // Shadows with a soft edge instead of a clear one.
+  soft?: boolean
   // White light from every side alike, with no sun and so no shadows, for a
   // line drawing, whose hatching shows each thing's own color, not the
   // light on it. Lamps still light what is round them.
@@ -82,7 +93,7 @@ export default function Sky({
   // projection when told, so a plan that grew kept the old, smaller map.
   useLayoutEffect(() => {
     sun.current?.shadow.camera.updateProjectionMatrix()
-  }, [extent])
+  }, [extent, soft])
   // The sun stands on its bearing, at the height it keeps all day, far
   // enough out that its shadow camera clears the flat.
   const where = useMemo(() => {
@@ -133,6 +144,15 @@ export default function Sky({
   useEffect(() => {
     invalidate()
   }, [fill, invalidate])
+
+  // The picture as a whole is made brighter as it is laid on the screen, so
+  // what is lit and what is in shadow stay as far apart as they were.
+  useEffect(() => {
+    invalidate()
+  }, [brightness, invalidate])
+  useFrame(state => {
+    state.gl.toneMappingExposure = EXPOSURE * brightness
+  })
 
   const settled = useRef(false)
   useEffect(() => {
@@ -194,8 +214,9 @@ export default function Sky({
     aim.position.set(center[0], center[1], center[2])
     aim.updateMatrixWorld()
     if (sun.current) sun.current.target = aim
-  }, [aim, center])
+  }, [aim, center, soft])
 
+  const mapPx = soft ? SUN_SHADOW_MAP_PX_SOFT : coarseOnly() ? SUN_SHADOW_MAP_PX_TOUCH : SUN_SHADOW_MAP_PX
   return (
     <>
       <ambientLight ref={ambient} intensity={DAY_AMBIENT_INTENSITY} color={DAY_SKY_COLOR} />
@@ -206,17 +227,16 @@ export default function Sky({
         groundColor={DAY_GROUND_COLOR}
       />
       <directionalLight
+        // A new one for another size of map, which is only made once.
+        key={mapPx}
         ref={sun}
         position={where}
         intensity={DAY_SUN_INTENSITY}
         color={DAY_SUN_COLOR}
         // Performance mode, on a phone or tablet, leaves the sun without one.
         castShadow={!lean && !even}
-        // The map is fitted to the flat and kept coarse on purpose, which is
-        // what softens daylight: a piece gets a soft pool under it rather
-        // than a hard outline of itself.
-        shadow-mapSize={[SUN_SHADOW_MAP_PX, SUN_SHADOW_MAP_PX]}
-        shadow-radius={SUN_SHADOW_RADIUS}
+        shadow-mapSize={[mapPx, mapPx]}
+        shadow-radius={soft ? SUN_SHADOW_RADIUS_SOFT : SUN_SHADOW_RADIUS}
         shadow-bias={-0.0004}
         shadow-normalBias={0.02}
         shadow-camera-left={-extent}
